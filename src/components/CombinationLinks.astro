@@ -1,0 +1,32 @@
+---
+import { combinations, type Combination } from '@/lib/combinations';
+import type { WordMatch } from './word-lists';
+
+interface Props {
+  kind?: WordMatch;
+  letter?: string;
+  current?: Combination;
+}
+const { kind, letter, current } = Astro.props;
+const links = combinations.filter(item => {
+  if (current) return item.path !== current.path && item.kind === current.kind;
+  if (!kind) return true;
+  if (kind === 'start') return item.kind === 'start' && (!letter || item.letters.startsWith(letter));
+  return kind === 'contain' && item.kind === 'include' && (!letter || item.letters.includes(letter));
+});
+---
+{links.length > 0 && (
+  <nav aria-label="Five-letter combinations" class="combinations">
+    <h2>5-letter word combinations</h2>
+    <div>
+      {links.map(item => <a href={item.path}>{item.label}</a>)}
+    </div>
+  </nav>
+)}
+<style>
+  .combinations { margin: 1.25rem 0; }
+  h2 { font-size: 1.05rem; font-weight: 700; margin: 0 0 .65rem; }
+  div { display: flex; flex-wrap: wrap; gap: .5rem; }
+  a { background: var(--card); border: 1px solid var(--border); color: var(--color-primary); padding: .55rem .8rem; border-radius: .6rem; font-size: .94rem; font-weight: 600; }
+  a:hover, a:focus-visible { border-color: currentColor; text-decoration: underline; }
+</style>

@@ -1,10 +1,20 @@
 ---
 import LetterWordList from '@/components/LetterWordList.astro';
 import { listPaths } from '@/components/word-lists';
+import CombinationPage from '@/components/CombinationPage.astro';
+import { combinations } from '@/lib/combinations';
 
 export function getStaticPaths() {
-  return listPaths();
+  const singles = listPaths();
+  const selected = combinations.filter(c => c.kind === 'start').map(combination => ({
+    params: { length: '5', letter: combination.letters },
+    props: { combination },
+  }));
+  return [...singles, ...selected];
 }
+const props = Astro.props;
 ---
 
-<LetterWordList kind="start" length={Astro.props.length} letter={Astro.props.letter} />
+{props.combination
+  ? <CombinationPage combination={props.combination} />
+  : <LetterWordList kind="start" length={props.length} letter={props.letter} />}

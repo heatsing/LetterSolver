@@ -1,4 +1,5 @@
 ---
+import CombinationLinks from '@/components/CombinationLinks.astro';
 import Layout from '@/layouts/Layout.astro';
 import { getMeta } from '@/lib/meta';
 import LetterIndex from '@/components/LetterIndex.astro';
@@ -41,6 +42,7 @@ const HERO_BG = '#79AE6F';
           This page helps when you know which letters must appear in a word but not exactly where they go. Use it to narrow Wordle candidates, build Scrabble plays from a rack, or explore word lists that contain specific letters across different word lengths.
         </p>
 
+        <CombinationLinks kind="contain" />
         <h2 id="wwl-browse-heading" class="wst-browse-h2">Browse by word length</h2>
         <LetterIndex kind="contain" />
 
@@ -54,7 +56,7 @@ const HERO_BG = '#79AE6F';
         <article class="wwl-about">
           <h2 class="wwl-about-h">About Words With Letters</h2>
           <p class="wwl-about-p">
-            Use the search above to find words from your rack with optional wildcards, or browse lists of words that contain a given letter at each length (2–10). Handy for Scrabble, Wordle, and crosswords. Try the{' '}
+            Use the search above to find words from your rack with optional wildcards, or choose a letter in the 2–10 letter index. For longer words, <a href="/words-by-length/">pick a length up to 15</a> and enter your letters in Any order. Handy for Scrabble, Wordle, and crosswords. Try the{' '}
             <a href="/unscramble/">Unscramble</a> tool for quick letter-only searches.
           </p>
         </article>

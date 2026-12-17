@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { matchesLetter, type WordMatch } from './word-lists';
+import { matchesLetter, type ListMatch, type WordMatch } from './word-lists';
 
 function read(file: string): string[] {
   return JSON.parse(readFileSync(join(process.cwd(), 'public/data', file + '.json'), 'utf8'));
@@ -30,7 +30,7 @@ export function listDictionary(length: number) {
 export function hasList(kind: WordMatch, letter: string, length: number) {
   return listDictionary(length)[kind].has(letter);
 }
-export function profiles(size: number, kind: WordMatch, letter: string) {
+export function profiles(size: number, kind: ListMatch, letter: string) {
   const lists = listDictionary(size);
   const include = (w: string) => matchesLetter(w, kind, letter);
   return {

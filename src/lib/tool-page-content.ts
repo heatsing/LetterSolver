@@ -6,7 +6,7 @@ export function getToolPageContent(path: string): string {
   const base =
     'Use our <a href="/unscramble/" class="text-primary hover:underline">Unscramble</a> tool to enter your letters and find valid words. ';
   const byLength =
-    'Browse <a href="/words-by-length/" class="text-primary hover:underline">words by length</a> from 2 to 10 letters. ';
+    'Browse <a href="/words-by-length/" class="text-primary hover:underline">words by length</a> from 2 to 15 letters. ';
   const gameLinks =
     'Part of our word game tools for <a href="/wordle/" class="text-primary hover:underline">Wordle</a>, <a href="/scrabble/" class="text-primary hover:underline">Scrabble</a>, and <a href="/words-with-friends/" class="text-primary hover:underline">Words with Friends</a>.';
 

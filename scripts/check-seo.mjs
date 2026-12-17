@@ -2,7 +2,8 @@
 // Run after the production build: node scripts/check-seo.mjs [distDir]
 import { globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { getLengthPath } from '../src/lib/length-slugs.ts';
+import { getLengthPath, lengthDirectory } from '../src/lib/length-slugs.ts';
+import { combinations } from '../src/lib/combinations.ts';
 
 const dist = resolve(import.meta.dirname, '..', process.argv[2] || 'dist');
 const site = 'https://lettersolver.net';
@@ -12,6 +13,13 @@ const fail = message => errors.add(message);
 const pages = new Map();
 const excluded = new Set(['/component-library/', '/ui-components/']);
 const hubs = new Map();
+const titles = new Map();
+const descriptions = new Map();
+function unique(seen, value, page, label) {
+  if (!value?.trim()) fail(`${page} missing ${label}`);
+  else if (seen.has(value)) fail(`${page} shares ${label} with ${seen.get(value)}`);
+  else seen.set(value, page);
+}
 
 // Derive coverage from the dictionary shipped with this exact build.
 for (let n = 2; n <= 10; n++) {
@@ -37,6 +45,12 @@ hubs.set('/', new Set([
   ...Array.from('enry', letter => `/5-letter-words-ending-with/${letter}/`),
 ]));
 
+hubs.set('/words-by-length/', new Set(lengthDirectory.map(getLengthPath)));
+for (const { path } of combinations) {
+  hubs.get('/').add(path);
+  hubs.get(getLengthPath(5)).add(path);
+}
+
 // Read only static tags emitted by Astro, ignoring snippets embedded in scripts.
 let maxBytes = 0;
 for (const file of globSync('**/index.html', { cwd: dist })) {
@@ -47,6 +61,12 @@ for (const file of globSync('**/index.html', { cwd: dist })) {
   if (bytes > 2 * 1024 * 1024) fail(`${path} exceeds 2 MiB (${bytes} bytes)`);
   const markup = html.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
   const links = new Set();
+  const isIndexable = !excluded.has(path);
+  if (isIndexable) {
+    unique(titles, markup.match(/<title>([^<]*)<\/title>/i)?.[1], path, 'title');
+    unique(descriptions, markup.match(/<meta name="description" content="([^"]*)"/i)?.[1], path, 'description');
+    if ((markup.match(/<h1\b/gi) || []).length !== 1) fail(`${path} expected one H1`);
+  }
   const canonical = [], og = [], robots = [], googlebot = [];
   for (const [, tag, raw] of markup.matchAll(/<(link|meta|a)\s+([^>]+)>/gi)) {
     const attrs = Object.fromEntries(Array.from(raw.matchAll(/(?:^|\s)([\w-]+)=(["'])(.*?)\2/gs), m => [m[1], m[3]]));

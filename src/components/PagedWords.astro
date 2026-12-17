@@ -1,12 +1,12 @@
 ---
-import { prioritize, type WordMatch } from './word-lists';
+import { prioritize, type ListMatch } from './word-lists';
 import PatternExamples from './PatternExamples.astro';
 import { profiles } from './word-lists.server';
 
 interface Props {
   length: number;
   words: string[];
-  kind?: WordMatch;
+  kind?: ListMatch;
   letter?: string;
 }
 
@@ -28,13 +28,14 @@ const pages = Math.ceil(words.length / pageSize);
 const fields = [
   ['starts', 'Starts with', 'start'],
   ['ends', 'Ends with', 'end'],
-  ['contains', 'Contains', 'contain'],
+  ['contains', 'Exact sequence', 'contain'],
+  ['includes', 'Any order', 'include'],
   ['exclude', 'Exclude letters'],
 ];
 ---
 
 <section data-word-list data-length={length} data-kind={kind} data-letter={letter}
-  data-size={pageSize} data-total={words.length} aria-label={`${length}-letter word list`}>
+  class:list={{ 'long-words': length > 10 }} data-size={pageSize} data-total={words.length} aria-label={`${length}-letter word list`}>
   <div class="list-info">
     <p><a href="/dictionary/">Word lists · 2026.12</a> · {fmt(common.length)} common · {fmt(board.length)} in ENABLE1{length === 5 && ` · ${fmt(practice.length)} Wordle suggestions`}</p>
     <small>Each list is counted separately. {length === 5 && 'Wordle suggestions are independent estimates. '}Check final plays in your game.</small>
@@ -52,7 +53,7 @@ const fields = [
       <label>
         {label}
         <input name={name} type="text" maxlength={name === 'exclude' ? 26 : length}
-          placeholder={kind === match && letter ? letter.toUpperCase() : 'Any'}
+          placeholder={kind === match && letter ? letter.toUpperCase() : name === 'includes' ? 'e.g. EU' : 'Any'}
           autocapitalize="none" autocomplete="off" spellcheck="false" />
       </label>
     ))}
@@ -70,7 +71,12 @@ const fields = [
     Try <button type="button" data-pattern={demoPattern}>{demoPattern}</button> for words like <strong>{demo}</strong>.
     {length === 5 && <a href="/wordle-solver/">Add green, yellow or gray clues</a>}
   </p>
-  <div class="summary">
+  <slot />
+  <div class="active-clues" hidden>
+    <strong></strong>
+    <button type="button" data-clear>Clear filters</button>
+  </div>
+  <div class="summary" id="matches">
     <p role="status" data-status>
       {firstPage.length ? `1–${firstPage.length} of ${words.length.toLocaleString('en-US')}` : 'No matching words'}
     </p>
@@ -87,18 +93,19 @@ const fields = [
   <div data-error hidden role="alert">
     Couldn’t load the full list. <button type="button">Try again</button>
   </div>
-  {letter && <PatternExamples length={length} kind={kind} letter={letter} words={ordered} />}
+  {letter.length === 1 && kind !== 'include' && <PatternExamples length={length} kind={kind} letter={letter} words={ordered} />}
+  <slot name="after" />
   <noscript>Enable JavaScript to filter, browse more words and use the unscrambler.</noscript>
 </section>
 
 <script>
   import { getScrabbleScore } from '@/lib/unscramble';
-  import { matchesLetter, positionFilter, prioritize, type WordMatch } from './word-lists';
+  import { clueFields, includesLetters, matchesLetter, positionFilter, prioritize, readClue, type ListMatch } from './word-lists';
 
   function initList(root: HTMLElement) {
     const length = Number(root.dataset.length);
     const size = Number(root.dataset.size);
-    const kind = root.dataset.kind as WordMatch;
+    const kind = root.dataset.kind as ListMatch;
     const letter = root.dataset.letter || '';
     const filters = root.querySelector<HTMLElement>('.filters')!;
     const status = root.querySelector<HTMLElement>('[data-status]')!;
@@ -110,6 +117,8 @@ const fields = [
     const pageInput = pager.querySelector<HTMLInputElement>('[name=page]')!;
     const pageCount = pager.querySelector('span')!;
     const failure = root.querySelector<HTMLElement>('[data-error]')!;
+    const active = root.querySelector<HTMLElement>('.active-clues')!;
+    const activeText = active.querySelector('strong')!;
     const template = grid.querySelector<HTMLButtonElement>('[data-unscramble]');
     if (!template) return;
     const tile = template;
@@ -158,9 +167,10 @@ const fields = [
       const starts = text('starts');
       const ends = text('ends');
       const contains = text('contains');
+      const includes = text('includes');
       const exclude = Array.from(text('exclude'));
       const results = words.filter(word => word.startsWith(starts) && word.endsWith(ends) &&
-        pattern.test(word) && word.includes(contains) && !exclude.some(char => word.includes(char)));
+        pattern.test(word) && word.includes(contains) && includesLetters(word, includes) && !exclude.some(char => word.includes(char)));
       showPoints = value('sort') === 'score';
       if (showPoints) {
         return results.map(word => ({ word, score: getScrabbleScore(word) }))
@@ -172,11 +182,25 @@ const fields = [
       return results;
     }
 
+    function showClues() {
+      const labels = { pattern: 'Pattern', starts: 'Starts with', ends: 'Ends with',
+        contains: 'Sequence', includes: 'Any order', exclude: 'Exclude' };
+      const clues = Object.entries(labels).flatMap(([key, label]) => {
+        const input = value(key).trim();
+        return input ? [label + ' ' + input.toUpperCase()] : [];
+      });
+      active.hidden = !clues.length;
+      activeText.textContent = [length + ' letters', ...clues].join(' · ');
+    }
+
     async function render(target: number, refilter = false) {
       const id = ++request;
       failure.hidden = true;
-      if (refilter) grid.replaceChildren();
-      if (refilter) matches = undefined;
+      if (refilter) {
+        showClues();
+        grid.replaceChildren();
+        matches = undefined;
+      }
       if (!matches) {
         status.textContent = 'Loading words…';
         try {
@@ -220,18 +244,38 @@ const fields = [
       filters.querySelectorAll('input').forEach(input => { input.value = ''; });
       filters.querySelectorAll('select').forEach(select => { select.selectedIndex = 0; });
     }
-    root.querySelectorAll<HTMLButtonElement>('[data-pattern]').forEach(button => {
+    function applyClue(fields: Record<string, string | undefined>) {
+      reset();
+      for (const key of clueFields) {
+        if (fields[key]) filters.querySelector<HTMLInputElement>(`[name="${key}"]`)!.value = fields[key]!;
+      }
+      void render(1, true);
+      status.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+    const shortcuts = clueFields.map(key => 'button[data-' + key + ']').join(',');
+    root.querySelectorAll<HTMLButtonElement>(shortcuts).forEach(button => {
       button.onclick = () => {
-        reset();
-        filters.querySelector<HTMLInputElement>('[name=pattern]')!.value = button.dataset.pattern!;
-        void render(1, true);
-        filters.scrollIntoView({ block: 'start' });
+        clearClue();
+        applyClue(button.dataset);
       };
     });
+    function clearClue() {
+      if (readClue(location.hash, length)) history.replaceState(history.state, '', location.pathname + location.search);
+    }
+    function openClue() {
+      const fields = readClue(location.hash, length);
+      if (fields) applyClue(fields);
+    }
     filters.hidden = false;
     pager.hidden = total <= size;
-    filters.addEventListener('input', () => render(1, true));
-    filters.querySelector('button')!.onclick = () => {
+    openClue();
+    window.addEventListener('hashchange', openClue);
+    filters.addEventListener('input', () => {
+      clearClue();
+      void render(1, true);
+    });
+    filters.querySelector('button')!.onclick = root.querySelector<HTMLButtonElement>('[data-clear]')!.onclick = () => {
+      clearClue();
       reset();
       render(1, true);
     };
@@ -252,7 +296,17 @@ const fields = [
   .filters label { flex: 1 1 7.4rem; min-width: 0; }
   .filters label.source { flex: 2 1 14.5rem; }
   .filters label.position { flex: 1.4 1 10rem; }
-  .filters label.sort { flex-basis: 9.5rem; }
+  .filters label.sort { flex: 1 1 9.5rem; max-width: 16rem; }
+  [data-word-list] { container-type: inline-size; }
+  @container (min-width: 48rem) {
+    .filters { display: grid; grid-template-columns: repeat(10, minmax(0,1fr)); }
+    .filters[hidden] { display: none; }
+    .filters label.source { grid-column: span 4; }
+    .filters label.position, .filters label.sort { grid-column: span 2; max-width: none; }
+    .filters label { grid-column: span 2; }
+    .filters label.sort { grid-row: 1; grid-column: 7 / 10; }
+    .filters button { grid-row: 1; grid-column: 10; }
+  }
   .list-info { margin: 1rem 0 .9rem; font-size: .94rem; }
   .list-info p { font-weight: 600; }
   .list-info small, .try-pattern { font-size: .84rem; color: var(--muted-foreground); }
@@ -266,9 +320,12 @@ const fields = [
   .filters button, .pager button { font-weight: 600; }
   button:hover:not(:disabled) { background: var(--muted); border-color: var(--ring); }
   .pager button:disabled { opacity: .5; cursor: default; }
-  .summary { margin: 1.15rem 0 .8rem; justify-content: space-between; color: var(--muted-foreground); align-items: baseline; }
+  .active-clues:not([hidden]) { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin: 1rem 0; font-size: .92rem; overflow-wrap: anywhere; }
+  .active-clues button { color: var(--color-primary); border: none; background: transparent; padding: .35rem; text-decoration: underline; }
+  .summary { scroll-margin-top: 5rem; margin: 1.15rem 0 .8rem; justify-content: space-between; color: var(--muted-foreground); align-items: baseline; }
   .summary p { font-weight: 700; scroll-margin-top: 6rem; }
   .word-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: .5rem; }
+  .long-words .word-grid { grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr)); }
   .word-grid button { font-weight: 500; overflow-wrap: anywhere; }
   .pager { margin-top: 1rem; justify-content: center; align-items: center; }
   .pager input { width: 4.5rem; font-size: 1rem; }
@@ -281,5 +338,6 @@ const fields = [
     .pager button { padding-inline: .45rem; font-size: .9rem; }
     .pager input { width: 3.5rem; padding-inline: .35rem; }
     .word-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .long-words .word-grid { grid-template-columns: 1fr; }
   }
 </style>

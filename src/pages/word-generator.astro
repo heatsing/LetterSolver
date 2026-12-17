@@ -9,21 +9,21 @@ import { getMeta } from '@/lib/meta';
 const meta = getMeta(
   '/word-generator',
   'Word Generator - Random Word Generator | Letter Solver',
-  'Free word generator: get random interesting words for creative writing, games, vocabulary building, or just learning new words. Filter by length or browse alphabetically.'
+  'Choose a length from 3 to 15 letters and generate one random English word at a time. Copy a word for a writing prompt, a game or vocabulary practice.'
 );
 
 const faqs = [
   {
     question: 'What is a word generator?',
-    answer: 'A word generator is a tool that helps you discover new and interesting words. Unlike a word unscrambler where you input letters to find words, a word generator displays curated or random words for inspiration, learning, or fun. You can filter by word length, browse alphabetically, or just hit "generate" to discover something new.',
+    answer: 'A random word generator picks a word from a list. Choose a length and select Generate Word to see one result. Select Copy to save it to your clipboard.',
   },
   {
     question: 'What can I use the word generator for?',
     answer: 'The word generator has many uses: <strong class="text-foreground">Creative writing</strong> — find the perfect word for your story or poem. <strong class="text-foreground">Vocabulary building</strong> — discover new words and add them to your vocabulary. <strong class="text-foreground">Word games</strong> — get inspiration for Scrabble, Words With Friends, or any word challenge. <strong class="text-foreground">Naming</strong> — find unique words for project names, business names, or usernames. <strong class="text-foreground">Crosswords</strong> — look for unusual words that might fit tricky clues.',
   },
   {
-    question: 'Can I filter words by length?',
-    answer: 'Yes! The word generator lets you filter by minimum and maximum word length, so you can find exactly the right word for your needs — a short punchy word for a headline, or a longer vocabulary word for academic writing.',
+    question: 'How do I generate a word of a specific length?',
+    answer: 'Choose one length from 3 to 15 letters in the Word Length menu. For example, select 7 letters and then Generate Word. Each result will have seven letters until you change the selection.',
   },
   {
     question: 'Is the word generator free?',
@@ -70,11 +70,14 @@ const interestingWords = [
       <div class="tool-hero-inner page-wrapper">
 <h1 class="page-h1">Word Generator</h1>
         <p class="page-body">
-          Browse curated interesting words or generate random words instantly for writing, games, and vocabulary practice.
+          Pick a length from 3 to 15 letters to generate one random word at a time.
         </p>
         <div class="page-tool-card">
           <RandomWordGenerator client:load />
         </div>
+        <p class="mt-3 text-center text-sm text-white">
+          Looking for a list? <a class="underline underline-offset-2" href="/words-by-length/">Browse words by length (2–15 letters)</a>.
+        </p>
       </div>
     </section>
 
@@ -84,7 +87,7 @@ const interestingWords = [
         <section class="mt-2 p-6 rounded-lg border border-border bg-card">
     <h2 class="text-2xl font-bold mb-4 text-foreground">Interesting Words to Know</h2>
     <p class="text-muted-foreground text-[15px] leading-relaxed mb-6">
-      Sometimes the best words are the ones you don\'t hear every day. Here\'s a curated collection of interesting English words — perfect for expanding your vocabulary, creative writing, word games, or just impressing your friends.
+      Here are a few words you might not hear every day. Try using one in a sentence before you read its meaning.
     </p>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -101,7 +104,7 @@ const interestingWords = [
     <h2 class="text-2xl font-bold mb-4 text-foreground">What is a Word Generator?</h2>
     <div class="space-y-4 text-muted-foreground text-[15px] leading-relaxed">
       <p>
-        A word generator is a tool that helps you discover new words. Unlike a word unscrambler where you input letters to find words, a word generator displays a curated list of interesting words for inspiration, learning, or fun.
+        The generator draws a word at random from the list for your chosen length. If you already have a set of letters, use the <a class="underline" href="/word-unscrambler/">word unscrambler</a> to rearrange them.
       </p>
       <p>
         Word generators are useful for:

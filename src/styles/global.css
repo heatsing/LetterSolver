@@ -1370,6 +1370,7 @@ html { scroll-behavior: smooth; }
     grid-template-columns: 1fr;
   }
   .tool-main-sidebar {
+    order: 2;
     position: static;
     top: auto;
   }

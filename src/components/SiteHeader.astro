@@ -357,7 +357,7 @@ function isActive(href: string): boolean {
     min-width: 17.5rem;
   }
   .wt-dd--length .wt-dd-panel {
-    min-width: 16.5rem;
+    min-width: 20rem;
   }
   .wt-dd-caret {
     position: absolute;
@@ -446,6 +446,9 @@ function isActive(href: string): boolean {
 
   .wt-length-list {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
     gap: 0.35rem;
   }
   .wt-length-link {

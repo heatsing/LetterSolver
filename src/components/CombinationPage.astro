@@ -1,0 +1,103 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { getMeta } from '@/lib/meta';
+import { getLengthPath, lengthDirectory } from '@/lib/length-slugs';
+import type { Combination } from '@/lib/combinations';
+import { combinationGuides } from '@/lib/combination-guides';
+import { listDictionary } from './word-lists.server';
+import { matchesLetter, positionFilter, wordListPath } from './word-lists';
+import CombinationLinks from './CombinationLinks.astro';
+import PagedWords from './PagedWords.astro';
+
+interface Props { combination: Combination }
+const { combination } = Astro.props;
+const { letters, kind, label, path } = combination;
+const guide = combinationGuides[letters];
+const title = '5 Letter Words ' + label;
+const meta = getMeta(path, title, guide.description);
+const matches = (w: string) => matchesLetter(w, kind, letters);
+const words = listDictionary(5).words.filter(matches);
+const sample = listDictionary(5).common.filter(matches).slice(0, 4);
+const fmt = (count: number) => count.toLocaleString('en-US');
+const clues = guide.examples.map(({ pattern, note }) => {
+  const regex = positionFilter(pattern, 5)!;
+  const count = words.filter(word => regex.test(word)).length;
+  if (!count || count === words.length) throw new Error('Check pattern ' + pattern + ' on ' + path);
+  return { pattern, note, count };
+});
+const otherLengths = lengthDirectory.filter(n => n !== 5 && n >= letters.length).map(n => ({
+  length: n,
+  count: listDictionary(n).words.filter(matches).length,
+  href: getLengthPath(n) + (kind === 'start' ? '#starts=' : '#includes=') + letters,
+})).filter(row => row.count);
+const parents = kind === 'start' ? [letters[0]] : Array.from(letters);
+---
+<Layout meta={meta}>
+  <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground mb-5">
+    <a class="hover:underline" href="/">Home</a> / <a class="hover:underline" href={getLengthPath(5)}>5 Letter Words</a> / {label}
+  </nav>
+  <header class="mb-4">
+    <h1 class="text-3xl sm:text-4xl font-bold mb-3">{title}</h1>
+    <p>
+      <strong>{fmt(words.length)} matches</strong> in Extended English.
+      {kind === 'include' ? ' All the letters must appear, in any order. They can be separated.' : ' Every word begins with B followed by E.'}
+      Common examples include {sample.join(', ')}.
+    </p>
+    <nav aria-label="Jump to a section" class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm underline">
+      <a href="#matches">See words</a>
+      <a href="#clue-guide">Worked examples</a>
+      <a href="#other-lengths">Other lengths</a>
+    </nav>
+  </header>
+
+  <PagedWords length={5} kind={kind} letter={letters} words={words}>
+    <section slot="after" class="clues" id="clue-guide">
+      <h2>{guide.heading}</h2>
+      <p>{guide.advice}</p>
+      <ul>
+        {clues.map(({ pattern, note, count }) => (
+          <li>
+            <button type="button" data-pattern={pattern}>
+              <strong>{pattern}</strong> <span>({fmt(count)})</span>
+            </button>
+            <span>{note}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </PagedWords>
+
+  <nav id="other-lengths" class="lengths" aria-label="Same letters by length">
+    <h2>Words {label[0].toLowerCase() + label.slice(1)} by length</h2>
+    <p>Choose a length to apply the same clue in Extended English.</p>
+    <div>
+      {otherLengths.map(row => (
+        <a href={row.href}>{row.length} letters <span>({fmt(row.count)})</span></a>
+      ))}
+    </div>
+  </nav>
+  <CombinationLinks current={combination} />
+  <nav class="flex flex-wrap gap-4 text-sm underline" aria-label="Broader word lists">
+    {parents.map(letter => (
+      <a href={wordListPath(kind === 'start' ? 'start' : 'contain', letter, 5)}>
+        5-letter words {kind === 'start' ? 'starting with' : 'with'} {letter.toUpperCase()}
+      </a>
+    ))}
+    <a href="/five-letter-words/">All 5-letter words</a>
+  </nav>
+</Layout>
+<style>
+  .clues, .lengths { scroll-margin-top: 5rem; }
+  h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: .35rem; }
+  .clues { margin-block: 1rem; border: 1px solid var(--border); padding: 1rem; background: var(--card); border-radius: .85rem; font-size: .94rem; }
+  .clues ul { margin-top: .75rem; display: grid; gap: .6rem; }
+  .clues li { display: flex; align-items: baseline; gap: .35rem .8rem; flex-wrap: wrap; }
+  .clues li > span { flex: 1 1 16rem; }
+  button, .lengths a { font-weight: 600; border-radius: .5rem; border: 1px solid var(--border); padding: .55rem .75rem; background: var(--background); cursor: pointer; color: var(--color-primary); }
+  button { min-width: 7.8rem; display: inline-flex; justify-content: space-between; align-items: baseline; gap: .35rem; }
+  button strong { font-family: monospace; font-size: 1rem; letter-spacing: .06em; }
+  button span, .lengths span { font-weight: 400; font-size: .85rem; color: var(--muted-foreground); }
+  button:hover, .lengths a:hover { border-color: currentColor; }
+  .lengths { margin: 2rem 0 1.25rem; }
+  .lengths div { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; font-size: .94rem; }
+</style>

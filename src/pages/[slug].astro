@@ -1,13 +1,23 @@
 ---
 import LetterWordList from '@/components/LetterWordList.astro';
 import { listPaths } from '@/components/word-lists';
+import CombinationPage from '@/components/CombinationPage.astro';
+import { combinations } from '@/lib/combinations';
 
 export function getStaticPaths() {
-  return listPaths().map(({ props }) => ({
+  const singles = listPaths().map(({ props }) => ({
     params: { slug: `${props.length}-letter-words-with-${props.letter}` },
     props,
   }));
+  const selected = combinations.filter(c => c.kind === 'include').map(combination => ({
+    params: { slug: combination.path.slice(1, -1) },
+    props: { combination },
+  }));
+  return [...singles, ...selected];
 }
+const props = Astro.props;
 ---
 
-<LetterWordList kind="contain" length={Astro.props.length} letter={Astro.props.letter} />
+{props.combination
+  ? <CombinationPage combination={props.combination} />
+  : <LetterWordList kind="contain" length={props.length} letter={props.letter} />}

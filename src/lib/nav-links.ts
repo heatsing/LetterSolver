@@ -1,3 +1,5 @@
+import { getLengthPath, lengthDirectory } from './length-slugs';
+
 export const headerWordSolvers = [
   { name: 'NYT Crossplay Solver', href: '/nyt-crossplay-solver/' },
   { name: 'Wordle Solver', href: '/wordle-solver/' },
@@ -67,17 +69,9 @@ export const wordLists = [
   { name: 'Words Ending In', href: '/words-ending-in/' },
 ];
 
-export const wordsByLength = [
-  { name: '10-Letter Words', href: '/ten-letter-words/' },
-  { name: '9-Letter Words', href: '/nine-letter-words/' },
-  { name: '8-Letter Words', href: '/eight-letter-words/' },
-  { name: '7-Letter Words', href: '/seven-letter-words/' },
-  { name: '6-Letter Words', href: '/six-letter-words/' },
-  { name: '5-Letter Words', href: '/five-letter-words/' },
-  { name: '4-Letter Words', href: '/four-letter-words/' },
-  { name: '3-Letter Words', href: '/three-letter-words/' },
-  { name: '2-Letter Words', href: '/two-letter-words/' },
-];
+export const wordsByLength = lengthDirectory.map(n => ({
+  name: `${n}-Letter Words`, href: getLengthPath(n),
+}));
 
 export const legal = [
   { name: 'Privacy Policy', href: '/privacy-policy/' },

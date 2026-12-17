@@ -1,4 +1,5 @@
 ---
+import CombinationLinks from '@/components/CombinationLinks.astro';
 import Layout from '@/layouts/Layout.astro';
 import WordsStartWithTool from '@/components/WordsStartWithTool';
 import { wordListPath } from '@/components/word-lists';
@@ -59,7 +60,7 @@ const gameHelpers = [
         <p class="home-sub">Enter your letters to find words for Wordle, Scrabble, Words With Friends, anagrams, and crosswords.</p>
         <WordsStartWithTool client:load />
         <p class="home-hero-note">
-          Use ? for a missing letter. Switch between common words, game words and the extended list. <a class="underline" href="/dictionary/">Compare dictionaries</a>.
+          Use ? for a blank tile that can move. For fixed positions like ?R?NE, use the <a class="underline" href="/word-solver/">pattern solver</a>. <a class="underline" href="/dictionary/">Compare dictionaries</a>.
         </p>
       </div>
     </section>
@@ -85,6 +86,7 @@ const gameHelpers = [
           <li><a href="/words-with-letters/">Words with letters</a></li>
           <li><a href="/words-ending-in/">Words ending in</a></li>
         </ul>
+        <CombinationLinks />
       </div>
     </section>
 

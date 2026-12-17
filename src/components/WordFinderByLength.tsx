@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
-import { prioritize } from './word-lists';
+import { includesLetters, prioritize } from './word-lists';
 
 const EXCLUDE_SLOTS = 5;
 const PAGE_SIZE = 60;
@@ -20,14 +20,6 @@ async function loadWords(len: number, profile: string): Promise<string[]> {
   return prioritize(base, common);
 }
 
-function countLetters(s: string): Record<string, number> {
-  const c: Record<string, number> = {};
-  for (const x of s.toLowerCase()) {
-    if (x >= 'a' && x <= 'z') c[x] = (c[x] || 0) + 1;
-  }
-  return c;
-}
-
 function matches(
   word: string,
   length: number,
@@ -45,12 +37,7 @@ function matches(
   for (const x of excl) {
     if (w.includes(x)) return false;
   }
-  const need = countLetters(unknownLetters);
-  const have = countLetters(w);
-  for (const [letter, count] of Object.entries(need)) {
-    if (!have[letter] || have[letter] < count) return false;
-  }
-  return true;
+  return includesLetters(w, unknownLetters);
 }
 
 interface WordFinderByLengthProps {
@@ -58,6 +45,7 @@ interface WordFinderByLengthProps {
 }
 
 export default function WordFinderByLength({ length }: WordFinderByLengthProps) {
+  const isLong = length > 10;
   const [profile, setProfile] = useState('extended');
   const [failed, setFailed] = useState(false);
   const [known, setKnown] = useState<string[]>(() => Array(length).fill(''));
@@ -154,8 +142,8 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
             <span className="text-xs font-bold">i</span>
           </span>
         </div>
-        <p className="text-xs text-muted-foreground mb-3">Letters: In order</p>
-        <div className="flex flex-wrap gap-2">
+        <p className="text-xs text-muted-foreground mb-3">Leave unknown positions empty.</p>
+        <div className={isLong ? 'grid grid-cols-5 gap-1.5' : 'flex flex-wrap gap-2'}>
           {known.map((v, i) => (
             <div key={i} className="flex flex-col items-center gap-1">
               <span className="text-xs text-muted-foreground">{i + 1}</span>
@@ -164,7 +152,7 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
                 maxLength={1}
                 value={v}
                 onChange={(e) => setKnownAt(i, e.target.value)}
-                className="h-12 w-12 rounded-lg border border-border bg-background text-center text-xl font-semibold uppercase text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                className={`${isLong ? 'h-11 w-full min-w-0' : 'h-12 w-12'} rounded-lg border border-border bg-background text-center text-xl font-semibold uppercase text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary`}
                 aria-label={`Position ${i + 1} known letter`}
               />
             </div>
@@ -172,60 +160,78 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
         </div>
       </section>
 
-      {/* Position. Unknown */}
-      <section className="mb-6">
-        <div className="mb-2 flex items-center gap-2">
-          <h3 className="font-semibold text-foreground">Required letters</h3>
-          <span className="size-5 rounded-full info-icon-amber flex items-center justify-center" title="Letters in any order">
-            <span className="text-xs font-bold">i</span>
-          </span>
+      {isLong ? (
+        <div className="mb-6 space-y-4">
+          <label className="block font-semibold text-foreground">Required letters
+            <input type="text" maxLength={length} className="input mt-1 w-full uppercase"
+              value={unknownStr} placeholder="Any order" autoComplete="off" spellCheck={false}
+              onChange={event => setUnknown(event.target.value.toLowerCase().replace(/[^a-z]/g, '').split(''))} />
+            <span className="mt-1 block text-xs font-normal text-muted-foreground">Enter EE for at least two Es.</span>
+          </label>
+          <label className="block font-semibold text-foreground">Exclude letters
+            <input type="text" maxLength={26} className="input mt-1 w-full uppercase"
+              value={excludeStr} placeholder="None" autoComplete="off" spellCheck={false}
+              onChange={event => setExclude(event.target.value.toLowerCase().replace(/[^a-z]/g, '').split(''))} />
+          </label>
         </div>
-        <p className="text-xs text-muted-foreground mb-3">Letters: In any order</p>
-        <div className="flex flex-wrap gap-2">
-          {unknown.map((v, i) => (
-            <div key={i} className="flex flex-col items-center gap-1">
-              <span className="text-xs text-muted-foreground">?</span>
-              <input
-                type="text"
-                maxLength={1}
-                value={v}
-                onChange={(e) => setUnknownAt(i, e.target.value)}
-                placeholder="?"
-                className="h-12 w-12 rounded-lg border border-border bg-background text-center text-xl font-semibold text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-                aria-label={`Unknown letter ${i + 1}`}
-              />
+      ) : (
+        <>
+          {/* Position. Unknown */}
+          <section className="mb-6">
+            <div className="mb-2 flex items-center gap-2">
+              <h3 className="font-semibold text-foreground">Required letters</h3>
+              <span className="size-5 rounded-full info-icon-amber flex items-center justify-center" title="Letters in any order">
+                <span className="text-xs font-bold">i</span>
+              </span>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Exclude */}
-      <section className="mb-6">
-        <div className="mb-2 flex items-center gap-2">
-          <h3 className="font-semibold text-foreground">Exclude</h3>
-          <span className="size-5 rounded-full info-icon-gray flex items-center justify-center" title="Letters not in word">
-            <span className="text-xs font-bold">i</span>
-          </span>
-        </div>
-        <p className="text-xs text-muted-foreground mb-3">Letters: In any order</p>
-        <div className="flex flex-wrap gap-2">
-          {exclude.map((v, i) => (
-            <div key={i} className="flex flex-col items-center gap-1">
-              <span className="text-xs text-muted-foreground">X</span>
-              <input
-                type="text"
-                maxLength={1}
-                value={v}
-                onChange={(e) => setExcludeAt(i, e.target.value)}
-                placeholder="X"
-                className="h-12 w-12 rounded-lg border border-border bg-background text-center text-xl font-semibold text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-                aria-label={`Exclude letter ${i + 1}`}
-              />
+            <p className="text-xs text-muted-foreground mb-3">Letters: In any order</p>
+            <div className="flex flex-wrap gap-2">
+              {unknown.map((v, i) => (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <span className="text-xs text-muted-foreground">?</span>
+                  <input
+                    type="text"
+                    maxLength={1}
+                    value={v}
+                    onChange={(e) => setUnknownAt(i, e.target.value)}
+                    placeholder="?"
+                    className="h-12 w-12 rounded-lg border border-border bg-background text-center text-xl font-semibold text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                    aria-label={`Unknown letter ${i + 1}`}
+                  />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
 
+          {/* Exclude */}
+          <section className="mb-6">
+            <div className="mb-2 flex items-center gap-2">
+              <h3 className="font-semibold text-foreground">Exclude</h3>
+              <span className="size-5 rounded-full info-icon-gray flex items-center justify-center" title="Letters not in word">
+                <span className="text-xs font-bold">i</span>
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3">Letters: In any order</p>
+            <div className="flex flex-wrap gap-2">
+              {exclude.map((v, i) => (
+                <div key={i} className="flex flex-col items-center gap-1">
+                  <span className="text-xs text-muted-foreground">X</span>
+                  <input
+                    type="text"
+                    maxLength={1}
+                    value={v}
+                    onChange={(e) => setExcludeAt(i, e.target.value)}
+                    placeholder="X"
+                    className="h-12 w-12 rounded-lg border border-border bg-background text-center text-xl font-semibold text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                    aria-label={`Exclude letter ${i + 1}`}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+
+        </>
+      )}
       {/* Buttons */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <button
@@ -252,13 +258,13 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
             {loading ? 'Loading…' : failed ? 'Could not load words. Please retry.' : results.length === 0 ? 'No words found' : `${results.length} word${results.length !== 1 ? 's' : ''} found`}
           </h3>
           {!loading && results.length > 0 && (
-            <div className="flex flex-wrap gap-2 max-h-64 overflow-y-auto">
+            <div key={page} className="flex flex-wrap gap-2 max-h-64 overflow-y-auto">
               {results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((w) => (
                 <button
                   type="button"
                   key={w}
                   data-unscramble={w}
-                  className="px-3 py-1.5 rounded-md bg-card border border-border text-foreground font-medium hover:bg-muted hover:border-primary transition-colors"
+                  className={`${isLong ? 'px-1 text-sm w-full max-w-full [overflow-wrap:anywhere]' : 'px-3'} py-1.5 rounded-md bg-card border border-border text-foreground font-medium hover:bg-muted hover:border-primary transition-colors`}
                 >
                   {w}
                 </button>

@@ -3,6 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import { getLengthPath } from '@/lib/length-slugs';
 import { getMeta } from '@/lib/meta';
 import { hasList, listDictionary } from './word-lists.server';
+import CombinationLinks from './CombinationLinks.astro';
 import PagedWords from './PagedWords.astro';
 import { alphabet, matchesLetter, prioritize, wordLengths, wordListPath, type WordMatch } from './word-lists';
 
@@ -21,6 +22,12 @@ const groups = (length ? [length] : wordLengths).map(size => ({
   words: listDictionary(size).words.filter(word => matchesLetter(word, kind, letter)),
 })).filter(group => group.words.length);
 const total = groups.reduce((count, group) => count + group.words.length, 0);
+const endings = length === 5 && letter === 'n' && kind === 'end'
+  ? ['un', 'gun'].map(suffix => {
+    const matches = groups[0].words.filter(word => word.endsWith(suffix));
+    return { suffix: suffix.toUpperCase(), count: matches.length, example: prioritize(matches, listDictionary(5).common)[0] };
+  }).filter(row => row.count)
+  : [];
 const count = total.toLocaleString('en-US');
 const phrase = `${length ? length + '-letter ' : ''}${total === 1 ? 'word' : 'words'} ${labels[kind].toLowerCase()} ${upper}`;
 const popular = groups.flatMap(group => {
@@ -81,7 +88,21 @@ const modes: WordMatch[] = ['start', 'contain', 'end'];
       <p>No {phrase} were found. Try another letter above or choose a different word length below.</p>
     </section>
   ) : length ? (
-    <PagedWords length={length} words={groups[0].words} kind={kind} letter={letter} />
+    <PagedWords length={length} words={groups[0].words} kind={kind} letter={letter}>
+      {endings.length > 0 && (
+        <section class="my-4">
+          <h2 class="font-bold mb-2">Is there a U before the final N?</h2>
+          <div class="flex flex-wrap gap-2">
+            {endings.map(row => (
+              <button type="button" data-ends={row.suffix} class="bg-card rounded-lg border border-border p-3 text-sm hover:border-primary">
+                Ends in <strong>{row.suffix}</strong> ({row.count}) · {row.example}
+              </button>
+            ))}
+          </div>
+          <p class="mt-2 text-sm">RERUN and BEGUN end in UN. If you know the third letter is G, only BEGUN fits out of those two.</p>
+        </section>
+      )}
+    </PagedWords>
   ) : (
     <div class="space-y-4">
       {groups.map(({ size, words }) => (
@@ -105,6 +126,7 @@ const modes: WordMatch[] = ['start', 'contain', 'end'];
     </div>
   )}
 
+  {length === 5 && <CombinationLinks kind={kind} letter={letter} />}
   {length === 5 && kind === 'contain' && letter === 'a' && (
     <section class="mt-6">
       <h2 class="text-lg font-bold mb-2">One A or two?</h2>

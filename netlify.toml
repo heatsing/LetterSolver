@@ -119,6 +119,66 @@
   force = true
 
 [[redirects]]
+  from = "/11-letter-words"
+  to = "/eleven-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/12-letter-words"
+  to = "/twelve-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/13-letter-words"
+  to = "/thirteen-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/14-letter-words"
+  to = "/fourteen-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/15-letter-words"
+  to = "/fifteen-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/11-letter-words"
+  to = "/eleven-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/12-letter-words"
+  to = "/twelve-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/13-letter-words"
+  to = "/thirteen-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/14-letter-words"
+  to = "/fourteen-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/15-letter-words"
+  to = "/fifteen-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/sitemap-0.xml"
   to = "/sitemap.xml"
   status = 301

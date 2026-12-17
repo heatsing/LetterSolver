@@ -5,31 +5,38 @@ import { listDictionary } from '@/components/word-lists.server';
 import { getRackScore } from '@/lib/unscramble';
 import LetterIndex from '@/components/LetterIndex.astro';
 import PagedWords from '@/components/PagedWords.astro';
+import CombinationLinks from '@/components/CombinationLinks.astro';
+import LengthShortcuts from '@/components/LengthShortcuts.astro';
 import { wordFinders, dailyGameHints } from '@/lib/nav-links';
-import { getLengthPath, LENGTH_SLUGS, type WordLength } from '@/lib/length-slugs';
+import { getLengthPath, LENGTH_SLUGS, lengthDirectory, type WordLength } from '@/lib/length-slugs';
 import WordFinderByLength from '@/components/WordFinderByLength';
 
 export function getStaticPaths() {
-  return [2, 3, 4, 5, 6, 7, 8, 9, 10].map((length) => ({
-    params: { length: LENGTH_SLUGS[length as WordLength].replace('-letter-words', '') },
+  return lengthDirectory.map((length) => ({
+    params: { length: LENGTH_SLUGS[length].replace('-letter-words', '') },
     props: { length },
   }));
 }
 
-const length: number = Astro.props.length;
+const length: WordLength = Astro.props.length;
 const { words, common, board } = listDictionary(length);
 
-const metaTitle = `${length} Letter Words – Find Words by Letter & Position`;
-const metaDesc = length === 5
+const isLong = length > 10;
+const metaTitle = isLong
+  ? `${length} Letter Words – Patterns, Prefixes and Endings`
+  : `${length} Letter Words – Find Words by Letter & Position`;
+const metaDesc = isLong
+  ? `Find ${words.length.toLocaleString('en-US')} ${length}-letter words, including ${common[0]} and ${common[1]}. Filter by prefix, ending or known positions to solve a long clue.`
+  : length === 5
   ? `Explore ${words.length} five-letter words. Filter by first or last letter, exclude letters, or use known positions to narrow your guesses for Wordle.`
   : length === 7
   ? `${words.length} seven-letter words. Great for Scrabble bingos and Words with Friends. Browse the list or search by your tiles.`
   : `Browse ${words.length} ${length}-letter words. Use the finder to search by letters, or sort A-Z or by Scrabble score.`;
 const meta = getMeta(getLengthPath(length), metaTitle, metaDesc);
 
-const lengthsNav = [10, 9, 8, 7, 6, 5, 4, 3, 2];
+const lengthsNav = lengthDirectory.slice().reverse();
 const wordFindersList = [...dailyGameHints, ...wordFinders];
-const examples: Record<number, [string, string, string]> = {
+const examples: Record<WordLength, [string, string, string]> = {
   2: ['A one-tile extension', 'A?', 'If A is already on the board, try AN, AS or AT. Check the short word in the dictionary you play with.'],
   3: ['A missing vowel', 'C?T', 'CAT, COT and CUT all fit. Use the crossing answer to decide which vowel belongs in the gap.'],
   4: ['An ending you know', '??CK', 'BACK, NECK and ROCK share the same last two letters. Exclude vowels you have already ruled out.'],
@@ -39,6 +46,11 @@ const examples: Record<number, [string, string, string]> = {
   8: ['A familiar suffix', '?????ING', 'LEARNING and THINKING fit. The first five spaces come before the three-letter ending.'],
   9: ['A longer crossing', '??O??????', 'CHOCOLATE and CROCODILE share a third-letter O. An E at the end still allows both. Check the fourth letter next.'],
   10: ['A compound word', '?????HOUSE', 'LIGHTHOUSE and GREENHOUSE share a five-letter ending. Use the first crossing to separate LIGHT from GREEN.'],
+  11: ['Seven letters before MENT', '???????MENT', 'DEVELOPMENT fits a clue about growth. ENVIRONMENT fits a clue about surroundings. Both start their ending at square eight, so check one of the first seven letters.'],
+  12: ['Two similar spellings with different meanings', 'CON?????TION', 'CONVERSATION can mean a chat. CONSERVATION can mean protecting wildlife. A crossing at square four gives V for the first word or S for the second.'],
+  13: ['Two doubled consonants', '?CC?MM???????', 'For a clue about lodging, try ACCOMMODATION. The Cs occupy squares two and three. The Ms occupy five and six. Enter both copies in the pattern to keep them together.'],
+  14: ['A spelling that saves one square', 'ACK???????MENT', 'ACKNOWLEDGMENT has 14 letters. Look at square eleven, immediately after G. This spelling has M there. Adding an E before the M produces the 15-letter spelling ACKNOWLEDGEMENT.'],
+  15: ['Check the final S', '??????????TIONS', 'RECOMMENDATIONS and CONGRATULATIONS both fit. A clue about suggestions points to the first word. For one suggestion, drop the final S and check the 14-letter list.'],
 };
 const [lead, pattern, advice] = examples[length];
 const boardSet = new Set(board);
@@ -47,6 +59,22 @@ const ranked = common.filter(word => boardSet.has(word)).slice(0, 800)
 ---
 
 <Layout meta={meta} wide>
+  <header class="mb-6">
+    <a href="/words-by-length/" class="underline text-sm text-muted-foreground">Words by length</a>
+    <h1 class="text-3xl md:text-4xl font-bold text-foreground mt-2 mb-3">{length} Letter Words</h1>
+    <p class="text-base leading-7 text-muted-foreground">
+      Browse {words.length.toLocaleString('en-US')} {length}-letter words, including
+      <strong>{common[0]}</strong>, <strong>{common[1]}</strong> and <strong>{common[2]}</strong>.
+      {isLong
+        ? ' Filter by prefix, ending or a pattern of known letters.'
+        : ' Filter by first letter, last letter or any letter in the word.'}
+    </p>
+    <nav class="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm underline" aria-label="Jump to a section">
+      <a href="#matches">Browse the list</a>
+      <a href="#quick-filters">Try a pattern</a>
+      <a href="#length-guide">{lead}</a>
+    </nav>
+  </header>
   <div class="letter-words-grid">
     <aside class="contents md:col-start-1 md:row-start-1 md:flex md:flex-col md:gap-6 md:min-w-0" aria-label="Tool sidebar: search and other tools">
       <section class="min-w-0 rounded-lg border border-border bg-card overflow-hidden" aria-label="Word Finder">
@@ -59,6 +87,7 @@ const ranked = common.filter(word => boardSet.has(word)).slice(0, 800)
             <li>
               <a
                 href={getLengthPath(len)}
+                aria-current={len === length ? 'page' : undefined}
                 class:list={[
                   'block rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
                   len === length ? 'bg-primary text-white' : 'text-foreground hover:bg-muted hover:text-primary',
@@ -88,38 +117,37 @@ const ranked = common.filter(word => boardSet.has(word)).slice(0, 800)
     </aside>
 
     <div class="md:col-start-2 md:row-start-1 min-w-0 w-full" role="region" aria-label="Word lists">
-      <header class="mb-6">
-        <h1 class="text-3xl md:text-4xl font-bold text-foreground mb-3">{length} Letter Words</h1>
-        <p class="text-base leading-7 text-muted-foreground">
-          Browse {words.length.toLocaleString('en-US')} words by first letter, last letter or any letter in the word.
-          Use the filters below to narrow the list or sort it by points.
-        </p>
-      </header>
-
-      <section class="mb-8" aria-labelledby="letters-heading">
-        <h2 id="letters-heading" class="text-xl font-semibold text-foreground mb-4">Browse by letter</h2>
-        <LetterIndex length={length} />
-      </section>
+      {!isLong && (
+        <section class="mb-8" aria-labelledby="letters-heading">
+          <h2 id="letters-heading" class="text-xl font-semibold text-foreground mb-4">Browse by letter</h2>
+          <LetterIndex length={length} />
+        </section>
+      )}
+      {length === 5 && <CombinationLinks />}
 
       <section class="mb-8" aria-labelledby="word-list-heading">
         <h2 id="word-list-heading" class="text-xl font-semibold text-foreground mb-4">All {length}-letter words</h2>
-        <PagedWords length={length} words={words} />
+        <PagedWords length={length} words={words}>
+          <LengthShortcuts length={length} pattern={pattern} />
+        </PagedWords>
       </section>
 
       <article class="mb-10 space-y-6">
         <section class="rounded-xl border border-border bg-card p-5">
-          <h2 class="text-xl font-bold mb-2">{lead}</h2>
-          <p>Try <strong class="font-mono">{pattern}</strong> in the pattern field. {advice}</p>
+          <h2 id="length-guide" class="text-xl font-bold mb-2">{lead}</h2>
+          <p>Try <a href="#quick-filters" class="font-mono underline">{pattern}</a>. {advice}</p>
+          {length === 14 && <p class="mt-3">Need the longer spelling? <a class="underline" href={getLengthPath(15)}>See 15-letter words</a>.</p>}
+          {length === 15 && <p class="mt-3"><a class="underline" href={getLengthPath(14)}>Compare 14-letter words</a>.</p>}
           {length === 5 && <p class="mt-3"><a href="/wordle-solver/" class="underline">Use Wordle clues</a> to keep track of green, yellow and gray letters across guesses.</p>}
           {length === 7 && <p class="mt-3"><a href="/scrabble/" class="underline">Search a Scrabble rack</a></p>}
         </section>
         <section class="rounded-xl border border-border bg-card p-5">
           <h2 class="text-xl font-bold mb-2">Compare {length}-letter tile scores</h2>
           <p class="mb-4">These examples come from the Common English and ENABLE1 lists. Scores use ordinary tiles before board bonuses. A blank is worth zero.</p>
-          <table class="w-full text-left text-sm">
-            <thead><tr><th>Word</th><th>Scrabble</th><th>Words With Friends</th></tr></thead>
+          <table class="scores w-full text-left text-sm">
+            <thead><tr><th scope="col">Word</th><th scope="col">Scrabble</th><th scope="col">Words With Friends</th></tr></thead>
             <tbody>{ranked.map(word => <tr class="border-t border-border">
-              <th class="py-2">{word}</th><td>{getRackScore(word, word)}</td><td>{getRackScore(word, word, 'wwf')}</td>
+              <th scope="row" class="py-2">{word}</th><td>{getRackScore(word, word)}</td><td>{getRackScore(word, word, 'wwf')}</td>
             </tr>)}</tbody>
           </table>
           <p class="mt-3 text-sm"><a class="underline" href="/dictionary/">See word list sources</a> and check word acceptance in your game.</p>
@@ -129,3 +157,15 @@ const ranked = common.filter(word => boardSet.has(word)).slice(0, 800)
     </div>
   </div>
 </Layout>
+
+<style>
+  #length-guide { scroll-margin-top: 5rem; }
+  .scores { table-layout: fixed; font-variant-numeric: tabular-nums; }
+  .scores th { overflow-wrap: anywhere; padding-right: .25rem; }
+  .scores th:first-child { width: 46%; }
+  .scores th:not(:first-child), .scores td { text-align: center; }
+  @media(max-width: 425px) {
+    .scores { font-size: .78rem; }
+    .scores th:first-child { width: 45%; }
+  }
+</style>
