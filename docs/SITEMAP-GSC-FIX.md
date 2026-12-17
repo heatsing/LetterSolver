@@ -4,20 +4,11 @@
 
 ## 构建产物
 
-根目录 `package.json` 使用：
+在 Node.js 24 下执行 `npm run build`，依次生成词库、静态页面和站点地图，最后运行 `npm run check:seo`。
 
-```json
-"build": "npm run build:dict && astro build && node scripts/ensure-sitemap.mjs",
-"validate:sitemap": "node scripts/validate-sitemap.mjs"
-```
-
-`@astrojs/sitemap` 生成 `dist/sitemap-index.xml` 与分片 `dist/sitemap-0.xml` 等。随后 `scripts/ensure-sitemap.mjs`：
-
-1. 若首分片存在且 `sitemap.xml` 不存在，复制首分片为 `sitemap.xml`。
-2. 若 index 已存在，保留它并结束。
-3. 若 index 缺失，扫描 `dist` 中的页面生成分片和 index，并在需要时创建首分片副本 `sitemap.xml`。
-
-`sitemap.xml` 是首分片的副本，不是整个 index 的副本。若以后产生多个分片，应向 GSC 提交 `sitemap-index.xml` 以覆盖全部分片。
+- `scripts/ensure-sitemap.mjs` 扫描渲染后的 HTML，排除标为 `noindex` 的空词表和组件演示页。它将规范网址写入 `dist/sitemap.xml`，并让 `dist/sitemap-index.xml` 直接指向该文件。
+- `scripts/check-seo.mjs` 核对页面的规范网址、索引指令、静态内链、页面体积及两份 XML 的一致性。站点地图超过 50,000 个网址时，需要先实现分片。
+- 首页和词长分类直接链接具体词表。单词按钮通过 `/unscramble/#letters=crane` 传递字母，旧的 `?q=crane` 仍可使用。
 
 ## Netlify 路径与响应头
 
@@ -31,17 +22,7 @@
 | `/sitemap-1.xml`、`/sitemap-2.xml` | 若构建生成这些文件，使用配置的 XML 响应头 |
 | `/robots.txt` | 200，`text/plain; charset=utf-8` |
 
-首分片重定向使用 `force = true`，因此即使 `dist/sitemap-0.xml` 存在也会重定向。index 中指向首分片的链接会经过该重定向读取相同内容。
-
-当前 `public/robots.txt` 内容为：
-
-```text
-User-agent: *
-Allow: /
-Disallow: /private/
-
-Sitemap: https://lettersolver.net/sitemap.xml
-```
+保留旧地址 `/sitemap-0.xml` 的 301 跳转。搜索爬虫和采集爬虫的规则见 `public/robots.txt` 及 `netlify/edge-functions/`。
 
 ## 验证步骤
 

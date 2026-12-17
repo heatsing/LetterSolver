@@ -1,121 +1,38 @@
 #!/usr/bin/env node
-/**
- * Post-build: ensure dist contains sitemap-index.xml (and chunks).
- * If @astrojs/sitemap did not run or wrote nothing, we generate from dist.
- * Run after: astro build
- * Usage: node scripts/ensure-sitemap.mjs [distDir]
- */
+// Only include canonical HTML pages that were actually rendered and permit indexing.
+// Do not claim every document was updated whenever Netlify rebuilds the site.
+import { globSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+const dist = resolve(import.meta.dirname, '..', process.argv[2] || 'dist');
+const site = 'https://lettersolver.net';
+const ns = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+const urls = [];
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
-const DIST = path.resolve(ROOT, process.argv[2] || 'dist');
-const SITE = 'https://lettersolver.net';
-const ENTRY_LIMIT = 45000;
-const NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
-
-function collectPaths(dir, base = '') {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-  const paths = [];
-  for (const e of entries) {
-    const rel = base ? `${base}/${e.name}` : e.name;
-    if (e.isDirectory()) {
-      const indexPath = path.join(dir, e.name, 'index.html');
-      if (fs.existsSync(indexPath)) {
-        paths.push('/' + rel + '/');
-      }
-      paths.push(...collectPaths(path.join(dir, e.name), rel));
-    } else if (e.name === 'index.html' && base === '') {
-      paths.push('/');
-    }
+for (const file of globSync('**/index.html', { cwd: dist })) {
+  const head = readFileSync(resolve(dist, file), 'utf8').split('</head>', 1)[0];
+  if (/<meta name="(?:robots|googlebot)" content="[^"]*\bnoindex\b/i.test(head)) continue;
+  const url = site + '/' + file.replaceAll('\\', '/').slice(0, -'index.html'.length);
+  if (!head.includes(`<link rel="canonical" href="${url}"`)) {
+    throw new Error(`Missing or conflicting canonical for ${url}`);
   }
-  return paths;
+  urls.push(url);
 }
 
-function escapeXml(s) {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+if (!urls.length || urls.length > 50_000) {
+  throw new Error(`Expected 1 to 50,000 URLs for sitemap.xml, found ${urls.length}`);
 }
-
-function writeUrlsetChunk(urls, outPath) {
-  const lastmod = new Date().toISOString().split('T')[0];
-  const lines = [
+function writeXml(file, tag, lines) {
+  writeFileSync(resolve(dist, file), [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    `<urlset xmlns="${NS}">`,
-    ...urls.map(
-      (u) =>
-        `  <url><loc>${escapeXml(u)}</loc><lastmod>${lastmod}</lastmod></url>`
-    ),
-    '</urlset>',
-  ];
-  fs.writeFileSync(outPath, lines.join('\n'), 'utf8');
+    `<${tag} xmlns="${ns}">`, ...lines, `</${tag}>`, '',
+  ].join('\n'));
 }
 
-function main() {
-  const indexPath = path.join(DIST, 'sitemap-index.xml');
-  if (!fs.existsSync(DIST)) {
-    console.warn('ensure-sitemap: dist not found, skip.');
-    return;
-  }
-
-  const sitemapPath = path.join(DIST, 'sitemap.xml');
-  const firstChunkPath = path.join(DIST, 'sitemap-0.xml');
-  if (fs.existsSync(firstChunkPath) && !fs.existsSync(sitemapPath)) {
-    fs.copyFileSync(firstChunkPath, sitemapPath);
-    console.log('ensure-sitemap: copied sitemap-0.xml to sitemap.xml.');
-  }
-
-  if (fs.existsSync(indexPath)) {
-    console.log('ensure-sitemap: sitemap-index.xml already exists, skip.');
-    return;
-  }
-
-  const paths = collectPaths(DIST);
-  const urls = [...new Set(paths)]
-    .filter((p) => !p.startsWith('/_') && p !== '/404.html')
-    .map((p) => (p === '/' ? SITE + '/' : SITE + p))
-    .sort();
-
-  if (urls.length === 0) {
-    console.warn('ensure-sitemap: no URLs from dist, skip.');
-    return;
-  }
-
-  const chunks = [];
-  for (let i = 0; i < urls.length; i += ENTRY_LIMIT) {
-    const slice = urls.slice(i, i + ENTRY_LIMIT);
-    const chunkIndex = chunks.length;
-    const chunkPath = path.join(DIST, `sitemap-${chunkIndex}.xml`);
-    writeUrlsetChunk(slice, chunkPath);
-    chunks.push({ path: chunkPath, url: `${SITE}/sitemap-${chunkIndex}.xml` });
-  }
-
-  if (chunks.length > 0 && !fs.existsSync(sitemapPath)) {
-    fs.copyFileSync(chunks[0].path, sitemapPath);
-  }
-
-  const lastmod = new Date().toISOString().split('T')[0];
-  const indexLines = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    `<sitemapindex xmlns="${NS}">`,
-    ...chunks.map(
-      (c) =>
-        `  <sitemap><loc>${escapeXml(c.url)}</loc><lastmod>${lastmod}</lastmod></sitemap>`
-    ),
-    '</sitemapindex>',
-  ];
-  fs.writeFileSync(indexPath, indexLines.join('\n'), 'utf8');
-
-  console.log(
-    `ensure-sitemap: wrote sitemap-index.xml + ${chunks.length} chunk(s), ${urls.length} URLs.`
-  );
-}
-
-main();
+writeXml('sitemap.xml', 'urlset', urls.sort().map(url =>
+  `  <url><loc>${url.replaceAll('&', '&amp;')}</loc></url>`
+));
+writeXml('sitemap-index.xml', 'sitemapindex', [
+  `  <sitemap><loc>${site}/sitemap.xml</loc></sitemap>`,
+]);
+console.log(`Wrote sitemap.xml with ${urls.length} canonical URLs.`);

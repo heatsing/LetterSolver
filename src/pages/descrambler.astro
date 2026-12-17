@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -36,14 +36,12 @@ const faqs = [
 ];
 
 const famousScrambles = [
-  { scrambled: "ELRHCA", answer: "ARCHEL", note: "Famous fictional wizard's first name" },
-  { scrambled: "TIDEWR", answer: "WRITED", note: "Past tense of write (archaic)" },
-  { scrambled: "RAUWTH", answer: "THRAWU", note: "Anagram of hurt + W" },
-  { scrambled: "NOODLE", answer: "ENODOOL", note: "Fun word puzzle" },
-  { scrambled: "SLATE", answer: "TEALS", note: "Anagram of least without T" },
-  { scrambled: "SPARKS", answer: "SPARKSE", note: "Spark + another spark" },
-  { scrambled: "CREATI", answer: "CERAIT", note: "Hidden animal?" },
-  { scrambled: "WOLFEN", answer: "FENLOW", note: "Mixed geography term" },
+  { scrambled: "LISTEN", answer: "SILENT", note: "Without a sound" },
+  { scrambled: "TARHE", answer: "HEART", note: "It keeps the beat" },
+  { scrambled: "TEACH", answer: "CHEAT", note: "Break a rule" },
+  { scrambled: "DUSTY", answer: "STUDY", note: "Prepare for a test" },
+  { scrambled: "STONE", answer: "NOTES", note: "Reminders on paper" },
+  { scrambled: "ELBOW", answer: "BELOW", note: "At a lower level" },
 ];
 
 ---
@@ -75,11 +73,11 @@ const famousScrambles = [
 
       <h3 class="text-lg font-semibold mt-4 mb-2 text-foreground">When to Use the Descrambler</h3>
       <ul class="list-disc pl-6 space-y-2">
-        <li><a href="/jumble-solver" class="text-primary hover:underline"><strong class="text-foreground">Jumble puzzles</strong></a> — The classic newspaper puzzle where words are heavily scrambled. Enter each scramble and get the answer instantly.</li>
-        <li><a href="/wordle-solver" class="text-primary hover:underline"><strong class="text-foreground">Wordle</strong></a> — Got some letters but not all? Enter what you know to find possible answers.</li>
-        <li><a href="/scrabble" class="text-primary hover:underline"><strong class="text-foreground">Scrabble</strong></a> — Find the best plays from your tile set. Sort by Scrabble score to find high-value words.</li>
-        <li><a href="/text-twist" class="text-primary hover:underline"><strong class="text-foreground">Text Twist</strong></a> — See every word hidden in the letter jumble.</li>
-        <li><a href="/boggle-solver" class="text-primary hover:underline"><strong class="text-foreground">Boggle</strong></a> — Enter the letters from your Boggle grid to find all possible words.</li>
+        <li><a href="/jumble-solver/" class="text-primary hover:underline"><strong class="text-foreground">Jumble puzzles</strong></a> — The classic newspaper puzzle where words are heavily scrambled. Enter each scramble and get the answer instantly.</li>
+        <li><a href="/wordle-solver/" class="text-primary hover:underline"><strong class="text-foreground">Wordle</strong></a> — Got some letters but not all? Enter what you know to find possible answers.</li>
+        <li><a href="/scrabble/" class="text-primary hover:underline"><strong class="text-foreground">Scrabble</strong></a> — Find the best plays from your tile set. Sort by Scrabble score to find high-value words.</li>
+        <li><a href="/text-twist/" class="text-primary hover:underline"><strong class="text-foreground">Text Twist</strong></a> — See every word hidden in the letter jumble.</li>
+        <li><a href="/boggle-solver/" class="text-primary hover:underline"><strong class="text-foreground">Boggle</strong></a> — Enter the letters from your Boggle grid to find all possible words.</li>
       </ul>
     </div>
         </section>
@@ -96,9 +94,9 @@ const famousScrambles = [
             <div class="flex items-center gap-2">
               <code class="text-sm font-mono font-bold text-muted-foreground tracking-widest">{scrambled}</code>
               <span class="text-muted-foreground">→</span>
-              <a href={`/descrambler?q=${answer.toLowerCase()}`} class="text-sm font-semibold text-primary hover:underline">
+              <button type="button" data-unscramble={scrambled} class="text-sm font-semibold text-primary hover:underline">
                 {answer}
-              </a>
+              </button>
             </div>
             <p class="text-xs text-muted-foreground mt-1">{note}</p>
           </div>
@@ -137,11 +135,11 @@ const famousScrambles = [
         </div>
 
         <div class="mt-8 flex flex-wrap gap-3 text-sm">
-          <a href="/anagram-solver" class="btn btn-primary">Anagram Solver</a>
-          <a href="/jumble-solver" class="btn">Jumble Solver</a>
-          <a href="/wordle-solver" class="btn">Wordle Solver</a>
-          <a href="/scrabble" class="btn">Scrabble Finder</a>
-          <a href="/text-twist" class="btn">Text Twist</a>
+          <a href="/anagram-solver/" class="btn btn-primary">Anagram Solver</a>
+          <a href="/jumble-solver/" class="btn">Jumble Solver</a>
+          <a href="/wordle-solver/" class="btn">Wordle Solver</a>
+          <a href="/scrabble/" class="btn">Scrabble Finder</a>
+          <a href="/text-twist/" class="btn">Text Twist</a>
         </div>
         <InternalLinks />
       </div>

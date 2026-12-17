@@ -1,17 +1,17 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import { getMeta } from '@/lib/meta';
+import LetterIndex from '@/components/LetterIndex.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import WordsStartWithTool from '@/components/WordsStartWithTool';
 
 const meta = getMeta(
   '/words-ending-in',
   'Words Ending In | Word Finder & Wildcards | Letter Solver',
-  'Find words ending in your letters. Up to 3 wildcards (? or space), plus starts, contains, length, include and exclude filters. Words With Friends dictionary.'
+  'Find words ending in your letters. Up to 3 wildcards (? or space), plus starts, contains, length, include and exclude filters.'
 );
 
 const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
-const lengths = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 const HERO_BG = '#79AE6F';
 ---
@@ -24,7 +24,7 @@ const HERO_BG = '#79AE6F';
     <div class="wst-hero">
       <div class="wst-hero-inner">
         <nav class="wst-bc" aria-label="Breadcrumb">
-          <a href="/">WordTips</a>
+          <a href="/">Letter Solver</a>
           <span class="wst-bc-sep">/</span>
           <span class="wst-bc-current">Words Ending In</span>
         </nav>
@@ -38,33 +38,25 @@ const HERO_BG = '#79AE6F';
 
     <section class="wst-browse" aria-labelledby="wei-browse-heading">
       <div class="wst-browse-inner">
-        <h2 id="wei-browse-heading" class="wst-browse-h2">Browse by length</h2>
-        <ul class="wst-chips">
-          {lengths.map((len) => (
-            <li>
-              <a href={`/${len}-letter-words-ending-with/a`} class="wst-chip">
-                {len}-letter
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <h2 class="wst-browse-h2 mt-8">Browse by letter</h2>
+        <h2 id="wei-browse-heading" class="wst-browse-h2">Browse by letter</h2>
         <ul class="wst-letters">
           {letters.map((letter) => (
             <li>
-              <a href={`/words-ending-in/${letter}`} class="wst-letter">
+              <a href={`/words-ending-in/${letter}/`} class="wst-letter">
                 {letter}
               </a>
             </li>
           ))}
         </ul>
 
+        <h2 class="wst-browse-h2 mt-8">Browse by length and last letter</h2>
+        <LetterIndex kind="end" />
+
         <p class="wst-footer-note">
           Also see{' '}
-          <a href="/words-start-with">Words Start With</a>,{' '}
-          <a href="/words-with-letters">Words With Letters</a>,{' '}
-          <a href="/words-by-length">Words By Length</a>.
+          <a href="/words-start-with/">Words Start With</a>,{' '}
+          <a href="/words-with-letters/">Words With Letters</a>,{' '}
+          <a href="/words-by-length/">Words By Length</a>.
         </p>
 
         <InternalLinks />
@@ -143,7 +135,6 @@ const HERO_BG = '#79AE6F';
   .wst-browse-h2.mt-8 {
     margin-top: 2rem;
   }
-  .wst-chips,
   .wst-letters {
     display: flex;
     flex-wrap: wrap;
@@ -151,25 +142,6 @@ const HERO_BG = '#79AE6F';
     list-style: none;
     margin: 0;
     padding: 0;
-  }
-  .wst-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.75rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.5rem;
-    border: 1px solid var(--border);
-    background: var(--card);
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--foreground);
-    text-decoration: none;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  .wst-chip:hover {
-    background: var(--muted);
-    border-color: var(--color-primary);
   }
   .wst-letter {
     display: inline-flex;

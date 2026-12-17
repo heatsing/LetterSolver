@@ -1,0 +1,209 @@
+---
+import type { WordMatch } from './word-lists';
+
+interface Props {
+  length: number;
+  words: string[];
+  kind?: WordMatch;
+  letter?: string;
+}
+
+const { length, words, kind = 'contain', letter = '' } = Astro.props;
+const pageSize = 60;
+const firstPage = words.slice(0, pageSize);
+const pages = Math.ceil(words.length / pageSize);
+const fields = [
+  ['starts', 'Starts with', 'start'],
+  ['ends', 'Ends with', 'end'],
+  ['contains', 'Contains', 'contain'],
+  ['exclude', 'Exclude letters'],
+];
+---
+
+<section data-word-list data-length={length} data-kind={kind} data-letter={letter}
+  data-size={pageSize} data-total={words.length} aria-label={`${length}-letter word list`}>
+  <div class="filters" role="search" aria-label="Filter words" hidden>
+    {fields.map(([name, label, match]) => (
+      <label>
+        {label}
+        <input name={name} type="text" maxlength={name === 'exclude' ? 26 : length}
+          placeholder={kind === match && letter ? letter.toUpperCase() : 'Any'}
+          autocapitalize="none" autocomplete="off" spellcheck="false" />
+      </label>
+    ))}
+    <label>Sort by
+      <select name="sort">
+        <option value="az">A–Z</option>
+        <option value="za">Z–A</option>
+        <option value="score">Points</option>
+      </select>
+    </label>
+    <button type="reset">Reset</button>
+  </div>
+  <div class="summary">
+    <p role="status" data-status>
+      {firstPage.length ? `1–${firstPage.length} of ${words.length.toLocaleString('en-US')}` : 'No matching words'}
+    </p>
+    <small data-hint>Select a word to unscramble its letters.</small>
+  </div>
+  <div class="word-grid">
+    {firstPage.map((word) => <button type="button" data-unscramble={word}>{word}</button>)}
+  </div>
+  <form class="pager" aria-label="Word list pages" hidden>
+    <button type="button" data-prev disabled>Previous</button>
+    <label>Page <input name="page" type="number" inputmode="numeric" value="1" min="1" max={pages} required /> of <span>{pages}</span></label>
+    <button type="button" data-next>Next</button>
+  </form>
+  <div data-error hidden role="alert">
+    Couldn’t load the full list. <button type="button">Try again</button>
+  </div>
+  <noscript>Enable JavaScript to filter, browse more words and use the unscrambler.</noscript>
+</section>
+
+<script>
+  import { getScrabbleScore } from '@/lib/unscramble';
+  import { matchesLetter, type WordMatch } from './word-lists';
+
+  function initList(root: HTMLElement) {
+    const length = Number(root.dataset.length);
+    const size = Number(root.dataset.size);
+    const kind = root.dataset.kind as WordMatch;
+    const letter = root.dataset.letter || '';
+    const filters = root.querySelector<HTMLElement>('.filters')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+    const grid = root.querySelector<HTMLElement>('.word-grid')!;
+    const pager = root.querySelector<HTMLFormElement>('.pager')!;
+    const prev = pager.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = pager.querySelector<HTMLButtonElement>('[data-next]')!;
+    const pageInput = pager.querySelector<HTMLInputElement>('[name=page]')!;
+    const pageCount = pager.querySelector('span')!;
+    const failure = root.querySelector<HTMLElement>('[data-error]')!;
+    const template = grid.querySelector<HTMLButtonElement>('[data-unscramble]');
+    if (!template) return;
+    const tile = template;
+    const total = Number(root.dataset.total);
+    const inline = Array.from(grid.querySelectorAll<HTMLButtonElement>('[data-unscramble]'), el => el.dataset.unscramble!);
+    let dictionary: Promise<string[]> | undefined;
+    let matches: string[] | undefined;
+    let page = 1;
+    let request = 0;
+    let showPoints = false;
+
+    function load() {
+      if (inline.length === total) return Promise.resolve(inline);
+      // The build writes each length in alphabetical order. Only request it after an interaction.
+      dictionary ??= fetch(`/data/words_${length}.json`)
+        .then(async response => {
+          if (!response.ok) throw new Error('Could not fetch words');
+          const words: string[] = await response.json();
+          if (!Array.isArray(words) || !words.length) throw new Error('Invalid word list');
+          return words.filter(word => matchesLetter(word, kind, letter));
+        })
+        .catch(error => { dictionary = undefined; throw error; });
+      return dictionary;
+    }
+
+    function filterWords(words: string[]) {
+      const value = (key: string) => filters.querySelector<HTMLInputElement | HTMLSelectElement>(`[name="${key}"]`)!.value;
+      const text = (key: string) => value(key).toLowerCase().replace(/[^a-z]/g, '');
+      const starts = text('starts');
+      const ends = text('ends');
+      const contains = text('contains');
+      const exclude = Array.from(text('exclude'));
+      const results = words.filter(word => word.startsWith(starts) && word.endsWith(ends) &&
+        word.includes(contains) && !exclude.some(char => word.includes(char)));
+      showPoints = value('sort') === 'score';
+      if (showPoints) {
+        return results.map(word => ({ word, score: getScrabbleScore(word) }))
+          .sort((a, b) => b.score - a.score)
+          .map(entry => entry.word);
+      }
+      return value('sort') === 'za' ? results.reverse() : results;
+    }
+
+    async function render(target: number, refilter = false) {
+      const id = ++request;
+      failure.hidden = true;
+      if (refilter) matches = undefined;
+      if (!matches) {
+        status.textContent = 'Loading words…';
+        try {
+          const words = await load();
+          if (id !== request) return;
+          matches = filterWords(words);
+        } catch {
+          if (id !== request) return;
+          status.textContent = 'List unavailable';
+          failure.hidden = false;
+          failure.querySelector('button')!.onclick = () => render(target, true);
+          return;
+        }
+      }
+      const count = matches.length;
+      const pages = Math.ceil(count / size);
+      page = Math.max(1, Math.min(pages, Math.floor(target) || 1));
+      const offset = (page - 1) * size;
+      const visible = matches.slice(offset, offset + size);
+      grid.replaceChildren(...visible.map(word => {
+        const button = tile.cloneNode(false) as HTMLButtonElement;
+        button.dataset.unscramble = word;
+        button.textContent = showPoints ? `${word} · ${getScrabbleScore(word)}` : word;
+        return button;
+      }));
+      status.textContent = count ? `${(offset + 1).toLocaleString('en-US')}–${(offset + visible.length).toLocaleString('en-US')} of ${count.toLocaleString('en-US')}` : 'No matching words';
+      hint.textContent = !count ? 'Try fewer letters or reset the filters.' :
+        showPoints ? 'Base Scrabble tile points. Game dictionaries vary.' : 'Select a word to unscramble its letters.';
+      pageInput.value = String(page);
+      pageCount.textContent = pageInput.max = String(Math.max(1, pages));
+      prev.disabled = page === 1;
+      next.disabled = page >= pages;
+      pager.hidden = pages <= 1;
+      if (!refilter && status.getBoundingClientRect().top < 0) status.scrollIntoView({ block: 'start' });
+    }
+
+    filters.hidden = false;
+    pager.hidden = total <= size;
+    filters.addEventListener('input', () => render(1, true));
+    filters.querySelector('button')!.onclick = () => {
+      filters.querySelectorAll('input').forEach(input => { input.value = ''; });
+      filters.querySelector('select')!.selectedIndex = 0;
+      render(1, true);
+    };
+    prev.onclick = () => render(page - 1);
+    next.onclick = () => render(page + 1);
+    pageInput.onchange = () => render(pageInput.valueAsNumber);
+    pager.addEventListener('submit', event => { event.preventDefault(); render(pageInput.valueAsNumber); });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-word-list]').forEach(initList);
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  .filters, .pager, .summary { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+  .filters { padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: .85rem; }
+  label { font-size: .85rem; font-weight: 600; }
+  .filters label { flex: 1 1 6.5rem; }
+  button, input, select { color: var(--foreground); background: var(--card); border: 1px solid var(--border); border-radius: .5rem; padding: .55rem .65rem; }
+  button, select { cursor: pointer; }
+  .filters input, select { display: block; margin-top: .25rem; width: 100%; background: var(--background); font-size: 1rem; }
+  .filters button, .pager button { font-weight: 600; }
+  button:hover:not(:disabled) { background: var(--muted); border-color: var(--ring); }
+  .pager button:disabled { opacity: .5; cursor: default; }
+  .summary { margin: 1.15rem 0 .8rem; justify-content: space-between; color: var(--muted-foreground); align-items: baseline; }
+  .summary p { font-weight: 700; scroll-margin-top: 6rem; }
+  .word-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); gap: .5rem; }
+  .word-grid button { font-weight: 500; overflow-wrap: anywhere; }
+  .pager { margin-top: 1rem; justify-content: center; align-items: center; }
+  .pager input { width: 4.5rem; font-size: 1rem; }
+  [data-error] { margin-top: 1rem; }
+  @media (max-width: 480px) {
+    .filters { gap: .5rem; padding: .75rem; }
+    .filters label, .filters button { flex: 1 0 42%; }
+    .pager { gap: .35rem; }
+    .pager button { padding-inline: .45rem; font-size: .9rem; }
+    .pager input { width: 3.5rem; padding-inline: .35rem; }
+    .word-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

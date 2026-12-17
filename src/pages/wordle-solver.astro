@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import WordleSolver from '@/components/WordleSolver';
-import AdSense from '@/components/AdSense';
+import WordleSolverTool from '@/components/WordleSolver';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import SchemaOrg from '@/components/SchemaOrg.astro';
@@ -19,7 +19,7 @@ const appSchema = {
   name: 'Wordle Solver',
   applicationCategory: 'GameApplication',
   operatingSystem: 'Any',
-  url: 'https://lettersolver.net/wordle-solver',
+  url: meta.canonical,
   description: 'Free Wordle solver: enter your known letters and get every possible answer instantly.',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
@@ -62,7 +62,7 @@ const faqs = [
           Enter your known letters, included letters, and excluded letters to find the answer to any Wordle puzzle — instantly. Supports up to 3 wildcards (? or space).
         </p>
         <div class="page-tool-card">
-          <WordleSolver client:load />
+          <WordleSolverTool client:load />
         </div>
       </div>
     </section>
@@ -116,7 +116,7 @@ const faqs = [
           <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">2</div>
           <div>
             <h3 class="font-semibold text-foreground mb-1">Learn common 5-letter words</h3>
-            <p class="text-sm text-muted-foreground">Build your vocabulary with <a href="/words-by-length" class="text-primary hover:underline">common 5-letter words</a>. The more words you know, the better your starting guesses and the faster you solve puzzles.</p>
+            <p class="text-sm text-muted-foreground">Build your vocabulary with <a href="/words-by-length/" class="text-primary hover:underline">common 5-letter words</a>. The more words you know, the better your starting guesses and the faster you solve puzzles.</p>
           </div>
         </div>
         <div class="flex gap-4">
@@ -130,7 +130,7 @@ const faqs = [
           <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">4</div>
           <div>
             <h3 class="font-semibold text-foreground mb-1">Use a Wordle solver when stuck</h3>
-            <p class="text-sm text-muted-foreground">There's no shame in using our <a href="/word-unscrambler" class="text-primary hover:underline">word unscrambler</a> or anagram solver when you're truly stuck. It's a great learning tool!</p>
+            <p class="text-sm text-muted-foreground">There's no shame in using our <a href="/word-unscrambler/" class="text-primary hover:underline">word unscrambler</a> or anagram solver when you're truly stuck. It's a great learning tool!</p>
           </div>
         </div>
       </div>
@@ -152,7 +152,7 @@ const faqs = [
         ))}
       </div>
       <p class="text-xs text-muted-foreground mt-4 text-center">
-        All words verified against our 5-letter word dictionary. <a href="/word-unscrambler" class="text-primary hover:underline">Try them in our unscrambler →</a>
+        All words verified against our 5-letter word dictionary. <a href="/word-unscrambler/" class="text-primary hover:underline">Try them in our unscrambler →</a>
       </p>
     </div>
   </section>
@@ -202,8 +202,8 @@ const faqs = [
         Skip the solver and test your skills with our free daily Wordle game — or practice with unlimited puzzles.
       </p>
       <div class="flex flex-wrap justify-center gap-3">
-        <a href="/play-wordle" class="btn btn-primary px-6 py-3 text-base font-semibold">🎮 Play Daily Wordle</a>
-        <a href="/wordle-unlimited" class="btn btn-outline px-6 py-3 text-base">♾️ Unlimited Mode</a>
+        <a href="/play-wordle/" class="btn btn-primary px-6 py-3 text-base font-semibold">🎮 Play Daily Wordle</a>
+        <a href="/wordle-unlimited/" class="btn btn-outline px-6 py-3 text-base">♾️ Unlimited Mode</a>
       </div>
     </div>
   </section>
@@ -213,10 +213,10 @@ const faqs = [
     <h2 class="text-xl font-bold mb-4 text-foreground">Related Tools</h2>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {[
-        { name: 'Anagram Solver', href: '/anagram-solver', icon: '📚' },
-        { name: 'Scrabble Finder', href: '/scrabble', icon: '🎲' },
-        { name: 'Word Unscrambler', href: '/word-unscrambler', icon: '🔤' },
-        { name: 'Words by Length', href: '/words-by-length', icon: '📏' },
+        { name: 'Anagram Solver', href: '/anagram-solver/', icon: '📚' },
+        { name: 'Scrabble Finder', href: '/scrabble/', icon: '🎲' },
+        { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
+        { name: 'Words by Length', href: '/words-by-length/', icon: '📏' },
       ].map((tool) => (
         <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-card hover:border-primary/50 hover:shadow-sm transition-all group">
           <span class="text-xl">{tool.icon}</span>

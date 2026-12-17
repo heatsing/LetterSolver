@@ -1,0 +1,71 @@
+---
+import { hasList } from './word-lists.server';
+import { alphabet, wordLengths, wordListPath, type WordMatch } from './word-lists';
+
+interface Props {
+  length?: number;
+  kind?: WordMatch;
+}
+
+const { length, kind } = Astro.props;
+const labels = { start: 'starting with', end: 'ending with', contain: 'containing' };
+const kinds: WordMatch[] = kind ? [kind] : ['start', 'end', 'contain'];
+const groups = (length ? [length] : wordLengths).flatMap((size) => {
+  return kinds.map((match) => ({
+    title: `${size}-letter words ${labels[match]}`,
+    links: alphabet.map((letter) => ({
+      letter: letter.toUpperCase(),
+      href: hasList(match, letter, size)
+        ? wordListPath(match, letter, size)
+        : null,
+    })),
+  }));
+});
+---
+
+<div class="letter-index">
+  {groups.map(({ title, links }) => (
+    <section>
+      <h3>{title}</h3>
+      <ul>
+        {links.map(({ letter, href }) => (
+          <li>
+            {href
+              ? <a href={href} aria-label={`${title} ${letter}`}>{letter}</a>
+              : <span title={`No ${title} ${letter}`} aria-disabled="true">{letter}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .letter-index { container-type: inline-size; }
+  section + section { margin-top: 1.25rem; }
+  h3 { font-weight: 650; margin: 0 0 0.5rem; font-size: 0.95rem; }
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.375rem;
+    grid-template-columns: repeat(auto-fit, minmax(2.25rem, 1fr));
+  }
+  @container (min-width: 34rem) { ul { grid-template-columns: repeat(13, 1fr); } }
+  @container (min-width: 68rem) { ul { grid-template-columns: repeat(26, 1fr); } }
+  a, span {
+    display: grid;
+    place-items: center;
+    min-height: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--card);
+    color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  a:hover, a:focus-visible { border-color: var(--color-primary); background: var(--muted); }
+  span { color: var(--muted-foreground); opacity: 0.5; }
+</style>

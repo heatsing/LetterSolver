@@ -25,7 +25,9 @@ export function getMeta(
     noTitleSuffix?: boolean;
   }
 ): PageMeta {
-  const canonical = path.startsWith('http') ? path : `${BASE}${path.startsWith('/') ? path : `/${path}`}`;
+  // Netlify serves each public HTML page at its directory URL.
+  const pathname = new URL(path, BASE).pathname.replace(/\/+$/, '');
+  const canonical = `${BASE}${pathname}/`;
   return {
     title,
     description,

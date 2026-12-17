@@ -2,7 +2,8 @@
 import Layout from '@/layouts/Layout.astro';
 import { getMeta } from '@/lib/meta';
 import { getWordsByLength } from '@/lib/words-data';
-import { getScrabbleScore } from '@/lib/unscramble';
+import LetterIndex from '@/components/LetterIndex.astro';
+import PagedWords from '@/components/PagedWords.astro';
 import { wordFinders, dailyGameHints } from '@/lib/nav-links';
 import { getLengthPath, LENGTH_SLUGS, type WordLength } from '@/lib/length-slugs';
 import WordFinderByLength from '@/components/WordFinderByLength';
@@ -17,46 +18,28 @@ export function getStaticPaths() {
 const { length } = Astro.props;
 const words = getWordsByLength(length);
 
-const INITIAL_SHOW = 80;
-const hasMore = words.length > INITIAL_SHOW;
-const initialWords = words.slice(0, INITIAL_SHOW);
-const restWords = words.slice(INITIAL_SHOW);
-
-const wordsByAlpha = [...initialWords].sort((a, b) => a.localeCompare(b));
-const restByAlpha = [...restWords].sort((a, b) => a.localeCompare(b));
-const wordsByPoints = [...initialWords].sort((a, b) => getScrabbleScore(b) - getScrabbleScore(a));
-const restByPoints = [...restWords].sort((a, b) => getScrabbleScore(b) - getScrabbleScore(a));
-
 const metaTitle = `${length} Letter Word Finder, Solver & Unscrambler`;
 const metaDesc = length === 5
-  ? `${words.length} valid 5-letter words. Perfect for Wordle and daily word games. Browse A-Z or by score, or use the finder to search by letters.`
+  ? `Explore ${words.length} five-letter words. Filter by first or last letter, exclude letters, or use known positions to narrow your guesses for Wordle.`
   : length === 7
   ? `${words.length} seven-letter words. Great for Scrabble bingos and Words with Friends. Browse the list or search by your tiles.`
   : `Browse ${words.length} ${length}-letter words. Use the finder to search by letters, or sort A-Z or by Scrabble score.`;
 const meta = getMeta(getLengthPath(length), metaTitle, metaDesc, { noTitleSuffix: true });
 
 const lengthsNav = [10, 9, 8, 7, 6, 5, 4, 3, 2];
-const frequentSearches = length === 5
-  ? ['wordle', 'crane', 'slate', 'trace', 'audio']
-  : length === 7
-  ? ['scrabble', 'bingo', 'letters', 'anagram', 'unscramble']
-  : ['words', 'letters', 'finder', 'unscramble', 'games'];
-
 const wordFindersList = [...dailyGameHints, ...wordFinders];
 const lengthGuides: Record<number, {
   popular: string[];
   scrabble: string[];
   friends: string[];
-  count: string;
   intro: string;
   everyday: string;
   reason: string;
 }> = {
   2: {
     popular: ['Am', 'Be', 'Go', 'If', 'Up'],
-    scrabble: ['QI', 'ZA', 'XI'],
+    scrabble: ['AX', 'ZA', 'XI'],
     friends: ['JO', 'OX', 'EX'],
-    count: 'more than 100',
     intro: 'Tiny words can decide big games. Two-letter words are the secret doorways of Scrabble, Words With Friends, and tight crossword grids because they let you connect tiles in places longer words cannot reach.',
     everyday: 'They look simple, but short words carry a lot of strategic weight. Once you know the useful ones, cramped boards suddenly become much easier to play.',
     reason: 'Learning two-letter words helps you score in narrow spaces, build parallel plays, and turn awkward tiles into useful points.',
@@ -64,8 +47,7 @@ const lengthGuides: Record<number, {
   3: {
     popular: ['Cat', 'Sun', 'Run', 'Map', 'Win'],
     scrabble: ['ZAX', 'QAT', 'JOW'],
-    friends: ['ZEK', 'JIZ', 'XIS'],
-    count: 'more than 1,000',
+    friends: ['ZEK', 'ZIP', 'XIS'],
     intro: 'Three-letter words are compact, flexible, and surprisingly powerful. They give word game players quick ways to connect ideas, unlock board space, and rescue turns that look stuck.',
     everyday: 'Many three-letter words show up constantly in conversation, puzzles, and game boards. Their value comes from how easily they fit almost anywhere.',
     reason: 'Learning three-letter words improves pattern recognition, expands your playable options, and makes small openings on the board much more valuable.',
@@ -73,17 +55,15 @@ const lengthGuides: Record<number, {
   4: {
     popular: ['Play', 'Word', 'Game', 'Quiz', 'Help'],
     scrabble: ['QUIZ', 'JAZZ', 'ZYME'],
-    friends: ['ZOUK', 'JINX', 'FOXY'],
-    count: 'more than 4,000',
+    friends: ['JOLT', 'JINX', 'FOXY'],
     intro: 'Four-letter words are the workhorses of word games. They are long enough to score well, short enough to fit into tight spaces, and common enough to appear in everyday language.',
     everyday: 'A strong four-letter vocabulary makes puzzles feel faster and board games feel less restrictive because so many useful patterns are only a few letters long.',
     reason: 'Learning four-letter words helps you spot hooks, extend existing words, and turn ordinary tiles into clean scoring chances.',
   },
   5: {
     popular: ['About', 'Other', 'World', 'Point', 'Brain'],
-    scrabble: ['JAZZY', 'ZAPPY', 'QUACK'],
-    friends: ['ZONKS', 'JUKED', 'XYLYL'],
-    count: 'more than 12,000',
+    scrabble: ['JAZZY', 'FUZZY', 'QUACK'],
+    friends: ['ZEBRA', 'JUKED', 'XYLYL'],
     intro: 'Five-letter words sit at the center of modern word play. They matter in Wordle, crosswords, anagrams, Scrabble, and almost every puzzle where a balanced word length gives you room to think.',
     everyday: 'Because so many familiar words have five letters, this length is one of the easiest places to build real vocabulary momentum.',
     reason: 'Learning five-letter words sharpens guessing strategy, improves spelling instincts, and gives you more ways to test patterns quickly.',
@@ -92,16 +72,14 @@ const lengthGuides: Record<number, {
     popular: ['Letter', 'Puzzle', 'Friend', 'Solver', 'Scores'],
     scrabble: ['QUARTZ', 'JAZZED', 'ZEPHYR'],
     friends: ['JINXED', 'QUEAZY', 'ZONKED'],
-    count: 'more than 20,000',
     intro: 'Six-letter words give players a useful balance of reach and control. They are long enough to create strong scores, but still flexible enough to fit into many puzzle and board positions.',
     everyday: 'You will find six-letter words everywhere in normal writing, which makes them easier to learn through repeated exposure.',
     reason: 'Learning six-letter words helps you prepare for longer plays, recognize common endings, and build confidence with multi-syllable vocabulary.',
   },
   7: {
     popular: ['Another', 'Letters', 'Playing', 'Winning', 'Meaning'],
-    scrabble: ['JUKEBOX', 'QUIZZED', 'ZOMBIFY'],
+    scrabble: ['JUKEBOX', 'QUIZZED', 'QUIZZES'],
     friends: ['ZIZZLED', 'JAZZILY', 'QUACKED'],
-    count: 'more than 30,000',
     intro: 'Seven-letter words are famous in Scrabble because using all seven tiles can unlock a bingo bonus. They also make anagrams and word puzzles feel more rewarding.',
     everyday: 'Many seven-letter words are familiar enough to remember, but long enough to create serious scoring swings.',
     reason: 'Learning seven-letter words improves anagram solving, helps you see prefixes and suffixes faster, and raises your ceiling in competitive word games.',
@@ -110,7 +88,6 @@ const lengthGuides: Record<number, {
     popular: ['Building', 'Friendly', 'Question', 'Language', 'Strategy'],
     scrabble: ['JAZZIEST', 'OXIDIZER', 'QUIXOTIC'],
     friends: ['ZUCCHINI', 'JACKPOTS', 'MAXIMIZE'],
-    count: 'more than 40,000',
     intro: 'Eight-letter words bring vocabulary into bigger territory. They can open long lanes, transform puzzle grids, and create satisfying plays when several letters finally click together.',
     everyday: 'This length is common in books, articles, and games, so learning eight-letter words builds both practical vocabulary and puzzle confidence.',
     reason: 'Learning eight-letter words helps you manage complex patterns, spot compound structures, and turn partial letter sets into stronger answers.',
@@ -118,8 +95,7 @@ const lengthGuides: Record<number, {
   9: {
     popular: ['Challenge', 'Different', 'Important', 'Knowledge', 'Something'],
     scrabble: ['MAXIMIZES', 'JAZZINESS', 'QUICKLIME'],
-    friends: ['VAJAZZLED', 'ZIGZAGGED', 'JACKFRUIT'],
-    count: 'more than 45,000',
+    friends: ['JACKKNIFE', 'ZIGZAGGED', 'JACKFRUIT'],
     intro: 'Nine-letter words feel substantial without becoming impossible. They reward pattern memory, strong spelling, and the ability to see how smaller word parts combine.',
     everyday: 'A lot of useful nine-letter words come from common prefixes, suffixes, and root words, so they become easier once you learn the shapes.',
     reason: 'Learning nine-letter words improves longer anagram solving, strengthens vocabulary range, and prepares you for advanced puzzle clues.',
@@ -127,8 +103,7 @@ const lengthGuides: Record<number, {
   10: {
     popular: ['Strawberry', 'Friendship', 'Everything', 'Appreciate', 'Motivation'],
     scrabble: ['RAZZMATAZZ', 'DIZZYINGLY', 'MAXIMIZING'],
-    friends: ['RAZZMATAZZ', 'VAJAZZLING', 'JAZZERCISE'],
-    count: 'roughly 35,000',
+    friends: ['RAZZMATAZZ', 'PUZZLEMENT', 'JEOPARDIZE'],
     intro: 'Step into the arena of 10-letter words, where vocabulary becomes a secret weapon and every extra letter feels like unlocking a treasure chest full of points. Whether you are chasing victory in Scrabble, dominating Words With Friends, or flexing your brainpower in word puzzles, mastering longer words can completely change your game.',
     everyday: 'And the best part? Some of these words appear in everyday conversation more often than you realize.',
     reason: 'Building your knowledge of longer words is not just about games. It sharpens spelling skills, improves communication, and boosts pattern recognition.',
@@ -138,15 +113,12 @@ const guide = lengthGuides[length];
 ---
 
 <Layout meta={meta} wide>
-  <!--
-  Tool sidebar + main content layout for N-letter word lists.
-  -->
   <div class="letter-words-grid">
-    <aside class="md:col-start-1 md:row-start-1 flex flex-col gap-4 md:gap-6 sticky top-20 md:top-24 self-start w-full md:min-w-0 md:border-l md:border-border md:pl-4" aria-label="Tool sidebar: search and other tools">
-      <section class="rounded-lg border border-border bg-card overflow-hidden" aria-label="Word Finder">
+    <aside class="contents md:col-start-1 md:row-start-1 md:flex md:flex-col md:gap-6 md:min-w-0" aria-label="Tool sidebar: search and other tools">
+      <section class="min-w-0 rounded-lg border border-border bg-card overflow-hidden" aria-label="Word Finder">
         <WordFinderByLength client:load length={length} />
       </section>
-      <nav class="rounded-lg border border-border bg-card p-4">
+      <nav class="order-last rounded-lg border border-border bg-card p-4" aria-label="Browse by length">
         <h2 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Word length</h2>
         <ul class="space-y-1 list-none pl-0">
           {lengthsNav.map((len) => (
@@ -163,24 +135,11 @@ const guide = lengthGuides[length];
             </li>
           ))}
         </ul>
-        <h2 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide mt-6 mb-3">Frequent Searches</h2>
-        <ul class="space-y-1 list-none pl-0">
-          {frequentSearches.map((term) => (
-            <li>
-              <a
-                href={`/unscramble?q=${encodeURIComponent(term)}`}
-                class="block rounded-md px-3 py-2 text-sm text-foreground hover:bg-muted hover:text-primary transition-colors"
-              >
-                {term}
-              </a>
-            </li>
-          ))}
-        </ul>
         <p class="mt-4 pt-4 border-t border-border text-xs text-muted-foreground">
-          <a href="/words-by-length" class="text-primary hover:underline">All lengths</a>
+          <a href="/words-by-length/" class="text-primary hover:underline">All lengths</a>
         </p>
       </nav>
-      <section class="rounded-lg border border-border bg-card p-4">
+      <section class="order-last rounded-lg border border-border bg-card p-4">
         <h2 class="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-3">Word Finders</h2>
         <ul class="space-y-2 list-none pl-0 text-sm">
           {wordFindersList.map((item) => (
@@ -194,71 +153,36 @@ const guide = lengthGuides[length];
       </section>
     </aside>
 
-    <div class="md:col-start-2 md:row-start-1 min-w-0 w-full" role="region" aria-label="Main content: SEO text and word list">
+    <div class="md:col-start-2 md:row-start-1 min-w-0 w-full" role="region" aria-label="Word lists">
       <header class="mb-6">
         <h1 class="text-3xl md:text-4xl font-bold text-foreground mb-3">{length} Letter Words</h1>
-        <div class="max-w-3xl space-y-4 text-base leading-7 text-muted-foreground">
-          <h2 class="text-xl sm:text-2xl font-bold text-foreground">About {length}-Letter Words</h2>
-          <p>
-            At WordSphere, we make it easy to turn scrambled letters into powerful {length}-letter words for your favorite word games. Whether you're playing Scrabble, Words With Friends, or solving word puzzles, our word finder helps you discover high-scoring words in seconds.
-          </p>
-          <p>
-            Find stronger plays, improve your vocabulary, and make the most of every turn. From common words to advanced combinations, you'll always have more possibilities at your fingertips.
-          </p>
-        </div>
+        <p class="text-base leading-7 text-muted-foreground">
+          Browse {words.length.toLocaleString('en-US')} words by first letter, last letter or any letter in the word.
+          Use the filters below to narrow the list or sort it by points.
+        </p>
       </header>
 
+      <section class="mb-8" aria-labelledby="letters-heading">
+        <h2 id="letters-heading" class="text-xl font-semibold text-foreground mb-4">Browse by letter</h2>
+        <LetterIndex length={length} />
+      </section>
+
       <section class="mb-8" aria-labelledby="word-list-heading">
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-          <h2 id="word-list-heading" class="text-xl font-semibold text-foreground">{length} letter words</h2>
-          <div class="flex items-center gap-2">
-            <label for="sort-words" class="text-sm text-muted-foreground">Sort:</label>
-            <select id="sort-words" class="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Sort word list">
-              <option value="alpha">A-Z</option>
-              <option value="points">Points</option>
-            </select>
-          </div>
-        </div>
-        <div id="word-list-grid" class="grid gap-2 grid-cols-2 sm:grid-cols-4">
-          {wordsByAlpha.map((w) => (
-            <a
-              href={`/unscramble?q=${encodeURIComponent(w)}`}
-              class="word-card p-3 rounded-lg border border-border bg-card hover:bg-muted hover:border-primary text-foreground text-center font-medium lowercase transition-colors"
-              data-word={w}
-              data-points={getScrabbleScore(w)}
-            >
-              <span class="word-label">{w}</span>
-              <span class="word-points text-muted-foreground text-xs ml-1" aria-hidden="true">{getScrabbleScore(w)}</span>
-            </a>
-          ))}
-        </div>
-        {hasMore && (
-          <div class="mt-4" id="more-container">
-            <button
-              type="button"
-              id="load-more-btn"
-              class="px-5 py-2.5 rounded-lg bg-primary text-white font-medium border border-primary hover:bg-primary/90 transition-colors min-h-[2.75rem]"
-            >
-              Load more
-            </button>
-          </div>
-        )}
+        <h2 id="word-list-heading" class="text-xl font-semibold text-foreground mb-4">All {length}-letter words</h2>
+        <PagedWords length={length} words={words} />
       </section>
 
       <article class="mb-10 space-y-8 text-foreground">
         <section class="rounded-lg border border-border bg-card p-5 sm:p-6">
-          <h2 class="text-xl sm:text-2xl font-bold text-foreground mb-3">The WordVault Guide to {length}-Letter Words</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-foreground mb-3">A Guide to {length}-Letter Words</h2>
           <div class="space-y-4 text-base leading-7 text-muted-foreground">
             <p>{guide.intro}</p>
-            <p>
-              At WordVault, you can uncover useful word combinations, expand your vocabulary, and discover hidden gems that turn ordinary plays into better scoring chances.
-            </p>
             <p>{guide.everyday}</p>
           </div>
         </section>
 
         <section class="rounded-lg border border-border bg-card p-5 sm:p-6">
-          <h2 class="text-xl sm:text-2xl font-bold text-foreground mb-3">The Most Popular {length}-Letter Words</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-foreground mb-3">Common {length}-Letter Words</h2>
           <p class="text-base leading-7 text-muted-foreground mb-4">
             Some {length}-letter words are easy to recognize because they appear often in daily reading, conversation, and word puzzles. Here are a few familiar examples:
           </p>
@@ -317,10 +241,10 @@ const guide = lengthGuides[length];
         </section>
 
         <section class="rounded-lg border border-border bg-card p-5 sm:p-6">
-          <h2 class="text-xl sm:text-2xl font-bold text-foreground mb-3">Top {length}-Letter Words in Words With Friends</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-foreground mb-3">{length}-Letter Words for Words With Friends</h2>
           <div class="space-y-4 text-base leading-7 text-muted-foreground">
             <p>
-              Words With Friends allows a broader dictionary than traditional Scrabble, which means creative word choices can appear more often.
+              Words With Friends uses its own dictionary and tile values. Check the score and placement before playing a word.
             </p>
             <p>Some standout examples include:</p>
           </div>
@@ -342,7 +266,7 @@ const guide = lengthGuides[length];
             <div class="rounded-md border border-border bg-background p-4">
               <h3 class="text-base font-semibold text-foreground mb-2">How many {length}-letter words exist?</h3>
               <p class="text-sm sm:text-base leading-7 text-muted-foreground">
-                The English language contains {guide.count} {length}-letter words, though the exact number varies depending on the dictionary being used. Word games often use smaller approved word lists, meaning not every dictionary word is playable.
+                This list contains {words.length.toLocaleString('en-US')} {length}-letter words. Each game has its own dictionary, so check that a word is accepted before you play it.
               </p>
             </div>
             <div class="rounded-md border border-border bg-background p-4">
@@ -354,52 +278,6 @@ const guide = lengthGuides[length];
           </div>
         </section>
       </article>
-
-      <script define:vars={{ wordsByAlpha, wordsByPoints, restByAlpha, restByPoints, hasMore }}>
-        (function () {
-          const grid = document.getElementById('word-list-grid');
-          const sortSelect = document.getElementById('sort-words');
-          const loadBtn = document.getElementById('load-more-btn');
-          if (!grid || !sortSelect) return;
-
-          var SCRABBLE = { a:1,b:3,c:3,d:2,e:1,f:4,g:2,h:4,i:1,j:8,k:5,l:1,m:3,n:1,o:1,p:3,q:10,r:1,s:1,t:1,u:1,v:4,w:4,x:8,y:4,z:10 };
-          function score(w) {
-            var s = 0;
-            for (var i = 0; i < w.length; i++) s += SCRABBLE[w[i]] || 0;
-            return s;
-          }
-          function wordCardHtml(w, pts) {
-            return '<a href="/unscramble?q=' + encodeURIComponent(w) + '" class="word-card p-3 rounded-lg border border-border bg-card hover:bg-muted hover:border-primary text-foreground text-center font-medium lowercase transition-colors"><span class="word-label">' + w + '</span><span class="word-points text-muted-foreground text-xs ml-1" aria-hidden="true">' + pts + '</span></a>';
-          }
-          function renderList(words) {
-            return words.map(function (w) { return wordCardHtml(w, score(w)); }).join('');
-          }
-
-          var loaded = false;
-          var sortBy = sortSelect.value;
-
-          function getInitial() { return sortBy === 'points' ? wordsByPoints : wordsByAlpha; }
-          function getRest() { return sortBy === 'points' ? restByPoints : restByAlpha; }
-
-          function refreshGrid() {
-            grid.innerHTML = renderList(getInitial());
-            if (loaded && hasMore) grid.innerHTML += renderList(getRest());
-          }
-
-          sortSelect.addEventListener('change', function () {
-            sortBy = this.value;
-            refreshGrid();
-          });
-
-          if (loadBtn && hasMore) {
-            loadBtn.addEventListener('click', function () {
-              grid.innerHTML += renderList(getRest());
-              loadBtn.remove();
-              loaded = true;
-            });
-          }
-        })();
-      </script>
 
     </div>
   </div>

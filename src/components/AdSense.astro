@@ -15,7 +15,10 @@ const adsEnabled = adClient.startsWith('ca-pub-') && adSlot.trim().length > 0;
            data-full-width-responsive="true">
       </ins>
       <script>
-        try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+        try {
+          const host = window as Window & { adsbygoogle?: object[] };
+          (host.adsbygoogle ??= []).push({});
+        } catch {}
       </script>
     </aside>
   )

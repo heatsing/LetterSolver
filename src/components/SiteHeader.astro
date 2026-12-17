@@ -1,5 +1,6 @@
 ---
 import {
+  wordsByLength as wordsByLengthLinks,
   headerWordSolvers,
   headerWordLists,
   headerDailyGameHints,
@@ -8,11 +9,6 @@ import {
 
 const rawPath = Astro.url.pathname;
 const currentPath = rawPath.replace(/\/$/, '') || '/';
-const wordsByLengthLinks = [10, 9, 8, 7, 6, 5, 4, 3, 2].map((n) => ({
-  name: `${n}-Letter Words`,
-  href: `/${n}-letter-words`,
-}));
-
 function isActive(href: string): boolean {
   if (!href || href === '#') return false;
   const h = href.replace(/\/$/, '') || '/';
@@ -101,10 +97,10 @@ function isActive(href: string): boolean {
         </div>
       </div>
 
-      <!-- Daily Game Hints -->
+      <!-- Game Tools -->
       <div class="wt-dd wt-dd--wide">
         <button type="button" class="wt-dd-trigger" aria-expanded="false" aria-haspopup="true" id="dd-daily">
-          Daily Game Hints
+          Game Tools
           <svg class="wt-dd-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
         <div class="wt-dd-panel wt-dd-panel--hints" role="menu" aria-labelledby="dd-daily">
@@ -172,7 +168,7 @@ function isActive(href: string): boolean {
     {wordsByLengthLinks.map((item) => (
       <a href={item.href} class="wt-mobile-a" data-close-drawer>{item.name}</a>
     ))}
-    <div class="wt-mobile-section">Daily Game Hints</div>
+    <div class="wt-mobile-section">Game Tools</div>
     {headerDailyGameHints.map((hint) => (
       <a href={hint.href} class="wt-mobile-a wt-mobile-hint" data-close-drawer>
         <span class="wt-mobile-hint-title">{hint.name}</span>
@@ -181,8 +177,8 @@ function isActive(href: string): boolean {
     ))}
     <a href={headerDailyGameHintsMoreHref} class="wt-mobile-a wt-mobile-more" data-close-drawer>View More</a>
     <div class="wt-mobile-section">Info</div>
-    <a href="/about" class="wt-mobile-a" data-close-drawer>About</a>
-    <a href="/contact" class="wt-mobile-a" data-close-drawer>Contact</a>
+    <a href="/about/" class="wt-mobile-a" data-close-drawer>About</a>
+    <a href="/contact/" class="wt-mobile-a" data-close-drawer>Contact</a>
   </div>
 </div>
 <div class="wt-mobile-overlay" id="mobile-overlay" aria-hidden="true"></div>
@@ -196,7 +192,7 @@ function isActive(href: string): boolean {
       });
     }
     document.querySelectorAll('.wt-dd').forEach(function (dd) {
-      var btn = dd.querySelector('.wt-dd-trigger');
+      const btn = dd.querySelector('.wt-dd-trigger');
       var panel = dd.querySelector('.wt-dd-panel');
       if (!btn || !panel) return;
       btn.addEventListener('click', function (e) {
@@ -218,15 +214,15 @@ function isActive(href: string): boolean {
     var openBtn = document.getElementById('mobile-menu-btn');
     var closeBtn = document.getElementById('mobile-close-btn');
     function openDrawer() {
-      drawer.classList.add('is-open');
-      overlay.classList.add('is-open');
-      openBtn.setAttribute('aria-expanded', 'true');
+      drawer?.classList.add('is-open');
+      overlay?.classList.add('is-open');
+      openBtn?.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
     }
     function closeDrawer() {
-      drawer.classList.remove('is-open');
-      overlay.classList.remove('is-open');
-      openBtn.setAttribute('aria-expanded', 'false');
+      drawer?.classList.remove('is-open');
+      overlay?.classList.remove('is-open');
+      openBtn?.setAttribute('aria-expanded', 'false');
       document.body.style.overflow = '';
     }
     if (openBtn) openBtn.addEventListener('click', function (e) { e.stopPropagation(); openDrawer(); });

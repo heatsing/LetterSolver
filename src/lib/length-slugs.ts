@@ -13,5 +13,5 @@ export const LENGTH_SLUGS = {
 export type WordLength = keyof typeof LENGTH_SLUGS;
 
 export function getLengthPath(length: number): string {
-  return `/${LENGTH_SLUGS[length as WordLength]}`;
+  return `/${LENGTH_SLUGS[length as WordLength]}/`;
 }

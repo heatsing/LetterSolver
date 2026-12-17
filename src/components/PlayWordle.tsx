@@ -268,7 +268,7 @@ export default function PlayWordle({ daily = true }: PlayWordleProps) {
   };
 
   const handleNewWord = () => {
-    initGame();
+    initGame(words);
   };
 
   const getCellClass = (state: TileState, rowIdx: number, colIdx: number, isFlipping: boolean) => {

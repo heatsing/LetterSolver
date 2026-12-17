@@ -7,7 +7,10 @@ const MAX_LEN = 15;
 const LENGTHS = Array.from({ length: MAX_LEN - MIN_LEN + 1 }, (_, i) => i + MIN_LEN);
 
 function loadWordsByLength(len: number): Promise<string[]> {
-  return fetch(`/data/words_${len}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  return fetch(`/data/words_${len}.json`).then((response) => {
+    if (!response.ok) throw new Error('Dictionary unavailable');
+    return response.json();
+  });
 }
 
 function groupByLength(results: UnscrambleResult[]): Map<number, UnscrambleResult[]> {
@@ -32,30 +35,47 @@ export default function UnscrambleTool() {
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  const [error, setError] = useState(false);
+  const requestId = useRef(0);
 
-  const runSearch = useCallback(async () => {
-    const letters = input.trim().toLowerCase().replace(/[^a-z]/g, '');
-    if (!letters) {
-      setResults([]);
-      setSearched(true);
-      return;
-    }
-    setLoading(true);
+  const search = useCallback(async (value: string) => {
+    const id = ++requestId.current;
+    const letters = value.toLowerCase().replace(/[^a-z]/g, '').slice(0, MAX_LEN);
     setSearched(true);
+    setResults([]);
+    setError(false);
+    setLoading(true);
     try {
-      const uniqueLengths = new Set<number>();
-      for (let len = minLength; len <= maxLength; len++) uniqueLengths.add(len);
-      const wordLists = await Promise.all(Array.from(uniqueLengths).map((len) => loadWordsByLength(len)));
-      const allWords: string[] = wordLists.flat();
-      const list = unscramble(letters, allWords, { minLength, maxLength, sortBy, sortDir });
-      setResults(list);
+      const lengths = LENGTHS.filter(n => n >= minLength && n <= maxLength && n <= letters.length);
+      const lists = await Promise.all(lengths.map(loadWordsByLength));
+      if (id !== requestId.current) return;
+      setResults(unscramble(letters, lists.flat(), { minLength, maxLength, sortBy, sortDir }));
+    } catch {
+      if (id === requestId.current) setError(true);
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
-  }, [input, minLength, maxLength, sortBy, sortDir]);
+  }, [minLength, maxLength, sortBy, sortDir]);
+
+  const runSearch = () => search(input);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    const url = new URL(window.location.href);
+    const letters = new URLSearchParams(url.hash.slice(1)).get('letters') ?? url.searchParams.get('q');
+    if (letters && /^[a-z]{2,15}$/i.test(letters)) {
+      const word = letters.toLowerCase();
+      // Keep old shared ?q= links usable while sharing one canonical server URL.
+      url.searchParams.delete('q');
+      url.hash = 'letters=' + word;
+      window.history.replaceState(window.history.state, '', url);
+      setInput(word);
+      void search(word);
+    } else {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  }, [search]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
@@ -75,6 +95,12 @@ export default function UnscrambleTool() {
   };
 
   const clearAll = () => {
+    ++requestId.current;
+    setLoading(false);
+    setError(false);
+    if (window.location.hash.startsWith('#letters=')) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    }
     setInput('');
     setResults([]);
     setSearched(false);
@@ -146,7 +172,8 @@ export default function UnscrambleTool() {
               <button type="button" className="btn" onClick={copyResults}>{copied ? 'Copied!' : 'Copy all'}</button>
             )}
           </div>
-          {results.length === 0 && !loading && (
+          {error && <p role="alert">Couldn’t load the word list. Please try again.</p>}
+          {results.length === 0 && !loading && !error && (
             <p className="tool-empty-state text-muted-foreground">No words found for these letters. Try different letters or length range.</p>
           )}
           {results.length > 0 && (

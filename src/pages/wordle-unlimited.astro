@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import PlayWordle from '@/components/PlayWordle';
-import AdSense from '@/components/AdSense';
+import PlayWordleTool from '@/components/PlayWordle';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     question: 'Can I play the daily puzzle too?',
-    answer: 'Yes! Visit our <a href="/play-wordle" class="text-primary hover:underline">Play Wordle</a> page to play the daily Wordle puzzle.',
+    answer: 'Yes! Visit our <a href="/play-wordle/" class="text-primary hover:underline">Play Wordle</a> page to play the daily Wordle puzzle.',
   },
 ];
 
@@ -45,7 +45,7 @@ const faqs = [
         <p class="page-body">Practice mode with a new random five-letter word every time.</p>
         <div class="page-tool-card">
           <p class="text-sm text-muted-foreground mb-4">No streak pressure. Train openings, pattern recognition, and late-game elimination.</p>
-          <PlayWordle client:load daily={false} />
+          <PlayWordleTool client:load daily={false} />
         </div>
       </div>
     </section>
@@ -122,9 +122,9 @@ const faqs = [
     </section>
 
         <div class="mt-6 flex flex-wrap gap-3 text-sm">
-          <a href="/play-wordle" class="btn btn-primary">Play Daily Wordle</a>
-          <a href="/wordle-solver" class="btn">Wordle Solver</a>
-          <a href="/wordle" class="btn">Wordle Info</a>
+          <a href="/play-wordle/" class="btn btn-primary">Play Daily Wordle</a>
+          <a href="/wordle-solver/" class="btn">Wordle Solver</a>
+          <a href="/wordle/" class="btn">Wordle Info</a>
         </div>
         </div>
       </div>

@@ -2,7 +2,7 @@
  * Build script: reads words.txt (one word per line), optionally merges a remote
  * English word list, and outputs public/data/words_{len}.json.
  * Run: npm run build:dict (or tsx scripts/build-dict.ts)
- * Set SKIP_REMOTE_DICT=1 to use only words.txt (no fetch).
+ * Set SKIP_REMOTE_DICT=1 to use the local dictionaries without a fetch.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -92,10 +92,26 @@ function loadLocalWordsAlpha(): string[] {
   }
 }
 
+// A temporary upstream outage must not replace the full lists with sample data.
+function loadSavedDictionary(): string[] {
+  const words: string[] = [];
+  for (let len = MIN_LEN; len <= MAX_LEN; len++) {
+    const file = path.join(OUT_DIR, `words_${len}.json`);
+    if (!fs.existsSync(file)) return [];
+    const list = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (!Array.isArray(list) || !list.length) return [];
+    for (const word of list) words.push(word);
+  }
+  console.log('Using saved dictionaries (' + words.length + ' words).');
+  return words;
+}
+
 async function fetchRemoteWords(): Promise<string[]> {
   if (process.env.SKIP_REMOTE_DICT === '1') {
     const local = loadLocalWordsAlpha();
     if (local.length > 0) return local;
+    const saved = loadSavedDictionary();
+    if (saved.length) return saved;
     if (BUNDLED_ALL.length > 0) console.log('Using bundled 2-10 letter words (' + BUNDLED_ALL.length + ' words).');
     return BUNDLED_ALL;
   }
@@ -119,6 +135,8 @@ async function fetchRemoteWords(): Promise<string[]> {
     console.log('Using local words_alpha.txt (' + local.length + ' lines).');
     return local;
   }
+  const saved = loadSavedDictionary();
+  if (saved.length) return saved;
   if (BUNDLED_ALL.length > 0) console.log('Using bundled 2-10 letter words (' + BUNDLED_ALL.length + ' words).');
   return BUNDLED_ALL;
 }
@@ -151,7 +169,7 @@ async function main(): Promise<void> {
 
   const remote = await fetchRemoteWords();
   if (remote.length > 0) {
-    console.log('Merging', remote.length, 'remote words (words_alpha) for full 2-15 letter coverage.');
+    console.log('Merging', remote.length, 'words for full 2-15 letter coverage.');
     collectByLength(remote, byLen);
   }
 

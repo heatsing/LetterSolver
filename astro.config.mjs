@@ -1,52 +1,13 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 const SITE = 'https://lettersolver.net';
-const HIGH_PRIORITY_PATHS = new Set([
-  '/',
-  '/word-scramble/',
-  '/word-finder/',
-  '/word-unscrambler/',
-  '/anagram-solver/',
-  '/wordle-solver/',
-  '/crossword-solver/',
-  '/scrabble/',
-]);
-
+// Build the sitemap from the rendered, indexable pages in scripts/ensure-sitemap.mjs.
 export default defineConfig({
   site: SITE,
-  integrations: [
-    react(),
-    sitemap({
-      filter: (page) => !page.includes('/api/') && !page.includes('?'),
-      serialize(item) {
-        const path = (() => {
-          try {
-            return new URL(item.url).pathname;
-          } catch {
-            return item.url;
-          }
-        })();
-
-        const isHome = path === '/' || path === '';
-        const normalizedPath = path.endsWith('/') ? path : `${path}/`;
-        const isHighPriority = HIGH_PRIORITY_PATHS.has(normalizedPath);
-        const isToolOrHub =
-          path.includes('/word-') ||
-          path.includes('/scrabble') ||
-          path.includes('/crossword') ||
-          path.includes('/anagram') ||
-          path.includes('/unscramble');
-
-        item.lastmod = new Date().toISOString().split('T')[0];
-        item.changefreq = isHome || isHighPriority ? 'daily' : isToolOrHub ? 'weekly' : 'monthly';
-        item.priority = isHome ? 1.0 : isHighPriority ? 0.9 : isToolOrHub ? 0.8 : 0.6;
-        return item;
-      },
-    }),
-  ],
+  trailingSlash: 'always',
+  integrations: [react()],
   output: 'static',
   build: {
     inlineStylesheets: 'auto',

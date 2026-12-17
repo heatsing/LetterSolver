@@ -102,11 +102,11 @@ const EXCLUDE_SLOTS = 5;
     const len = parseInt(root.getAttribute('data-length') || '5', 10);
     if (len < 2 || len > 10) return;
 
-    const knownInputs = root.querySelectorAll('[data-known]');
-    const unknownInputs = root.querySelectorAll('[data-unknown]');
-    const excludeInputs = root.querySelectorAll('[data-exclude]');
+    const knownInputs = root.querySelectorAll<HTMLInputElement>('[data-known]');
+    const unknownInputs = root.querySelectorAll<HTMLInputElement>('[data-unknown]');
+    const excludeInputs = root.querySelectorAll<HTMLInputElement>('[data-exclude]');
     const resetBtn = root.querySelector('[data-reset]');
-    const findBtn = root.querySelector('[data-find]');
+    const findBtn = root.querySelector<HTMLButtonElement>('[data-find]');
     const resultsWrap = root.querySelector('[data-results-wrap]');
     const resultsHeading = root.querySelector('[data-results-heading]');
     const resultsGrid = root.querySelector('[data-results-grid]');
@@ -129,7 +129,7 @@ const EXCLUDE_SLOTS = 5;
         .join('');
     }
 
-    function runFilter() {
+    const runFilter = () => {
       const known = getKnown();
       const unknownLetters = getUnknown();
       const excludeLetters = getExclude();
@@ -144,14 +144,14 @@ const EXCLUDE_SLOTS = 5;
         .slice(0, 200)
         .map(
           (w) =>
-            `<a href="/unscramble?q=${encodeURIComponent(w)}" class="inline-block rounded border border-border bg-card px-2.5 py-1 text-sm font-medium text-foreground hover:bg-muted hover:border-primary transition-colors">${w}</a>`
+            `<button type="button" data-unscramble="${encodeURIComponent(w)}" class="inline-block rounded border border-border bg-card px-2.5 py-1 text-sm font-medium text-foreground hover:bg-muted hover:border-primary transition-colors">${w}</button>`
         )
         .join('');
       if (sorted.length > 200) {
         resultsGrid.innerHTML += `<span class="text-xs text-muted-foreground">… and ${sorted.length - 200} more</span>`;
       }
       resultsWrap.classList.remove('hidden');
-    }
+    };
 
     findBtn.addEventListener('click', () => {
       if (wordList.length === 0) {

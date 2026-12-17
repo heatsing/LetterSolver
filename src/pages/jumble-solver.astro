@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -79,7 +79,7 @@ const faqs = [
           Sometimes you just can't see the answer — that's when you need a <strong class="text-foreground">Jumble solver</strong>. Enter your scrambled letters and our tool instantly shows you every valid word you can make.
         </p>
         <p>
-          The solver isn't just for Jumble — it's useful for <a href="/scrabble" class="text-primary hover:underline">Scrabble</a>, <a href="/words-with-friends" class="text-primary hover:underline">Words With Friends</a>, <a href="/wordfeud" class="text-primary hover:underline">Wordfeud</a>, and any other word game where you're stuck with awkward letters.
+          The solver isn't just for Jumble — it's useful for <a href="/scrabble/" class="text-primary hover:underline">Scrabble</a>, <a href="/words-with-friends/" class="text-primary hover:underline">Words With Friends</a>, <a href="/wordfeud/" class="text-primary hover:underline">Wordfeud</a>, and any other word game where you're stuck with awkward letters.
         </p>
       </div>
     </div>
@@ -151,14 +151,14 @@ const faqs = [
         </p>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
           {[
-            { label: '2-letter words', href: '/two-letter-words', icon: '2️⃣' },
-            { label: '3-letter words', href: '/three-letter-words', icon: '3️⃣' },
-            { label: '4-letter words', href: '/four-letter-words', icon: '4️⃣' },
-            { label: '5-letter words', href: '/five-letter-words', icon: '5️⃣' },
-            { label: '6-letter words', href: '/six-letter-words', icon: '6️⃣' },
-            { label: '7-letter words', href: '/seven-letter-words', icon: '7️⃣' },
-            { label: 'All words', href: '/words-by-length', icon: '📚' },
-            { label: 'Scrabble tool', href: '/scrabble', icon: '🎲' },
+            { label: '2-letter words', href: '/two-letter-words/', icon: '2️⃣' },
+            { label: '3-letter words', href: '/three-letter-words/', icon: '3️⃣' },
+            { label: '4-letter words', href: '/four-letter-words/', icon: '4️⃣' },
+            { label: '5-letter words', href: '/five-letter-words/', icon: '5️⃣' },
+            { label: '6-letter words', href: '/six-letter-words/', icon: '6️⃣' },
+            { label: '7-letter words', href: '/seven-letter-words/', icon: '7️⃣' },
+            { label: 'All words', href: '/words-by-length/', icon: '📚' },
+            { label: 'Scrabble tool', href: '/scrabble/', icon: '🎲' },
           ].map((item) => (
             <a href={item.href} class="flex flex-col items-center gap-2 p-3 rounded-xl border border-border bg-muted/50 hover:border-primary/50 hover:bg-primary/5 transition-all text-center">
               <span class="text-2xl">{item.icon}</span>
@@ -201,10 +201,10 @@ const faqs = [
       <h2 class="text-xl font-bold mb-4 text-foreground">Related Tools</h2>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { name: 'Anagram Solver', href: '/anagram-solver', icon: '📚' },
-          { name: 'Word Unscrambler', href: '/word-unscrambler', icon: '🔤' },
-          { name: 'Scrabble Finder', href: '/scrabble', icon: '🎲' },
-          { name: 'Wordle Solver', href: '/wordle-solver', icon: '🎯' },
+          { name: 'Anagram Solver', href: '/anagram-solver/', icon: '📚' },
+          { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
+          { name: 'Scrabble Finder', href: '/scrabble/', icon: '🎲' },
+          { name: 'Wordle Solver', href: '/wordle-solver/', icon: '🎯' },
         ].map((tool) => (
           <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-muted/50 hover:border-primary/50 hover:shadow-sm transition-all">
             <span class="text-xl">{tool.icon}</span>
@@ -223,8 +223,8 @@ const faqs = [
         Play our free daily Wordle or unlimited puzzles — no sign-up needed.
       </p>
       <div class="flex flex-wrap justify-center gap-3">
-        <a href="/play-wordle" class="btn btn-primary px-6 py-3 text-base font-semibold">🎮 Play Daily Wordle</a>
-        <a href="/wordle-unlimited" class="btn btn-outline px-6 py-3 text-base">♾️ Unlimited Mode</a>
+        <a href="/play-wordle/" class="btn btn-primary px-6 py-3 text-base font-semibold">🎮 Play Daily Wordle</a>
+        <a href="/wordle-unlimited/" class="btn btn-outline px-6 py-3 text-base">♾️ Unlimited Mode</a>
       </div>
     </div>
   </section>

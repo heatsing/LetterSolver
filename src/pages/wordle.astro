@@ -1,6 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import AdSense from '@/components/AdSense';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -28,11 +28,11 @@ const faqs = [
   },
   {
     question: 'Can I play Wordle without an account?',
-    answer: 'Yes! No sign-up required — just visit our <a href="/play-wordle" class="text-primary hover:underline">Play Wordle</a> page and start guessing.',
+    answer: 'Yes! No sign-up required — just visit our <a href="/play-wordle/" class="text-primary hover:underline">Play Wordle</a> page and start guessing.',
   },
   {
     question: 'How does the Wordle solver help?',
-    answer: 'Our <a href="/wordle-solver" class="text-primary hover:underline">Wordle solver</a> lets you enter your known letters and excluded letters to find every possible matching word. This helps you narrow down the answer quickly.',
+    answer: 'Our <a href="/wordle-solver/" class="text-primary hover:underline">Wordle solver</a> lets you enter your known letters and excluded letters to find every possible matching word. This helps you narrow down the answer quickly.',
   },
 ];
 
@@ -48,9 +48,9 @@ const faqs = [
         </p>
         <div class="page-tool-card">
           <div class="flex flex-wrap gap-3">
-            <a href="/play-wordle" class="btn btn-primary text-base px-6 py-3">▶ Play Wordle Now</a>
-            <a href="/wordle-unlimited" class="btn text-base px-6 py-3">∞ Unlimited Mode</a>
-            <a href="/wordle-solver" class="btn text-base px-6 py-3">🧩 Solver</a>
+            <a href="/play-wordle/" class="btn btn-primary text-base px-6 py-3">▶ Play Wordle Now</a>
+            <a href="/wordle-unlimited/" class="btn text-base px-6 py-3">∞ Unlimited Mode</a>
+            <a href="/wordle-solver/" class="btn text-base px-6 py-3">🧩 Solver</a>
           </div>
         </div>
       </div>
@@ -71,8 +71,8 @@ const faqs = [
         The beauty of Wordle is its simplicity: no accounts, no timers — just a fresh five-letter puzzle every 24 hours. Millions of people play alongside friends, family, and coworkers every single day.
       </p>
       <div class="mt-4 flex gap-2 flex-wrap">
-        <a href="/play-wordle" class="btn btn-primary text-sm">▶ Play Now</a>
-        <a href="/wordle-solver" class="btn text-sm">🧩 Solver</a>
+        <a href="/play-wordle/" class="btn btn-primary text-sm">▶ Play Now</a>
+        <a href="/wordle-solver/" class="btn text-sm">🧩 Solver</a>
       </div>
     </section>
 
@@ -140,7 +140,7 @@ const faqs = [
       </li>
       <li class="flex items-start gap-2">
         <span class="text-primary mt-0.5">→</span>
-        <p><strong class="text-foreground">Use the <a href="/wordle-solver" class="text-primary hover:underline">Wordle solver</a></strong> when stuck — enter your known letters to find all matching words.</p>
+        <p><strong class="text-foreground">Use the <a href="/wordle-solver/" class="text-primary hover:underline">Wordle solver</a></strong> when stuck — enter your known letters to find all matching words.</p>
       </li>
     </ul>
   </section>
@@ -150,18 +150,33 @@ const faqs = [
       <span>🏆</span> Best Starting Words
     </h2>
     <p class="text-muted-foreground text-[15px] mb-5">
-      These opening words maximize vowel and consonant coverage for the most information per guess.
+      Select a starting word to copy it for your next game.
     </p>
     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
       {BEST_STARTING_WORDS.map((word) => (
-        <a
-          href={`/wordle-solver?q=${word.toLowerCase()}`}
+        <button type="button" data-copy-starter={word}
           class="flex items-center justify-center py-3 px-4 rounded-lg border border-border bg-muted/30 text-foreground font-mono font-bold text-lg hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
         >
           {word}
-        </a>
+        </button>
       ))}
     </div>
+    <p id="starter-status" role="status" class="text-sm mt-2"></p>
+    <script>
+      const status = document.getElementById('starter-status');
+      document.querySelectorAll<HTMLButtonElement>('[data-copy-starter]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const word = button.dataset.copyStarter;
+          if (!word || !status) return;
+          try {
+            await navigator.clipboard.writeText(word);
+            status.textContent = word + ' copied.';
+          } catch {
+            status.textContent = 'Copy this word: ' + word;
+          }
+        });
+      });
+    </script>
   </section>
 
   <AdSense />
@@ -182,10 +197,10 @@ const faqs = [
   </div>
 
   <nav class="mt-10 flex flex-wrap gap-4 text-sm text-muted-foreground">
-    <a href="/play-wordle" class="hover:text-foreground transition-colors">▶ Play Daily Wordle →</a>
-    <a href="/wordle-unlimited" class="hover:text-foreground transition-colors">∞ Unlimited Wordle →</a>
-    <a href="/wordle-solver" class="hover:text-foreground transition-colors">🧩 Wordle Solver →</a>
-    <a href="/anagram-solver" class="hover:text-foreground transition-colors">Anagram Solver →</a>
+    <a href="/play-wordle/" class="hover:text-foreground transition-colors">▶ Play Daily Wordle →</a>
+    <a href="/wordle-unlimited/" class="hover:text-foreground transition-colors">∞ Unlimited Wordle →</a>
+    <a href="/wordle-solver/" class="hover:text-foreground transition-colors">🧩 Wordle Solver →</a>
+    <a href="/anagram-solver/" class="hover:text-foreground transition-colors">Anagram Solver →</a>
   </nav>
   <InternalLinks />
 

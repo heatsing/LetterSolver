@@ -12,55 +12,109 @@
 # Keep legacy URLs working on production and Netlify deploy previews.
 [[redirects]]
   from = "/10-letter-words"
-  to = "/ten-letter-words"
+  to = "/ten-letter-words/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/9-letter-words"
-  to = "/nine-letter-words"
+  to = "/nine-letter-words/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/8-letter-words"
-  to = "/eight-letter-words"
+  to = "/eight-letter-words/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/7-letter-words"
-  to = "/seven-letter-words"
+  to = "/seven-letter-words/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/6-letter-words"
-  to = "/six-letter-words"
+  to = "/six-letter-words/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/5-letter-words"
-  to = "/five-letter-words"
+  to = "/five-letter-words/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/4-letter-words"
-  to = "/four-letter-words"
+  to = "/four-letter-words/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/3-letter-words"
-  to = "/three-letter-words"
+  to = "/three-letter-words/"
   status = 301
   force = true
 
 [[redirects]]
   from = "/2-letter-words"
-  to = "/two-letter-words"
+  to = "/two-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/2-letter-words"
+  to = "/two-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/3-letter-words"
+  to = "/three-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/4-letter-words"
+  to = "/four-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/5-letter-words"
+  to = "/five-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/6-letter-words"
+  to = "/six-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/7-letter-words"
+  to = "/seven-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/8-letter-words"
+  to = "/eight-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/9-letter-words"
+  to = "/nine-letter-words/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/words/10-letter-words"
+  to = "/ten-letter-words/"
   status = 301
   force = true
 
@@ -68,7 +122,7 @@
   from = "/sitemap-0.xml"
   to = "/sitemap.xml"
   status = 301
-  # Astro generates sitemap-0.xml; the post-build script copies it to sitemap.xml.
+  # Preserve the old sitemap address without listing a redirect in the index.
   force = true
 
 [[headers]]

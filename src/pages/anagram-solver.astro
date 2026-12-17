@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -101,7 +101,7 @@ const faqs = [
   <div class="page-tool-card">
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
       {famousAnagrams.map((pair, i) => (
-        <div key={i} class="flex items-center gap-3 text-sm">
+        <div class="flex items-center gap-3 text-sm">
           <span class="font-mono bg-muted px-2 py-1 rounded text-foreground shrink-0">{pair.original}</span>
           <span class="text-muted-foreground">→</span>
           <span class="font-mono text-primary font-medium">{pair.rearranged}</span>
@@ -160,8 +160,8 @@ const faqs = [
     <p><strong class="text-foreground">High-value tip:</strong> Words containing Q, Z, X, and J are often game-changers. Our solver automatically sorts results by Scrabble score, so the highest-scoring words appear first.</p>
     <p><strong class="text-foreground">Bingo bonus:</strong> Playing all 7 tiles at once scores a 50-point bingo. Use our tool to discover 8-letter words that use up your entire rack!</p>
     <div class="flex flex-wrap gap-2 mt-3">
-      <a href="/scrabble" class="btn btn-primary btn-sm">Scrabble Word Finder →</a>
-      <a href="/word-unscrambler" class="btn btn-sm">Word Unscrambler →</a>
+      <a href="/scrabble/" class="btn btn-primary btn-sm">Scrabble Word Finder →</a>
+      <a href="/word-unscrambler/" class="btn btn-sm">Word Unscrambler →</a>
     </div>
   </div>
 
@@ -171,8 +171,8 @@ const faqs = [
     <p><strong class="text-foreground">For beginners:</strong> Getting new arrangements of words forces your mind to explore new possibilities. Using an anagram tool is a great way to learn vocabulary while having fun.</p>
     <p><strong class="text-foreground">For pros:</strong> Even seasoned players use anagram tools to find words faster and spot moves their opponents might miss.</p>
     <div class="flex flex-wrap gap-2 mt-3">
-      <a href="/words-with-friends" class="btn btn-primary btn-sm">Words With Friends Cheat →</a>
-      <a href="/wordfeud" class="btn btn-sm">Wordfeud Solver →</a>
+      <a href="/words-with-friends/" class="btn btn-primary btn-sm">Words With Friends Cheat →</a>
+      <a href="/wordfeud/" class="btn btn-sm">Wordfeud Solver →</a>
     </div>
   </div>
 
@@ -202,10 +202,10 @@ const faqs = [
   <div class="page-body">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {[
-        { name: 'Word Unscrambler', href: '/word-unscrambler', icon: '🔤' },
-        { name: 'Scrabble Finder', href: '/scrabble', icon: '🎲' },
-        { name: 'Wordle Solver', href: '/wordle-solver', icon: '🎯' },
-        { name: 'Words by Length', href: '/words-by-length', icon: '📏' },
+        { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
+        { name: 'Scrabble Finder', href: '/scrabble/', icon: '🎲' },
+        { name: 'Wordle Solver', href: '/wordle-solver/', icon: '🎯' },
+        { name: 'Words by Length', href: '/words-by-length/', icon: '📏' },
       ].map((tool) => (
         <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-muted hover:border-primary/50 hover:shadow-sm transition-all">
           <span class="text-xl">{tool.icon}</span>
@@ -220,8 +220,8 @@ const faqs = [
     <p class="text-center text-foreground font-semibold mb-3">Want to play the actual games?</p>
     <p class="text-center text-muted-foreground text-sm mb-4">Test your anagram skills in real word games — completely free.</p>
     <div class="flex flex-wrap justify-center gap-3">
-      <a href="/play-wordle" class="btn btn-primary px-6 py-3 text-base font-semibold">Play Daily Wordle</a>
-      <a href="/wordle-unlimited" class="btn btn-outline px-6 py-3 text-base">Unlimited Wordle</a>
+      <a href="/play-wordle/" class="btn btn-primary px-6 py-3 text-base font-semibold">Play Daily Wordle</a>
+      <a href="/wordle-unlimited/" class="btn btn-outline px-6 py-3 text-base">Unlimited Wordle</a>
     </div>
   </div>
 

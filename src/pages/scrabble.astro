@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -106,7 +106,7 @@ const DICTIONARIES = [
         </thead>
         <tbody>
           {TILE_VALUES.map((row, i) => (
-            <tr key={i} class={i % 2 === 0 ? 'bg-muted/30' : ''}>
+            <tr class={i % 2 === 0 ? 'bg-muted/30' : ''}>
               <td class="py-2 px-3 font-bold text-foreground">{row.value}</td>
               <td class="py-2 px-3 text-muted-foreground font-mono tracking-wider">{row.letters}</td>
               <td class="py-2 px-3 text-muted-foreground">{row.value === 1 ? '9 tiles' : row.value === 2 ? '2 tiles each' : row.value === 3 ? '2 tiles each' : row.value === 4 ? '2 tiles each' : row.value === 5 ? '1 tile' : row.value === 8 ? '1 tile each' : '1 tile each'}</td>
@@ -182,17 +182,17 @@ const DICTIONARIES = [
   <div class="page-body">
     <p>The highest-scoring single word in official Scrabble history is <strong class="text-foreground">CAZIQUES</strong>, played by player Karl Hicks in a 1992 tournament. Using the letters C-A-Z-I-Q-U-E-S on a Triple Word score square, this single play scored an astonishing <strong class="text-foreground">1,549 points</strong>.</p>
     <p>Other legendary high-scoring words include <strong class="text-foreground">OXYPHENBUTAZONE</strong> (1,418 pts), <strong class="text-foreground">PNEUMONOULTRAMICROSCOPICS</strong> (1,410 pts), and <strong class="text-foreground">QUIXOTRIES</strong> (1,198 pts). In casual games, a well-placed 200-300 point word is already exceptional.</p>
-    <p>Use our <a href="/word-unscrambler" class="text-primary hover:underline">word unscrambler</a> to find your own high-scoring plays!</p>
+    <p>Use our <a href="/word-unscrambler/" class="text-primary hover:underline">word unscrambler</a> to find your own high-scoring plays!</p>
   </div>
 
   <h2 class="page-h2">Related Word Game Tools</h2>
   <div class="page-body">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {[
-        { name: 'Word Cookies', href: '/word-cookies', icon: '🍪' },
-        { name: 'Words With Friends', href: '/words-with-friends', icon: '📱' },
-        { name: 'Jumble Solver', href: '/jumble-solver', icon: '📰' },
-        { name: 'Word Unscrambler', href: '/word-unscrambler', icon: '🔤' },
+        { name: 'Word Cookies', href: '/word-cookies/', icon: '🍪' },
+        { name: 'Words With Friends', href: '/words-with-friends/', icon: '📱' },
+        { name: 'Jumble Solver', href: '/jumble-solver/', icon: '📰' },
+        { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
       ].map((tool) => (
         <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
           <span class="text-xl">{tool.icon}</span>

@@ -8,7 +8,7 @@ export function getOrganizationSchema() {
     '@type': 'Organization',
     '@id': `${BASE}/#organization`,
     name: 'Letter Solver',
-    url: BASE,
+    url: `${BASE}/`,
     logo: `${BASE}${ASSET_PATHS.ogImage}`,
     description: 'Free letter solver, word unscrambler & anagram solver for Wordle, Scrabble, Words with Friends.',
     sameAs: [],
@@ -20,15 +20,10 @@ export function getWebSiteSchema() {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Letter Solver',
-    url: BASE,
+    url: `${BASE}/`,
     description: 'Free letter solver, word unscrambler & anagram solver for Wordle, Scrabble, Words with Friends.',
     inLanguage: 'en-US',
     publisher: { '@id': `${BASE}/#organization` },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: `${BASE}/unscramble?q={search_term_string}` },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 
@@ -39,7 +34,7 @@ export function getSoftwareApplicationSchema() {
     name: 'Letter Solver',
     applicationCategory: 'GameApplication',
     operatingSystem: 'Any',
-    url: `${BASE}/unscramble`,
+    url: `${BASE}/unscramble/`,
     description: 'Free word unscrambler: enter letters and find all valid words.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };

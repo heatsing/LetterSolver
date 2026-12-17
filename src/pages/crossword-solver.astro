@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import CrosswordSolver from '@/components/CrosswordSolver';
-import AdSense from '@/components/AdSense';
+import CrosswordSolverTool from '@/components/CrosswordSolver';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -38,7 +38,7 @@ const faqs = [
   },
   {
     question: 'Does the crossword solver work for any word length?',
-    answer: 'Yes! Our crossword solver works for word lengths from 2 to 10 letters, covering the vast majority of standard crossword grid sizes. For longer words (10+ letters), try our main <a href="/word-unscrambler" class="text-primary hover:underline">word unscrambler</a>.',
+    answer: 'Yes! Our crossword solver works for word lengths from 2 to 10 letters, covering the vast majority of standard crossword grid sizes. For longer words (10+ letters), try our main <a href="/word-unscrambler/" class="text-primary hover:underline">word unscrambler</a>.',
   },
   {
     question: 'How is this different from a word unscrambler?',
@@ -56,7 +56,7 @@ const faqs = [
   <p class="page-body">Enter your crossword letter pattern with underscores for unknown letters. Find every word matching your pattern — instantly. Supports up to 3 wildcards (? or space).</p>
 
   <div class="page-tool-card">
-    <CrosswordSolver client:load />
+    <CrosswordSolverTool client:load />
   </div>
 </div>
 </section>
@@ -101,7 +101,7 @@ const faqs = [
     <p><strong>2. Use the include filter for repeated letters:</strong> If you know the word has two identical letters (like "ELEPHANT" with two E's), enter that letter in the "Include" field. This filters out words that don't have the repeated letter.</p>
     <p><strong>3. Check both directions:</strong> In a crossword grid, the same cell is part of two different words — one horizontal, one vertical. If you're stuck on one direction, solve the other first.</p>
     <p><strong>4. Think about word families:</strong> If your pattern matches multiple words, use the clue's part of speech (noun, verb, adjective) to narrow.</p>
-    <p><strong>5. Use our word unscrambler for the crossing letters:</strong> If you're stuck on a crossing word, use our <a href="/word-unscrambler" class="text-primary hover:underline">word unscrambler</a> to find words from those letters.</p>
+    <p><strong>5. Use our word unscrambler for the crossing letters:</strong> If you're stuck on a crossing word, use our <a href="/word-unscrambler/" class="text-primary hover:underline">word unscrambler</a> to find words from those letters.</p>
   </div>
 
   <h2 class="page-h2">Common Crossword Patterns</h2>
@@ -136,10 +136,10 @@ const faqs = [
   <div class="page-body">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {[
-        { name: 'Word Unscrambler', href: '/word-unscrambler', icon: '🔤' },
-        { name: 'Anagram Solver', href: '/anagram-solver', icon: '📚' },
-        { name: 'Wordle Solver', href: '/wordle-solver', icon: '🎯' },
-        { name: 'Scrabble Finder', href: '/scrabble', icon: '🎲' },
+        { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
+        { name: 'Anagram Solver', href: '/anagram-solver/', icon: '📚' },
+        { name: 'Wordle Solver', href: '/wordle-solver/', icon: '🎯' },
+        { name: 'Scrabble Finder', href: '/scrabble/', icon: '🎲' },
       ].map((tool) => (
         <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
           <span class="text-xl">{tool.icon}</span>

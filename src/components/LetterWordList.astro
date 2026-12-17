@@ -1,0 +1,131 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { getLengthPath } from '@/lib/length-slugs';
+import { getMeta } from '@/lib/meta';
+import { hasList, listDictionary } from './word-lists.server';
+import PagedWords from './PagedWords.astro';
+import { alphabet, matchesLetter, wordLengths, wordListPath, type WordMatch } from './word-lists';
+
+interface Props {
+  kind: WordMatch;
+  letter: string;
+  length?: number;
+}
+
+const { kind, letter, length } = Astro.props;
+const upper = letter.toUpperCase();
+const labels = { start: 'Starting with', end: 'Ending with', contain: 'Containing' };
+const title = `${length ? length + ' Letter ' : ''}Words ${labels[kind]} ${upper}`;
+const groups = (length ? [length] : wordLengths).map(size => ({
+  size,
+  words: listDictionary(size).words.filter(word => matchesLetter(word, kind, letter)),
+})).filter(group => group.words.length);
+const total = groups.reduce((count, group) => count + group.words.length, 0);
+const count = total.toLocaleString('en-US');
+const phrase = `${length ? length + '-letter ' : ''}${total === 1 ? 'word' : 'words'} ${labels[kind].toLowerCase()} ${upper}`;
+const description = total
+  ? `Browse ${count} ${phrase}. ${length ? 'Filter by prefix, ending or letters to exclude, and sort by points.' : 'Choose a length from 2 to 10 letters to see the full list and filter results.'}`
+  : `No ${phrase} appear in this list. Check other lengths or try a different letter.`;
+const meta = getMeta(wordListPath(kind, letter, length), title, description, { noindex: total === 0 });
+const directory = kind === 'start' ? '/words-start-with/' : '/words-ending-in/';
+const modes: WordMatch[] = ['start', 'contain', 'end'];
+---
+
+<Layout meta={meta}>
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <a href={length ? getLengthPath(length) : directory} class="text-sm text-muted-foreground hover:underline">
+      ← {length ? `${length} Letter Words` : kind === 'start' ? 'Words That Start With' : 'Words Ending In'}
+    </a>
+  </nav>
+  <header class="mb-5">
+    <h1 class="text-3xl sm:text-4xl font-bold mb-2">{title}</h1>
+    <p class="text-muted-foreground">
+      {count} {total === 1 ? 'word' : 'words'} {length ? 'in the Letter Solver dictionary' : 'from 2 to 10 letters'}.
+      {total > 0 && (length ? ' Filter the list or sort by tile points.' : ' Select a length to browse the full list.')}
+    </p>
+  </header>
+
+  {length && (
+    <nav aria-label={`Position of ${upper}`} class="flex flex-wrap gap-x-5 gap-y-2 mb-4">
+      {modes.filter(mode => hasList(mode, letter, length)).map(mode => (
+        <a href={wordListPath(mode, letter, length)} aria-current={mode === kind ? 'page' : undefined}
+          class:list={['text-sm font-semibold hover:underline', mode === kind && 'underline underline-offset-4']}>
+          {labels[mode]} {upper}
+        </a>
+      ))}
+    </nav>
+  )}
+  <nav aria-label="Letter A–Z" class="alphabet mb-6">
+    {alphabet.map(choice => !length || hasList(kind, choice, length) ? (
+      <a href={wordListPath(kind, choice, length)}
+        aria-current={choice === letter ? 'page' : undefined}
+        aria-label={`${length ? length + '-letter ' : ''}words ${labels[kind].toLowerCase()} ${choice.toUpperCase()}`}>
+        {choice.toUpperCase()}
+      </a>
+    ) : (
+      <span aria-disabled="true" title="No matching words">{choice.toUpperCase()}</span>
+    ))}
+  </nav>
+
+  {total === 0 ? (
+    <section class="rounded-xl border border-border bg-card p-6">
+      <h2 class="text-lg font-bold mb-2">No matches in this list</h2>
+      <p>No {phrase} were found. Try another letter above or choose a different word length below.</p>
+    </section>
+  ) : length ? (
+    <PagedWords length={length} words={groups[0].words} kind={kind} letter={letter} />
+  ) : (
+    <div class="space-y-4">
+      {groups.map(({ size, words }) => (
+        <section class="rounded-xl border border-border bg-card p-4">
+          <h2 class="text-lg font-bold mb-3">
+            <a class="flex flex-wrap justify-between gap-x-2 hover:underline" href={wordListPath(kind, letter, size)}>
+              <span>{size}-Letter Words {labels[kind]} {upper}</span>
+              <span class="text-sm self-center font-semibold">View all {words.length.toLocaleString('en-US')} →</span>
+            </a>
+          </h2>
+          <div class="flex flex-wrap gap-2">
+            {words.slice(0, 12).map(word => (
+              <button type="button" data-unscramble={word}
+                class="px-3 py-2 font-medium bg-background rounded-lg border border-border hover:border-primary hover:bg-muted cursor-pointer">
+                {word}
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )}
+
+  {length && (
+    <nav class="mt-8" aria-label="Other word lengths">
+      <h2 class="text-lg font-bold mb-3">Words {labels[kind]} {upper} by length</h2>
+      <div class="flex flex-wrap gap-2">
+        {wordLengths.filter(size => size !== length && hasList(kind, letter, size)).map(size => (
+          <a href={wordListPath(kind, letter, size)}
+            class="px-3 py-2 rounded-lg bg-card border border-border hover:bg-muted hover:border-primary text-sm font-semibold">
+            {size} letters
+          </a>
+        ))}
+      </div>
+    </nav>
+  )}
+  <p class="mt-6 text-sm text-muted-foreground">
+    {length && kind !== 'contain' && (
+      <a class="underline mr-4" href={wordListPath(kind, letter)}>All words {labels[kind].toLowerCase()} {upper}</a>
+    )}
+    <a class="underline mr-4" href="/words-by-length/">Words by length</a>
+    <a class="underline" href="/unscramble/">Unscramble letters</a>
+  </p>
+</Layout>
+
+<style>
+  .alphabet { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: .4rem; }
+  .alphabet a, .alphabet span { display: grid; place-items: center; height: 2.4rem; border: 1px solid var(--border);
+    border-radius: .5rem; background: var(--card); font-weight: 650; }
+  .alphabet span { opacity: .5; }
+  .alphabet a:hover { background: var(--muted); border-color: var(--ring); }
+  .alphabet a[aria-current] { background: var(--color-primary); border-color: var(--color-primary); color: white; }
+  @media (max-width: 640px) { .alphabet { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .25rem; } }
+  @media (max-width: 380px) { .alphabet { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+</style>

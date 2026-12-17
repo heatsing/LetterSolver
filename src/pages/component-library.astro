@@ -8,7 +8,8 @@ import { getMeta } from "@/lib/meta";
 const meta = getMeta(
   "/component-library",
   "Component Library | Layouts + Astro Components + Integrations",
-  "Showcase for newly added Layout, Astro components, and Integration components."
+  "Showcase for newly added Layout, Astro components, and Integration components.",
+  { noindex: true }
 );
 
 const integrations = [
@@ -32,7 +33,7 @@ const integrations = [
       description="Use DocsLayout for internal documentation pages, guides, and component galleries."
       tone="success"
     >
-      <a href="/ui-components" class="btn btn-sm btn-primary">View UI Demo</a>
+      <a href="/ui-components/" class="btn btn-sm btn-primary">View UI Demo</a>
     </InfoCallout>
 
     <InfoCallout

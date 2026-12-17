@@ -1,17 +1,16 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import { getMeta } from '@/lib/meta';
+import LetterIndex from '@/components/LetterIndex.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import WordsStartWithTool from '@/components/WordsStartWithTool';
 
 const meta = getMeta(
   '/words-with-letters',
   'Words With Letters | Word Finder & Wildcards | Letter Solver',
-  'Find words using your letters with up to 3 wildcards. Filter by starts, ends, contains, length, include and exclude. Words With Friends dictionary.'
+  'Find words using your letters with up to 3 wildcards. Filter by starts, ends, contains, length, include and exclude.'
 );
 
-const lengths = [2, 3, 4, 5, 6, 7, 8, 9, 10];
-const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
 const HERO_BG = '#79AE6F';
 ---
@@ -24,7 +23,7 @@ const HERO_BG = '#79AE6F';
     <div class="wst-hero">
       <div class="wst-hero-inner">
         <nav class="wst-bc" aria-label="Breadcrumb">
-          <a href="/">WordTips</a>
+          <a href="/">Letter Solver</a>
           <span class="wst-bc-sep">/</span>
           <span class="wst-bc-current">Words With Letters</span>
         </nav>
@@ -43,35 +42,20 @@ const HERO_BG = '#79AE6F';
         </p>
 
         <h2 id="wwl-browse-heading" class="wst-browse-h2">Browse by word length</h2>
-        <div class="wwl-length-stack">
-          {lengths.map((len) => (
-            <div class="wwl-length-block">
-              <h3 class="wwl-length-label">{len}-letter words containing</h3>
-              <ul class="wst-letters">
-                {letters.map((l) => (
-                  <li>
-                    <a href={`/${len}-letter-words-with-${l}`} class="wst-letter">
-                      {l}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <LetterIndex kind="contain" />
 
         <p class="wst-footer-note">
           Also see{' '}
-          <a href="/words-by-length">Words By Length</a>,{' '}
-          <a href="/words-start-with">Words Start With</a>,{' '}
-          <a href="/words-ending-in">Words Ending In</a>.
+          <a href="/words-by-length/">Words By Length</a>,{' '}
+          <a href="/words-start-with/">Words Start With</a>,{' '}
+          <a href="/words-ending-in/">Words Ending In</a>.
         </p>
 
         <article class="wwl-about">
           <h2 class="wwl-about-h">About Words With Letters</h2>
           <p class="wwl-about-p">
             Use the search above to find words from your rack with optional wildcards, or browse lists of words that contain a given letter at each length (2–10). Handy for Scrabble, Wordle, and crosswords. Try the{' '}
-            <a href="/unscramble">Unscramble</a> tool for quick letter-only searches.
+            <a href="/unscramble/">Unscramble</a> tool for quick letter-only searches.
           </p>
         </article>
 
@@ -153,46 +137,6 @@ const HERO_BG = '#79AE6F';
     text-transform: uppercase;
     color: var(--muted-foreground);
     margin: 0 0 1rem;
-  }
-  .wwl-length-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  .wwl-length-label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-    margin: 0 0 0.5rem;
-  }
-  .wst-letters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .wst-letter {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 0.5rem;
-    border: 1px solid var(--border);
-    background: var(--card);
-    font-size: 0.875rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--color-primary);
-    text-decoration: none;
-  }
-  .wst-letter:hover {
-    background: var(--muted);
-    border-color: var(--color-primary);
   }
   .wst-footer-note {
     margin: 2rem 0 0;

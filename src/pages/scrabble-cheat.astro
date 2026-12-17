@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -64,10 +64,10 @@ const faqs = [
         <div class="page-body">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
-              { name: 'Scrabble Solver', href: '/scrabble', icon: '🎲' },
-              { name: 'Scrabble Go', href: '/scrabble-go', icon: '📱' },
-              { name: 'Words With Friends', href: '/words-with-friends', icon: '🧩' },
-              { name: 'Word Finder', href: '/word-finder', icon: '🔍' },
+              { name: 'Scrabble Solver', href: '/scrabble/', icon: '🎲' },
+              { name: 'Scrabble Go', href: '/scrabble-go/', icon: '📱' },
+              { name: 'Words With Friends', href: '/words-with-friends/', icon: '🧩' },
+              { name: 'Word Finder', href: '/word-finder/', icon: '🔍' },
             ].map((tool) => (
               <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
                 <span class="text-xl">{tool.icon}</span>

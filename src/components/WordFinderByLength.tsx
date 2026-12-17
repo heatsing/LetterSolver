@@ -1,6 +1,7 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useRef } from 'react';
 
 const EXCLUDE_SLOTS = 5;
+const PAGE_SIZE = 60;
 
 function loadWords(len: number): Promise<string[]> {
   return fetch(`/data/words_${len}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []);
@@ -48,6 +49,8 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
   const [unknown, setUnknown] = useState<string[]>(() => Array(length).fill(''));
   const [exclude, setExclude] = useState<string[]>(() => Array(EXCLUDE_SLOTS).fill(''));
   const [results, setResults] = useState<string[]>([]);
+  const [page, setPage] = useState(0);
+  const requestId = useRef(0);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
 
@@ -72,20 +75,26 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
   const excludeStr = exclude.filter(Boolean).join('');
 
   const findWords = useCallback(async () => {
+    const id = ++requestId.current;
+    setPage(0);
     setLoading(true);
     setSearched(true);
     try {
       const list = await loadWords(length);
+      if (id !== requestId.current) return;
       const filtered = list.filter((word) =>
         matches(word, length, known, unknownStr, excludeStr)
       );
       setResults(filtered.sort((a, b) => a.localeCompare(b)));
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [length, known, unknownStr, excludeStr]);
 
   const reset = () => {
+    ++requestId.current;
+    setPage(0);
+    setLoading(false);
     setKnown(Array(length).fill(''));
     setUnknown(Array(length).fill(''));
     setExclude(Array(EXCLUDE_SLOTS).fill(''));
@@ -101,8 +110,8 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
         <h2 className="text-2xl font-bold text-foreground">
           Word Finder <span className="text-muted-foreground">& Unscrambler</span>
         </h2>
-        <a href="/unscramble" className="text-sm text-primary hover:underline">
-          Logic
+        <a href="/unscramble/" className="text-sm text-primary hover:underline">
+          Unscramble letters
         </a>
       </div>
 
@@ -213,15 +222,23 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
           </h3>
           {!loading && results.length > 0 && (
             <div className="flex flex-wrap gap-2 max-h-64 overflow-y-auto">
-              {results.map((w) => (
-                <a
+              {results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((w) => (
+                <button
+                  type="button"
                   key={w}
-                  href={`/unscramble?q=${encodeURIComponent(w)}`}
+                  data-unscramble={w}
                   className="px-3 py-1.5 rounded-md bg-card border border-border text-foreground font-medium hover:bg-muted hover:border-primary transition-colors"
                 >
                   {w}
-                </a>
+                </button>
               ))}
+            </div>
+          )}
+          {!loading && results.length > PAGE_SIZE && (
+            <div className="mt-3 flex items-center justify-center flex-wrap gap-3 text-sm">
+              <button type="button" className="btn" disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
+              <span role="status">Page {page + 1} of {Math.ceil(results.length / PAGE_SIZE)}</span>
+              <button type="button" className="btn" disabled={(page + 1) * PAGE_SIZE >= results.length} onClick={() => setPage(page + 1)}>Next</button>
             </div>
           )}
         </div>

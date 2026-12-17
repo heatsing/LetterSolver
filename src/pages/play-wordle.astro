@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import PlayWordle from '@/components/PlayWordle';
-import AdSense from '@/components/AdSense';
+import PlayWordleTool from '@/components/PlayWordle';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -44,7 +44,7 @@ const faqs = [
 <h1 class="page-h1">Play Wordle</h1>
         <p class="page-body">Daily puzzle, same word for everyone, one new challenge every day.</p>
         <div class="page-tool-card">
-          <PlayWordle client:load />
+          <PlayWordleTool client:load />
         </div>
       </div>
     </section>
@@ -82,7 +82,7 @@ const faqs = [
         <ul class="list-disc list-inside space-y-2">
           <li><strong class="text-foreground">Start with a strong word</strong> — Words like SLATE, CRANE, or AUDIO contain common vowels and consonants.</li>
           <li><strong class="text-foreground">Watch for repeated letters</strong> — Yellow or gray on a repeated letter tells you how many of that letter are in the word.</li>
-          <li><strong class="text-foreground">Try Unlimited Wordle</strong> — <a href="/wordle-unlimited" class="text-primary hover:underline">Practice without waiting</a> for the next daily puzzle.</li>
+          <li><strong class="text-foreground">Try Unlimited Wordle</strong> — <a href="/wordle-unlimited/" class="text-primary hover:underline">Practice without waiting</a> for the next daily puzzle.</li>
         </ul>
       </div>
     </section>
@@ -107,9 +107,9 @@ const faqs = [
         <InternalLinks />
 
         <div class="mt-6 flex flex-wrap gap-3 text-sm">
-          <a href="/wordle-unlimited" class="btn btn-primary">Unlimited Wordle</a>
-          <a href="/wordle-solver" class="btn">Wordle Solver</a>
-          <a href="/wordle" class="btn">Wordle Info</a>
+          <a href="/wordle-unlimited/" class="btn btn-primary">Unlimited Wordle</a>
+          <a href="/wordle-solver/" class="btn">Wordle Solver</a>
+          <a href="/wordle/" class="btn">Wordle Info</a>
         </div>
         </div>
       </div>

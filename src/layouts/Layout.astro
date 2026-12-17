@@ -71,6 +71,15 @@ const mainClass = fullBleed
     />
     <slot name="footer" />
     <script>
+      // Word actions are interactions, not links to hundreds of thousands of crawlable URLs.
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        const word = event.target.closest<HTMLButtonElement>('button[data-unscramble]')?.dataset.unscramble;
+        if (word && /^[a-z]{2,15}$/i.test(word)) {
+          window.location.assign('/unscramble/#letters=' + word.toLowerCase());
+        }
+      });
+
       // Stagger section entrance animations
       const observer = new IntersectionObserver(
         (entries) => {
@@ -99,46 +108,46 @@ const mainClass = fullBleed
           <section class="tool-side-card" aria-label="Word Finders">
             <h3 class="tool-side-title">Word Finders</h3>
             <ul class="tool-side-links">
-              <li><a href="/wordle">Wordle</a></li>
-              <li><a href="/anagram-solver">Anagram Solver</a></li>
-              <li><a href="/jumble-solver">Jumble Solver</a></li>
-              <li><a href="/scrabble-go">Scrabble Go Word Finder</a></li>
-              <li><a href="/scrabble">Scrabble Word Finder</a></li>
-              <li><a href="/scrabble-cheat">Scrabble® and Scrabble® Go Cheat</a></li>
-              <li><a href="/unscramble">Unscramble Words</a></li>
-              <li><a href="/word-cookies">Word Cookies Cheat</a></li>
-              <li><a href="/descrambler">Word Descrambler</a></li>
-              <li><a href="/word-finder">Word Finder</a></li>
-              <li><a href="/word-generator">Word Generator</a></li>
-              <li><a href="/word-scramble">Word Scramble</a></li>
-              <li><a href="/word-solver">Word Solver</a></li>
-              <li><a href="/word-unscrambler">Word Unscrambler</a></li>
-              <li><a href="/wordfeud">Wordfeud Cheat</a></li>
-              <li><a href="/wordle-solver">Wordle Solver</a></li>
-              <li><a href="/words-with-friends">Words with Friends Help</a></li>
-              <li><a href="/wordscapes">Wordscapes Cheats and Answers</a></li>
+              <li><a href="/wordle/">Wordle</a></li>
+              <li><a href="/anagram-solver/">Anagram Solver</a></li>
+              <li><a href="/jumble-solver/">Jumble Solver</a></li>
+              <li><a href="/scrabble-go/">Scrabble Go Word Finder</a></li>
+              <li><a href="/scrabble/">Scrabble Word Finder</a></li>
+              <li><a href="/scrabble-cheat/">Scrabble® and Scrabble® Go Cheat</a></li>
+              <li><a href="/unscramble/">Unscramble Words</a></li>
+              <li><a href="/word-cookies/">Word Cookies Cheat</a></li>
+              <li><a href="/descrambler/">Word Descrambler</a></li>
+              <li><a href="/word-finder/">Word Finder</a></li>
+              <li><a href="/word-generator/">Word Generator</a></li>
+              <li><a href="/word-scramble/">Word Scramble</a></li>
+              <li><a href="/word-solver/">Word Solver</a></li>
+              <li><a href="/word-unscrambler/">Word Unscrambler</a></li>
+              <li><a href="/wordfeud/">Wordfeud Cheat</a></li>
+              <li><a href="/wordle-solver/">Wordle Solver</a></li>
+              <li><a href="/words-with-friends/">Words with Friends Help</a></li>
+              <li><a href="/wordscapes/">Wordscapes Cheats and Answers</a></li>
             </ul>
           </section>
           <section class="tool-side-card" aria-label="List of Words">
             <h3 class="tool-side-title">List of Words</h3>
             <ul class="tool-side-links">
-              <li><a href="/words-by-length">words by length</a></li>
-              <li><a href="/words-start-with">words start with</a></li>
-              <li><a href="/words-with-letters">words with letters</a></li>
+              <li><a href="/words-by-length/">words by length</a></li>
+              <li><a href="/words-start-with/">words start with</a></li>
+              <li><a href="/words-with-letters/">words with letters</a></li>
             </ul>
           </section>
           <section class="tool-side-card" aria-label="Words by Length">
             <h3 class="tool-side-title">Words by Length</h3>
             <ul class="tool-side-links">
-              <li><a href="/ten-letter-words">10-Letter Words</a></li>
-              <li><a href="/nine-letter-words">9-Letter Words</a></li>
-              <li><a href="/eight-letter-words">8-Letter Words</a></li>
-              <li><a href="/seven-letter-words">7-Letter Words</a></li>
-              <li><a href="/six-letter-words">6-Letter Words</a></li>
-              <li><a href="/five-letter-words">5-Letter Words</a></li>
-              <li><a href="/four-letter-words">4-Letter Words</a></li>
-              <li><a href="/three-letter-words">3-Letter Words</a></li>
-              <li><a href="/two-letter-words">2-Letter Words</a></li>
+              <li><a href="/ten-letter-words/">10-Letter Words</a></li>
+              <li><a href="/nine-letter-words/">9-Letter Words</a></li>
+              <li><a href="/eight-letter-words/">8-Letter Words</a></li>
+              <li><a href="/seven-letter-words/">7-Letter Words</a></li>
+              <li><a href="/six-letter-words/">6-Letter Words</a></li>
+              <li><a href="/five-letter-words/">5-Letter Words</a></li>
+              <li><a href="/four-letter-words/">4-Letter Words</a></li>
+              <li><a href="/three-letter-words/">3-Letter Words</a></li>
+              <li><a href="/two-letter-words/">2-Letter Words</a></li>
             </ul>
           </section>
         `;

@@ -6,7 +6,7 @@ interface IntegrationItem {
 }
 
 interface Props {
-  items: IntegrationItem[];
+  items: readonly IntegrationItem[];
 }
 
 const { items } = Astro.props;

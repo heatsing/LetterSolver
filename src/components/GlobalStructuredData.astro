@@ -1,4 +1,5 @@
 ---
+import { getLengthPath } from '@/lib/length-slugs';
 import SchemaOrg from '@/components/SchemaOrg.astro';
 import { getOrganizationSchema, getWebSiteSchema } from '@/lib/schema';
 
@@ -21,28 +22,28 @@ const webPageSchema = {
   inLanguage: 'en-US',
   isPartOf: {
     '@type': 'WebSite',
-    url: 'https://lettersolver.net',
+    url: 'https://lettersolver.net/',
     name: 'Letter Solver',
   },
 };
 
-const pathSegments = pathname
-  .split('/')
-  .filter(Boolean)
-  .map((seg) => decodeURIComponent(seg).replace(/[-_]/g, ' '));
-
-const breadcrumbItems = [
-  { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://lettersolver.net/' },
-  ...pathSegments.map((segment, index) => {
-    const urlPath = '/' + pathname.split('/').filter(Boolean).slice(0, index + 1).join('/') + '/';
-    return {
-      '@type': 'ListItem',
-      position: index + 2,
-      name: segment.replace(/\b\w/g, (m) => m.toUpperCase()),
-      item: `https://lettersolver.net${urlPath}`,
-    };
-  }),
-];
+// Use live category pages, never synthetic paths such as /5-letter-words-starting-with/.
+const trail = [{ name: 'Home', item: 'https://lettersolver.net/' }];
+const lengthMatch = pathname.match(/^\/(\d+)-letter-words-(?:starting-with|ending-with|with-)/);
+if (lengthMatch) {
+  const n = Number(lengthMatch[1]);
+  trail.push({ name: `${n} Letter Words`, item: new URL(getLengthPath(n), canonical).href });
+} else if (/^\/words-(start-with|ending-in)\/[a-z]\/?$/.test(pathname)) {
+  const start = pathname.startsWith('/words-start-with/');
+  trail.push({
+    name: start ? 'Words Starting With' : 'Words Ending In',
+    item: new URL(start ? '/words-start-with/' : '/words-ending-in/', canonical).href,
+  });
+}
+if (pathname !== '/') trail.push({ name: title.split('|')[0].trim(), item: canonical });
+const breadcrumbItems = trail.map((item, i) => ({
+  '@type': 'ListItem', position: i + 1, ...item,
+}));
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -54,4 +55,4 @@ const breadcrumbSchema = {
 <SchemaOrg data={organizationSchema} />
 <SchemaOrg data={webSiteSchema} />
 <SchemaOrg data={webPageSchema} />
-<SchemaOrg data={breadcrumbSchema} />
+{breadcrumbItems.length > 1 && <SchemaOrg data={breadcrumbSchema} />}

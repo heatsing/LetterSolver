@@ -1,19 +1,18 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import { getMeta } from '@/lib/meta';
+import LetterIndex from '@/components/LetterIndex.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import WordsStartWithTool from '@/components/WordsStartWithTool';
 
 const meta = getMeta(
   '/words-start-with',
   'Words That Start With | Word Finder & Wildcards | Letter Solver',
-  'Find words that start with your letters. Up to 3 wildcards (? or space), filters for starts, ends, contains, length, include and exclude. Words With Friends dictionary.'
+  'Find words that start with your letters. Up to 3 wildcards (? or space), filters for starts, ends, contains, length, include and exclude.'
 );
 
 const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
-const lengths = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-/** Hero background — reference mint teal */
 const HERO_BG = '#79AE6F';
 ---
 
@@ -22,7 +21,7 @@ const HERO_BG = '#79AE6F';
     <div class="wst-hero">
       <div class="wst-hero-inner">
         <nav class="wst-bc" aria-label="Breadcrumb">
-          <a href="/">WordTips</a>
+          <a href="/">Letter Solver</a>
           <span class="wst-bc-sep">/</span>
           <span class="wst-bc-current">Words That Start with</span>
         </nav>
@@ -40,29 +39,23 @@ const HERO_BG = '#79AE6F';
           Use this word finder when you know the beginning of a word but still need help with the rest. It is useful for crossword clues, Wordle follow-up guesses, Scrabble hooks, and any puzzle where a starting prefix is already known.
         </p>
 
-        <h2 id="wst-browse-heading" class="wst-browse-h2">Browse by length</h2>
-        <ul class="wst-chips">
-          {lengths.map((len) => (
-            <li>
-              <a href={`/${len}-letter-words-starting-with/a`} class="wst-chip">{len}-letter</a>
-            </li>
-          ))}
-        </ul>
-
-        <h2 class="wst-browse-h2 mt-8">Browse by letter</h2>
+        <h2 id="wst-browse-heading" class="wst-browse-h2">Browse by letter</h2>
         <ul class="wst-letters">
           {letters.map((letter) => (
             <li>
-              <a href={`/words-start-with/${letter}`} class="wst-letter">{letter}</a>
+              <a href={`/words-start-with/${letter}/`} class="wst-letter">{letter}</a>
             </li>
           ))}
         </ul>
 
+        <h2 class="wst-browse-h2 mt-8">Browse by length and first letter</h2>
+        <LetterIndex kind="start" />
+
         <p class="wst-footer-note">
           Also see{' '}
-          <a href="/words-ending-in">Words Ending In</a>,{' '}
-          <a href="/words-with-letters">Words With Letters</a>,{' '}
-          <a href="/words-by-length">Words By Length</a>.
+          <a href="/words-ending-in/">Words Ending In</a>,{' '}
+          <a href="/words-with-letters/">Words With Letters</a>,{' '}
+          <a href="/words-by-length/">Words By Length</a>.
         </p>
 
         <InternalLinks />
@@ -147,7 +140,6 @@ const HERO_BG = '#79AE6F';
   .wst-browse-h2.mt-8 {
     margin-top: 2rem;
   }
-  .wst-chips,
   .wst-letters {
     display: flex;
     flex-wrap: wrap;
@@ -155,25 +147,6 @@ const HERO_BG = '#79AE6F';
     list-style: none;
     margin: 0;
     padding: 0;
-  }
-  .wst-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.75rem;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.5rem;
-    border: 1px solid var(--border);
-    background: var(--card);
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--foreground);
-    text-decoration: none;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  .wst-chip:hover {
-    background: var(--muted);
-    border-color: var(--color-primary);
   }
   .wst-letter {
     display: inline-flex;

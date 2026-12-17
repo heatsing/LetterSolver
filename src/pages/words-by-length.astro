@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import { getMeta } from '@/lib/meta';
+import { wordListPath } from '@/components/word-lists';
 import { getLengthPath } from '@/lib/length-slugs';
 import InternalLinks from '@/components/InternalLinks.astro';
 import WordsStartWithTool from '@/components/WordsStartWithTool';
@@ -11,18 +12,7 @@ const meta = getMeta(
   'Browse the dictionary by letter count. Jump to 2-letter through 10-letter words. Handy for Wordle (5 letters), Scrabble (7+), and crosswords.'
 );
 
-const lengthsData = [
-  { length: 2, title: '2 Letter Words' },
-  { length: 3, title: '3 Letter Words' },
-  { length: 4, title: '4 Letter Words' },
-  { length: 5, title: '5 Letter Words' },
-  { length: 6, title: '6 Letter Words' },
-  { length: 7, title: '7 Letter Words' },
-  { length: 8, title: '8 Letter Words' },
-  { length: 9, title: '9 Letter Words' },
-  { length: 10, title: '10 Letter Words' },
-];
-
+const examples = ['go', 'cat', 'play', 'brain', 'puzzle', 'anagram', 'question', 'knowledge', 'friendship'];
 const HERO_BG = '#4E824E';
 ---
 
@@ -31,7 +21,7 @@ const HERO_BG = '#4E824E';
     <section class="wbl-hero">
       <div class="wbl-hero-inner">
         <nav class="wbl-bc" aria-label="Breadcrumb">
-          <a href="/">WordTips</a>
+          <a href="/">Letter Solver</a>
           <span class="wbl-bc-sep">/</span>
           <span class="wbl-bc-current">Words By Length</span>
         </nav>
@@ -45,7 +35,7 @@ const HERO_BG = '#4E824E';
       </div>
     </section>
 
-    <main class="wbl-content">
+    <div class="wbl-content">
       <div class="wbl-content-inner">
         <section class="text-center mb-12">
           <h2 class="text-3xl font-bold mb-4 text-foreground">Browse Words By Length</h2>
@@ -57,14 +47,29 @@ const HERO_BG = '#4E824E';
   <section class="mb-12" aria-labelledby="length-cards-heading">
     <h2 id="length-cards-heading" class="sr-only">Choose word length</h2>
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {lengthsData.map((item) => (
-        <a
-          href={getLengthPath(item.length)}
-          class="p-5 rounded-lg border border-border bg-card hover:bg-muted transition-colors block text-left group"
-        >
-          <span class="font-semibold text-lg text-foreground group-hover:text-primary transition-colors">{item.title}</span>
-          <span class="block text-sm text-muted-foreground mt-1">Browse words</span>
-        </a>
+      {examples.map((word) => (
+        <section class="p-5 rounded-lg border border-border bg-card text-left">
+          <h3 class="font-semibold text-lg mb-3">
+            <a class="hover:text-primary hover:underline" href={getLengthPath(word.length)}>{word.length} Letter Words</a>
+          </h3>
+          <p class="text-sm text-muted-foreground mb-3">Try a word like <strong>{word}</strong></p>
+          <div class="flex flex-wrap gap-3 text-sm text-primary font-medium">
+            <a class="hover:underline" href={wordListPath('start', word[0], word.length)}
+              aria-label={`${word.length}-letter words starting with ${word[0].toUpperCase()}`}>
+              Starts with {word[0].toUpperCase()}
+            </a>
+            {word.length > 2 && (
+              <a class="hover:underline" href={wordListPath('contain', word[1], word.length)}
+                aria-label={`${word.length}-letter words containing ${word[1].toUpperCase()}`}>
+                Contains {word[1].toUpperCase()}
+              </a>
+            )}
+            <a class="hover:underline" href={wordListPath('end', word.slice(-1), word.length)}
+              aria-label={`${word.length}-letter words ending in ${word.slice(-1).toUpperCase()}`}>
+              Ends in {word.slice(-1).toUpperCase()}
+            </a>
+          </div>
+        </section>
       ))}
     </div>
   </section>
@@ -73,9 +78,9 @@ const HERO_BG = '#4E824E';
     <div class="p-5 rounded-lg border border-border bg-card">
       <h2 class="text-xl font-bold mb-3 text-foreground">How to Use</h2>
       <ul class="text-muted-foreground text-sm space-y-2 list-none pl-0">
-        <li>1. Click any word length card above</li>
+        <li>1. Choose a word length above</li>
         <li>2. Browse words for that length</li>
-        <li>3. Use <a href="/unscramble" class="text-primary hover:underline">Unscramble</a> to find words from your letters</li>
+        <li>3. Use <a href="/unscramble/" class="text-primary hover:underline">Unscramble</a> to find words from your letters</li>
       </ul>
     </div>
     <div class="p-5 rounded-lg border border-border bg-card">
@@ -94,29 +99,29 @@ const HERO_BG = '#4E824E';
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
         <h3 class="font-semibold mb-2 text-foreground">Best for Wordle</h3>
-        <a href="/five-letter-words" class="text-primary hover:underline">5-Letter Words</a>
-        <p class="text-xs text-muted-foreground mt-1">Valid Wordle words</p>
+        <a href="/five-letter-words/" class="text-primary hover:underline">5-Letter Words</a>
+        <p class="text-xs text-muted-foreground mt-1">Five-letter guesses</p>
       </div>
       <div>
         <h3 class="font-semibold mb-2 text-foreground">Best for Scrabble</h3>
-        <a href="/seven-letter-words" class="text-primary hover:underline">7-Letter Words</a>
+        <a href="/seven-letter-words/" class="text-primary hover:underline">7-Letter Words</a>
         <p class="text-xs text-muted-foreground mt-1">Bingo words for bonus points</p>
       </div>
       <div>
         <h3 class="font-semibold mb-2 text-foreground">Short Words</h3>
         <span class="flex flex-wrap gap-2">
-          <a href="/two-letter-words" class="text-primary hover:underline">2-Letter</a>
-          <a href="/three-letter-words" class="text-primary hover:underline">3-Letter</a>
-          <a href="/four-letter-words" class="text-primary hover:underline">4-Letter</a>
+          <a href="/two-letter-words/" class="text-primary hover:underline">2-Letter</a>
+          <a href="/three-letter-words/" class="text-primary hover:underline">3-Letter</a>
+          <a href="/four-letter-words/" class="text-primary hover:underline">4-Letter</a>
         </span>
         <p class="text-xs text-muted-foreground mt-1">Quick plays</p>
       </div>
       <div>
         <h3 class="font-semibold mb-2 text-foreground">Long Words</h3>
         <span class="flex flex-wrap gap-2">
-          <a href="/eight-letter-words" class="text-primary hover:underline">8-Letter</a>
-          <a href="/nine-letter-words" class="text-primary hover:underline">9-Letter</a>
-          <a href="/ten-letter-words" class="text-primary hover:underline">10-Letter</a>
+          <a href="/eight-letter-words/" class="text-primary hover:underline">8-Letter</a>
+          <a href="/nine-letter-words/" class="text-primary hover:underline">9-Letter</a>
+          <a href="/ten-letter-words/" class="text-primary hover:underline">10-Letter</a>
         </span>
         <p class="text-xs text-muted-foreground mt-1">High-scoring</p>
       </div>
@@ -130,7 +135,7 @@ const HERO_BG = '#4E824E';
         Our Words By Length index organizes English words by letter count. Whether you play Wordle, Scrabble, Words with Friends, or crosswords, you can jump to 2-letter through 10-letter words from the cards above.
       </p>
       <p>
-        Each length links to a page of words for that count. Use our <a href="/unscramble" class="text-primary hover:underline">Unscramble</a> tool to find words from your letters, or <a href="/words-start-with" class="text-primary hover:underline">Words Start With</a>, <a href="/words-with-letters" class="text-primary hover:underline">Words With Letters</a>, and <a href="/words-ending-in" class="text-primary hover:underline">Words Ending In</a> for more filters.
+        Each length links to a page of words for that count. Use our <a href="/unscramble/" class="text-primary hover:underline">Unscramble</a> tool to find words from your letters, or <a href="/words-start-with/" class="text-primary hover:underline">Words Start With</a>, <a href="/words-with-letters/" class="text-primary hover:underline">Words With Letters</a>, and <a href="/words-ending-in/" class="text-primary hover:underline">Words Ending In</a> for more filters.
       </p>
       <p>
         If you already know the target slot length in a crossword, need a 5-letter Wordle answer pattern, or want 7-letter Scrabble bingo candidates, browsing by word length is one of the fastest ways to narrow the dictionary before applying more specific filters.
@@ -142,7 +147,7 @@ const HERO_BG = '#4E824E';
     <InternalLinks />
   </div>
       </div>
-    </main>
+    </div>
   </div>
 </Layout>
 

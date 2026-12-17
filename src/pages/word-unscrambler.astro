@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     question: 'What games can I use this for?',
-    answer: 'Our word unscrambler works for virtually every word game: <a href="/scrabble" class="text-primary hover:underline">Scrabble</a>, <a href="/scrabble-go" class="text-primary hover:underline">Scrabble Go</a>, <a href="/words-with-friends" class="text-primary hover:underline">Words With Friends</a>, <a href="/wordfeud" class="text-primary hover:underline">Wordfeud</a>, <a href="/word-cookies" class="text-primary hover:underline">Word Cookies</a>, <a href="/text-twist" class="text-primary hover:underline">Text Twist</a>, <a href="/wordscapes" class="text-primary hover:underline">Wordscapes</a>, <a href="/boggle-solver" class="text-primary hover:underline">Boggle</a>, crosswords, anagrams, and more.',
+    answer: 'Our word unscrambler works for virtually every word game: <a href="/scrabble/" class="text-primary hover:underline">Scrabble</a>, <a href="/scrabble-go/" class="text-primary hover:underline">Scrabble Go</a>, <a href="/words-with-friends/" class="text-primary hover:underline">Words With Friends</a>, <a href="/wordfeud/" class="text-primary hover:underline">Wordfeud</a>, <a href="/word-cookies/" class="text-primary hover:underline">Word Cookies</a>, <a href="/text-twist/" class="text-primary hover:underline">Text Twist</a>, <a href="/wordscapes/" class="text-primary hover:underline">Wordscapes</a>, <a href="/boggle-solver/" class="text-primary hover:underline">Boggle</a>, crosswords, anagrams, and more.',
   },
   {
     question: 'How many letters can the word unscrambler handle?',
@@ -70,7 +70,7 @@ const faqs = [
   <div class="page-body">
     <p>A word unscrambler is a free online tool that takes any set of scrambled, jumbled, or mixed-up letters and finds every valid English word hiding inside them. Whether you have a few random letters from a game like Text Twist, a full rack of Scrabble tiles, or a complete word scramble puzzle — enter the letters and get results instantly.</p>
     <p>The tool works by comparing every possible arrangement of your letters against a comprehensive English dictionary. With our unscrambler, you get every valid word sorted by score — so your highest-scoring plays appear first.</p>
-    <p>Use it for <a href="/scrabble">Scrabble</a>, <a href="/scrabble-go">Scrabble Go</a>, <a href="/words-with-friends">Words With Friends</a>, <a href="/wordfeud">Wordfeud</a>, <a href="/text-twist">Text Twist</a>, <a href="/word-cookies">Word Cookies</a>, <a href="/wordscapes">Wordscapes</a>, and virtually any other word game or puzzle.</p>
+    <p>Use it for <a href="/scrabble/">Scrabble</a>, <a href="/scrabble-go/">Scrabble Go</a>, <a href="/words-with-friends/">Words With Friends</a>, <a href="/wordfeud/">Wordfeud</a>, <a href="/text-twist/">Text Twist</a>, <a href="/word-cookies/">Word Cookies</a>, <a href="/wordscapes/">Wordscapes</a>, and virtually any other word game or puzzle.</p>
   </div>
 
   <h2 class="page-h2">How to Use the Word Unscrambler</h2>

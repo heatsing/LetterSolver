@@ -1,7 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import WordsStartWithTool from '@/components/WordsStartWithTool';
-import AdSense from '@/components/AdSense';
+import AdSense from '@/components/AdSense.astro';
 import InternalLinks from '@/components/InternalLinks.astro';
 import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     question: 'What games use word scrambles?',
-    answer: 'Word scrambles appear in many games: <a href="/jumble-solver" class="text-primary hover:underline">Jumble</a> (newspaper puzzle), <a href="/scrabble" class="text-primary hover:underline">Scrabble</a> (rack management), <a href="/text-twist" class="text-primary hover:underline">Text Twist</a> (letter jumbles), <a href="/word-cookies" class="text-primary hover:underline">Word Cookies</a>, and many more. Our solver works for any scrambled letter set from any source.',
+    answer: 'Word scrambles appear in many games: <a href="/jumble-solver/" class="text-primary hover:underline">Jumble</a> (newspaper puzzle), <a href="/scrabble/" class="text-primary hover:underline">Scrabble</a> (rack management), <a href="/text-twist/" class="text-primary hover:underline">Text Twist</a> (letter jumbles), <a href="/word-cookies/" class="text-primary hover:underline">Word Cookies</a>, and many more. Our solver works for any scrambled letter set from any source.',
   },
   {
     question: 'What are the best strategies for solving word scrambles manually?',
@@ -64,7 +64,7 @@ const faqs = [
 <div class="page-wrapper">
   <h2 class="page-h2">What is Word Scramble?</h2>
   <div class="page-body">
-    <p>Word scramble is a classic puzzle format where letters are presented in a jumbled, random order and the solver must rearrange them to form meaningful words. It's one of the most common puzzle types in newspapers (where it appears as the famous <a href="/jumble-solver" class="text-primary hover:underline">Jumble puzzle</a>), classrooms, party games, and mobile apps.</p>
+    <p>Word scramble is a classic puzzle format where letters are presented in a jumbled, random order and the solver must rearrange them to form meaningful words. It's one of the most common puzzle types in newspapers (where it appears as the famous <a href="/jumble-solver/" class="text-primary hover:underline">Jumble puzzle</a>), classrooms, party games, and mobile apps.</p>
     <p>Unlike an anagram (which typically rearranges one known word into another), a word scramble presents you with letters that could form <em>multiple</em> words — or a single word that you have to figure out. The challenge scales with difficulty: easy scrambles might hide simple words like "CAT" → "ACT", while hard ones might hide complex words like "STABLE" → "ABLES T" (no, wait — try <strong class="text-foreground">TABLES</strong>, <strong class="text-foreground">BLASTED</strong>, etc.).</p>
     <p>Our word scramble solver handles any letter combination, no matter how scrambled. Whether you've got a 3-letter puzzle or a 12-letter challenge, our tool reveals every valid word instantly.</p>
   </div>
@@ -124,10 +124,10 @@ const faqs = [
   <div class="page-body">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {[
-        { name: 'Jumble Solver', href: '/jumble-solver', icon: '📰' },
-        { name: 'Descrambler', href: '/descrambler', icon: '🔀' },
-        { name: 'Anagram Solver', href: '/anagram-solver', icon: '📚' },
-        { name: 'Word Finder', href: '/word-finder', icon: '🔍' },
+        { name: 'Jumble Solver', href: '/jumble-solver/', icon: '📰' },
+        { name: 'Descrambler', href: '/descrambler/', icon: '🔀' },
+        { name: 'Anagram Solver', href: '/anagram-solver/', icon: '📚' },
+        { name: 'Word Finder', href: '/word-finder/', icon: '🔍' },
       ].map((tool) => (
         <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
           <span class="text-xl">{tool.icon}</span>
