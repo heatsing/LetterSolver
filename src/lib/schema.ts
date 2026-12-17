@@ -35,7 +35,7 @@ export function getSoftwareApplicationSchema() {
     applicationCategory: 'GameApplication',
     operatingSystem: 'Any',
     url: `${BASE}/unscramble/`,
-    description: 'Free word unscrambler: enter letters and find all valid words.',
+    description: 'Free word unscrambler: enter letters and find words you can build.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   };
 }
@@ -52,12 +52,12 @@ export function getFAQPageSchema(faqs: { question: string; answer: string }[]) {
   };
 }
 
-export function getHowToSchema(steps: { name: string; text: string }[]) {
+export function getHowToSchema(steps: { name: string; text: string }[], title: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
-    name: 'How to Use the Word Unscrambler',
-    description: 'Step-by-step guide to unscrambling letters and finding words',
+    name: 'How to use the ' + title,
+    description: steps[0].text,
     step: steps.map((step, i) => ({
       '@type': 'HowToStep',
       position: i + 1,

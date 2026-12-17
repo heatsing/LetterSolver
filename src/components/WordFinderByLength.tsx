@@ -1,10 +1,23 @@
 import { useState, useCallback, useRef } from 'react';
+import { prioritize } from './word-lists';
 
 const EXCLUDE_SLOTS = 5;
 const PAGE_SIZE = 60;
 
-function loadWords(len: number): Promise<string[]> {
-  return fetch(`/data/words_${len}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+async function loadWords(len: number, profile: string): Promise<string[]> {
+  async function read(name: string): Promise<string[]> {
+    const r = await fetch('/data/' + name + '.json');
+    if (!r.ok) throw new Error('Word list unavailable');
+    const words = await r.json();
+    if (!Array.isArray(words) || !words.length) throw new Error('Invalid data');
+    return words;
+  }
+  if (profile === 'practice') return read('words_wordle_answers_5');
+  if (profile === 'common') return read('words_common_' + len);
+  const [base, common] = await Promise.all([
+    read((profile === 'board' ? 'words_board_' : 'words_') + len), read('words_common_' + len),
+  ]);
+  return prioritize(base, common);
 }
 
 function countLetters(s: string): Record<string, number> {
@@ -45,6 +58,8 @@ interface WordFinderByLengthProps {
 }
 
 export default function WordFinderByLength({ length }: WordFinderByLengthProps) {
+  const [profile, setProfile] = useState('extended');
+  const [failed, setFailed] = useState(false);
   const [known, setKnown] = useState<string[]>(() => Array(length).fill(''));
   const [unknown, setUnknown] = useState<string[]>(() => Array(length).fill(''));
   const [exclude, setExclude] = useState<string[]>(() => Array(EXCLUDE_SLOTS).fill(''));
@@ -54,23 +69,29 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
 
+  function invalidate() {
+    ++requestId.current;
+    setPage(0);
+    setLoading(false);
+    setFailed(false);
+    setSearched(false);
+  }
   const setKnownAt = (i: number, v: string) => {
     const next = [...known];
-    next[i] = (v.slice(-1) || '').toLowerCase();
+    next[i] = (v.replace(/[^a-z]/gi, '').slice(-1) || '').toLowerCase();
     setKnown(next);
   };
   const setUnknownAt = (i: number, v: string) => {
     const next = [...unknown];
-    next[i] = (v.slice(-1) || '').toLowerCase();
+    next[i] = (v.replace(/[^a-z]/gi, '').slice(-1) || '').toLowerCase();
     setUnknown(next);
   };
   const setExcludeAt = (i: number, v: string) => {
     const next = [...exclude];
-    next[i] = (v.slice(-1) || '').toLowerCase();
+    next[i] = (v.replace(/[^a-z]/gi, '').slice(-1) || '').toLowerCase();
     setExclude(next);
   };
 
-  const knownStr = known.join('');
   const unknownStr = unknown.filter(Boolean).join('');
   const excludeStr = exclude.filter(Boolean).join('');
 
@@ -80,21 +101,25 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
     setLoading(true);
     setSearched(true);
     try {
-      const list = await loadWords(length);
+      setFailed(false);
+      const list = await loadWords(length, profile);
       if (id !== requestId.current) return;
       const filtered = list.filter((word) =>
         matches(word, length, known, unknownStr, excludeStr)
       );
-      setResults(filtered.sort((a, b) => a.localeCompare(b)));
+      setResults(filtered);
+    } catch {
+      if (id === requestId.current) {setResults([]); setFailed(true);}
     } finally {
       if (id === requestId.current) setLoading(false);
     }
-  }, [length, known, unknownStr, excludeStr]);
+  }, [length, known, unknownStr, excludeStr, profile]);
 
   const reset = () => {
     ++requestId.current;
     setPage(0);
     setLoading(false);
+    setProfile('extended');
     setKnown(Array(length).fill(''));
     setUnknown(Array(length).fill(''));
     setExclude(Array(EXCLUDE_SLOTS).fill(''));
@@ -102,23 +127,29 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
     setSearched(false);
   };
 
-  const hasAny = knownStr || unknownStr || excludeStr;
 
   return (
-    <div className="word-finder-by-length rounded-lg border border-border bg-card p-6">
+    <div onInput={invalidate} className="word-finder-by-length rounded-lg border border-border bg-card p-5">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-2xl font-bold text-foreground">
-          Word Finder <span className="text-muted-foreground">& Unscrambler</span>
+          {length}-Letter Word Finder
         </h2>
         <a href="/unscramble/" className="text-sm text-primary hover:underline">
           Unscramble letters
         </a>
       </div>
 
-      {/* Position. Known */}
+      <label className="block text-sm font-semibold mb-4">Word list
+        <select className="input mt-1 w-full" value={profile} onChange={event => {invalidate(); setProfile(event.target.value);}}>
+          <option value="extended">Extended English</option>
+          <option value="common">Common English</option>
+          {length === 5 && <option value="practice">Wordle suggestions</option>}
+          <option value="board">ENABLE1 game words</option>
+        </select>
+      </label>
       <section className="mb-6">
         <div className="mb-2 flex items-center gap-2">
-          <h3 className="font-semibold text-foreground">Position. Known</h3>
+          <h3 className="font-semibold text-foreground">Known positions</h3>
           <span className="size-5 rounded-full info-icon-green flex items-center justify-center" title="Letters in order">
             <span className="text-xs font-bold">i</span>
           </span>
@@ -144,7 +175,7 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
       {/* Position. Unknown */}
       <section className="mb-6">
         <div className="mb-2 flex items-center gap-2">
-          <h3 className="font-semibold text-foreground">Position. Unknown</h3>
+          <h3 className="font-semibold text-foreground">Required letters</h3>
           <span className="size-5 rounded-full info-icon-amber flex items-center justify-center" title="Letters in any order">
             <span className="text-xs font-bold">i</span>
           </span>
@@ -218,7 +249,7 @@ export default function WordFinderByLength({ length }: WordFinderByLengthProps) 
       {searched && (
         <div className="mt-6 rounded-lg border border-border bg-muted/30 p-4">
           <h3 className="font-semibold text-foreground mb-2">
-            {loading ? 'Loading…' : results.length === 0 ? 'No words found' : `${results.length} word${results.length !== 1 ? 's' : ''} found`}
+            {loading ? 'Loading…' : failed ? 'Could not load words. Please retry.' : results.length === 0 ? 'No words found' : `${results.length} word${results.length !== 1 ? 's' : ''} found`}
           </h3>
           {!loading && results.length > 0 && (
             <div className="flex flex-wrap gap-2 max-h-64 overflow-y-auto">

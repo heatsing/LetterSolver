@@ -1,187 +1,57 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
+import RackGuide from '@/components/RackGuide.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/wordfeud',
-  'Wordfeud Solver - Find Highest Scoring Words | Letter Solver',
-  'Free Wordfeud solver: enter your letters and find every valid word sorted by score. Get the highest-scoring plays for Wordfeud, Wordfeud Classic, and Wordfeud 2.'
+  '/wordfeud/',
+  'Wordfeud Cheat & English Word Finder',
+  'Find English Wordfeud words from your rack and score blanks correctly. Compare triple-letter and double-word plays on standard or random boards.'
 );
-
-const howToSteps = [
-  { name: 'Enter your letters', text: 'Type all the tiles from your Wordfeud rack into the search box. Include every letter you have available for this turn.' },
-  { name: 'Set length filters (optional)', text: 'If you need a word of a specific length to fit a space on the board, use the Min and Max length controls.' },
-  { name: 'Find your best play', text: 'Results are sorted by score automatically. Look for words using Q, Z, X, and J on premium squares. Watch for 7-letter Bingos (50-point bonus).' },
-  { name: 'Consider board position', text: 'A shorter word hitting a Triple Word square can score more than a longer word on neutral territory. Compare your options before playing.' },
-];
-
 const faqs = [
   {
-    question: 'What is Wordfeud and how does it work?',
-    answer: 'Wordfeud is a popular multiplayer word game available on iOS, Android, and web. Think of it as Scrabble reimagined for the mobile era — two to four players take turns forming words on a 15×15 grid, with the same premium squares (double/triple letter and word) that Scrabble players know well. Games are played asynchronously, so you can play at your own pace against friends or random opponents.',
+    question: 'What is the Wordfeud bonus for using all seven tiles?',
+    answer: 'Wordfeud adds 40 points when you play all seven rack tiles on one turn. The base points in the finder leave that bonus out.',
   },
   {
-    question: 'How does Wordfeud scoring work?',
-    answer: 'Wordfeud scoring is almost identical to Scrabble: each letter has a point value (A/E/I/O/U/L/N/S/T/R = 1, D/G = 2, B/C/M/P = 3, F/H/V/W/Y = 4, K = 5, J/X = 8, Q/Z = 10), and premium squares multiply tile values. Using all 7 tiles in one play earns a 50-point Bingo bonus.',
+    question: 'Can the finder read a random board?',
+    answer: 'It has no board image or coordinates. Use the filters to narrow your options, then check the position of each premium square and any new crossing words in the app.',
   },
   {
-    question: 'What are the best Wordfeud starting words?',
-    answer: 'Strong Wordfeud opening words maximize vowel-consonant balance. <strong class="text-foreground">ADIEU</strong> (contains 4 of the 5 vowels) is a perennial favorite. <strong class="text-foreground">AUDIO</strong>, <strong class="text-foreground">RAISE</strong>, <strong class="text-foreground">STARE</strong>, <strong class="text-foreground">SOVRAN</strong>, and <strong class="text-foreground">AEROSTAT</strong> are all excellent openers.',
+    question: 'Does this support both English dictionaries?',
+    answer: 'The tool uses one English reference list, ENABLE1. Wordfeud has separate US and international English settings. Check your selected dictionary in the app before relying on a result.',
   },
-  {
-    question: 'How do I get the 50-point Bingo bonus in Wordfeud?',
-    answer: 'Playing all 7 tiles in a single turn earns a 50-point Bingo bonus. To find Bingo candidates, run your full 7-tile rack through our solver and look for any 7-letter word. Words like <strong class="text-foreground">SENORITA</strong>, <strong class="text-foreground">ANTELOPE</strong>, <strong class="text-foreground">INHALERS</strong>, <strong class="text-foreground">MOLASSES</strong>, and <strong class="text-foreground">LATRINES</strong> are common Bingos.',
-  },
-  {
-    question: 'Can I use a blank tile in the Wordfeud solver?',
-    answer: 'Yes. Enter a blank tile as a question mark (?) in the search box. The solver will treat it as a wildcard — finding words where that blank letter would go.',
-  },
-  {
-    question: 'What\'s the difference between Wordfeud and Wordfeud 2?',
-    answer: 'Wordfeud 2 (also called "Wordfeud Live") added several features including faster gameplay, a chat function, and some updated dictionary additions. The core game mechanics remained essentially the same. Our solver works for both versions.',
-  },
-  {
-    question: 'How do I play defensively in Wordfeud?',
-    answer: 'Defensive play means limiting your opponent\'s options: (1) Blocking Triple Word squares with short words (2-3 letters); (2) Avoiding parallel setups near your opponent\'s high-value tiles; (3) Forcing tile exchanges by playing short words that offer no productive extension.',
-  },
-];
-
-const TILE_VALUES = [
-  { letters: 'A, E, I, O, U, L, N, S, T, R', value: 1 },
-  { letters: 'D, G', value: 2 },
-  { letters: 'B, C, M, P', value: 3 },
-  { letters: 'F, H, V, W, Y', value: 4 },
-  { letters: 'K', value: 5 },
-  { letters: 'J, X', value: 8 },
-  { letters: 'Q, Z', value: 10 },
 ];
 ---
-
-<Layout meta={meta} fullBleed={true}>
-<div class="tool-page-skin">
-<section class="tool-hero">
-<div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Wordfeud Solver</h1>
-  <p class="page-body">Enter your Wordfeud tiles and find every valid word, sorted by point value. Get the highest-scoring play every turn.</p>
-
-  <div class="page-tool-card">
-    <UnscrambleTool client:load />
-  </div>
-</div>
-</section>
-
-<div class="tool-content">
-<AdSense />
-
-<div class="page-wrapper">
-  <h2 class="page-h2">What is Wordfeud?</h2>
+<RackGuide
+  meta={meta} mode="wordfeud" heading="Wordfeud Cheat & Word Finder" faqs={faqs}
+  intro="Enter English Wordfeud letters and up to two ? blanks. Set a starting or ending letter to line up a high-value tile with a bonus square."
+  tableTitle="English Wordfeud tile values"
+>
+  <h2 class="page-h2">Where should the J go on a random board?</h2>
   <div class="page-body">
-    <p><a href="https://wordfeud.com/" target="_blank" rel="noopener" class="text-primary hover:underline font-medium">Wordfeud</a> is one of the most popular asynchronous word games in the world, with millions of active players across iOS, Android, and web platforms. It was created by the same company behind the popular "Wordfeud" game and has become a go-to word game for players who enjoy the strategic depth of Scrabble but prefer playing at their own pace.</p>
-    <p>The game is played on a 15×15 grid — identical in size to Scrabble — with double and triple letter and word score squares in the same positions. Two to four players take turns forming words horizontally or vertically, with each tile having a Scrabble-style point value.</p>
-    <p>What sets Wordfeud apart is its social and asynchronous nature. You can play multiple games simultaneously against different opponents, and there's no time pressure — you can take as long as you want to consider your move.</p>
+    <p>
+      In English Wordfeud, <strong>JUMP</strong> is worth <strong>19 points</strong> before bonuses.
+      Add 10 for J, 2 for U, 3 for M and 4 for P. If you have a choice between two open placements,
+      the premium under just one letter can beat a bonus on the whole word.
+    </p>
+    <ul class="list-disc space-y-2">
+      <li>J on a triple-letter square gives <strong>39</strong> points (30 + 2 + 3 + 4).</li>
+      <li>The same word on a double-word square gives <strong>38</strong> points (19 × 2).</li>
+      <li>With <strong>?UMP</strong>, a blank J scores zero. The two placements now earn <strong>9</strong> and <strong>18</strong> respectively.</li>
+    </ul>
+    <p class="mt-4">These examples assume a single bonus and no extra words formed in the other direction.</p>
   </div>
-
-  <h2 class="page-h2">How to Use the Wordfeud Solver</h2>
-  <div class="page-tool-card">
-    <div class="space-y-5">
-      {howToSteps.map((step, i) => (
-        <div class="flex gap-4">
-          <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">{i + 1}</div>
-          <div>
-            <h3 class="font-semibold text-foreground mb-1">{step.name}</h3>
-            <p class="text-sm text-muted-foreground">{step.text}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Wordfeud Scoring System</h2>
+  <h2 class="page-h2">Find a play that fits the bonus square</h2>
   <div class="page-body">
-    <p>Wordfeud uses the exact same tile values as Scrabble. Here's the complete reference:</p>
+    <p>
+      If an open triple-letter square sits just before an existing U, enter your rack letters,
+      add U in the board field and enter <strong>JU</strong> under <strong>More filters → Starts with</strong>.
+      Try a maximum length of 4 if only two more spaces are open after U.
+      For a wider search, browse <a href="/4-letter-words-starting-with/j/">four-letter words starting with J</a>.
+    </p>
+    <p>
+      The <a href="https://wordfeud.com/wfweb/help/ios/">Wordfeud manual</a> explains the standard and random board settings.
+      See <a href="https://wordfeud.com/wfweb/help/">Wordfeud’s scoring rules</a> for multiple bonuses.
+    </p>
   </div>
-  <div class="page-tool-card">
-    <div class="overflow-x-auto mb-6">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-border">
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Points</th>
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Letters</th>
-          </tr>
-        </thead>
-        <tbody>
-          {TILE_VALUES.map((row, i) => (
-            <tr class={i % 2 === 0 ? 'bg-muted/30' : ''}>
-              <td class="py-2 px-3 font-bold text-foreground">{row.value}</td>
-              <td class="py-2 px-3 text-muted-foreground font-mono tracking-wider">{row.letters}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <div class="space-y-3 text-[15px] text-muted-foreground">
-      <div class="flex items-start gap-2">
-        <span class="text-primary mt-0.5">→</span>
-        <p><strong class="text-foreground">Bingo Bonus:</strong> Playing all 7 tiles in one word = 50 bonus points.</p>
-      </div>
-      <div class="flex items-start gap-2">
-        <span class="text-primary mt-0.5">→</span>
-        <p><strong class="text-foreground">Premium Squares:</strong> DL and TL multiply individual tile values. DW and TW multiply the entire word score.</p>
-      </div>
-      <div class="flex items-start gap-2">
-        <span class="text-primary mt-0.5">→</span>
-        <p><strong class="text-foreground">Blank Tiles:</strong> Two blank tiles per game, worth 0 points each. They can represent any letter.</p>
-      </div>
-    </div>
-  </div>
-
-  <h2 class="page-h2">Top Wordfeud Tips from Expert Players</h2>
-  <div class="page-body">
-    <p><strong>1. Hunt for Bingos relentlessly:</strong> The 50-point Bingo bonus is the single biggest scoring opportunity in Wordfeud. Every time you get a full rack of 7 tiles, run it through our solver immediately and look for 7-letter words.</p>
-    <p><strong>2. Master the high-value 2-letter words:</strong> Words like <strong class="text-foreground">QI</strong> (11+ pts on a TW), <strong class="text-foreground">XI</strong> (10+ pts), <strong class="text-foreground">ZA</strong> (11+ pts), <strong class="text-foreground">JO</strong> (9+ pts), <strong class="text-foreground">XU</strong> (10+ pts), and <strong class="text-foreground">KI</strong> (7+ pts) let you play a single tile on a premium square.</p>
-    <p><strong>3. Save high-value tiles for premium squares:</strong> Q (10 pts), Z (10 pts), X (8 pts), and J (8 pts) should almost never be played on neutral board spaces.</p>
-    <p><strong>4. Play parallel words to score twice:</strong> When you place a word perpendicular to an existing word on the board, every intersecting tile creates a new word in the perpendicular direction.</p>
-    <p><strong>5. Know when to play defensively:</strong> Sometimes the best play isn't the highest-scoring word — it's the one that prevents your opponent from scoring 80+ on their next turn.</p>
-  </div>
-
-  <h2 class="page-h2">Related Word Game Tools</h2>
-  <div class="page-body">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {[
-        { name: 'Scrabble Finder', href: '/scrabble/', icon: '🎲' },
-        { name: 'Words With Friends', href: '/words-with-friends/', icon: '📱' },
-        { name: 'Word Cookies', href: '/word-cookies/', icon: '🍪' },
-        { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
-      ].map((tool) => (
-        <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
-          <span class="text-xl">{tool.icon}</span>
-          <span class="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{tool.name}</span>
-        </a>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Frequently Asked Questions</h2>
-  <div class="space-y-3">
-    {faqs.map((faq) => (
-      <details class="faq-details">
-        <summary class="faq-summary">
-          <span class="font-semibold text-foreground text-[15px]" set:html={faq.question} />
-          <span class="faq-icon">+</span>
-        </summary>
-        <div class="faq-body">
-          <p set:html={faq.answer} />
-        </div>
-      </details>
-    ))}
-  </div>
-  <InternalLinks />
-</div>
-</div>
-</div>
-<SeoSchemaBlocks faqs={faqs} howToSteps={howToSteps} />
-</Layout>
+</RackGuide>

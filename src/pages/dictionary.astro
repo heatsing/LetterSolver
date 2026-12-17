@@ -1,0 +1,58 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { getMeta } from '@/lib/meta';
+import { scrabbleExtras } from '@/lib/unscramble';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const meta = getMeta('/dictionary/', 'Word Lists, Sources & Game Dictionaries',
+  'Compare Common English, Extended English, ENABLE1 and five-letter suggestions. Check which words are included and how to verify a play.');
+const size = (file: string) => JSON.parse(readFileSync(join(process.cwd(), 'public/data', file + '.json'), 'utf8')).length as number;
+const total = (prefix: string) => Array.from({ length: 14 }, (_, i) => size(prefix + (i + 2))).reduce((a,b) => a+b,0);
+const rows = [
+  ['Common English', total('words_common_'), 'Familiar words for a puzzle or a spelling pattern.', '/word-finder/'],
+  ['Extended English', total('words_'), 'More spellings, including specialist terms, names and uncommon forms.', '/words-by-length/'],
+  ['ENABLE1', total('words_board_'), 'Word game suggestions and exact spelling lookups.', '/scrabble-cheat/'],
+  ['Wordle suggestions', size('words_wordle_answers_5'), 'A short list of familiar five-letter candidates.', '/wordle-solver/'],
+  ['Wider five-letter list', size('words_wordle_5'), 'More guesses, including less frequent spellings.', '/five-letter-words/'],
+] as const;
+---
+<Layout meta={meta}>
+  <article class="sources">
+    <p class="text-sm font-semibold text-muted-foreground">Letter Solver · Dictionary edition 2026.12</p>
+    <h1>Which word list should I use?</h1>
+    <p>Choose Common English to find a familiar answer first. Try Extended English when the clue calls for an unusual spelling. For a board game, start with ENABLE1 and check your final play in the dictionary your game uses.</p>
+    <table>
+      <thead><tr><th>List</th><th>Words</th><th>When to use it</th></tr></thead>
+      <tbody>{rows.map(([name, count, use, url]) => <tr>
+        <th scope="row"><a href={url}>{name}</a></th><td>{count.toLocaleString('en-US')}</td><td>{use}</td>
+      </tr>)}</tbody>
+    </table>
+    <p>Counts cover two through fifteen letters unless a list specifies five. Lists overlap, so adding their counts would count some words twice. Each spelling counts once per list, even when a letter repeats.</p>
+    <h2>Is a word playable in Scrabble?</h2>
+    <p>For US home play, check the <a href="https://scrabble.merriam.com/">Official Scrabble Players Dictionary</a>. For a tournament or a different language edition, follow the event or app’s own list. Our <a href="/scrabble/">rack search</a> uses ENABLE1 plus these individually checked entries.</p>
+    <p class="extras">{scrabbleExtras.map(word => <a href={'https://scrabble.merriam.com/finder/' + word}>{word.toUpperCase()}</a>)}</p>
+    <p>For example, QI scores 11 with two ordinary tiles and 1 if the Q is a blank. The original ENABLE1 list omits QI. A missing result in one list cannot rule out a valid play in another. Base points exclude premium squares, bonuses and crosswords.</p>
+    <h2>Where do the words come from?</h2>
+    <ul>
+      <li><strong>Extended English</strong> combines a fixed snapshot of <a href="https://github.com/dwyl/english-words">words_alpha</a> with our local word list. We keep distinct spellings containing only A–Z.</li>
+      <li><strong>ENABLE1</strong> is the public-domain list by M. Cooper and Alan Beale. We use the <a href="https://github.com/dolph/dictionary/blob/233d25a/enable1.txt">233d25a snapshot</a>, limited to 2–15 letters. ENABLE1 can include words missing from Extended English.</li>
+      <li><strong>Common English</strong> keeps spellings found in both lists among the first 90,000 English entries ranked by <a href="https://github.com/rspeer/wordfreq">wordfreq 3.1.1</a>. We exclude selected offensive terms. Frequency estimates reflect the source texts, not searches on this site.</li>
+      <li><strong>Wordle suggestions</strong> take the first 3,000 five-letter matches after filtering likely simple plurals. The wider pool uses the first 200,000 frequency entries intersected with both dictionaries. Both are independent practice lists. Neither contains a schedule of New York Times answers.</li>
+    </ul>
+    <p>Frequency-ranked lists are adaptations of Robyn Speer’s wordfreq data under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Sources include freely available SUBTLEX data by Marc Brysbaert and colleagues and subtitles from OpenSubtitles. See the <a href="/data/ATTRIBUTION.md">complete data credits and changes</a>.</p>
+  </article>
+</Layout>
+<style>
+  .sources { max-width: 51rem; margin: auto; font-size: 1rem; line-height: 1.7; }
+  h1, h2 { font-weight: 750; line-height: 1.18; margin: .5rem 0 1rem; }
+  h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); }
+  h2 { font-size: 1.4rem; margin-top: 2rem; }
+  p, li { margin: .8rem 0; }
+  a { font-weight: 600; color: var(--color-primary); text-decoration: underline; text-underline-offset: .15rem; }
+  table { width: 100%; border-collapse: collapse; margin-block: 1.5rem; background: var(--card); }
+  td, th { padding: .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  ul { padding-left: 1.15rem; list-style: disc; }
+  .extras { display: flex; gap: 1rem; flex-wrap: wrap; }
+  @media(max-width: 540px) { td, th { padding: .6rem .3rem; font-size: .84rem; } }
+</style>

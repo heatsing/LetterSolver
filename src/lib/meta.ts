@@ -41,6 +41,6 @@ export function getMeta(
   };
 }
 
-export const DEFAULT_TITLE = 'Unscramble Letters for Wordle, Scrabble & More | Letter Solver';
+export const DEFAULT_TITLE = 'Word Finder – Unscramble Letters & Find Words | Letter Solver';
 export const DEFAULT_DESCRIPTION =
-  'Unscramble jumbled letters into real words. Works for Wordle, Scrabble, Words with Friends, and crosswords. No sign-up. Free in your browser.';
+  'Find words with your letters, blanks or a known pattern. Compare English word lists, narrow Wordle guesses and check base Scrabble tile points for free.';

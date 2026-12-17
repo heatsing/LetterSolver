@@ -20,3 +20,15 @@ export function listPaths() {
     props: { length, letter },
   })));
 }
+
+export function prioritize(words: string[], common: string[]) {
+  const available = new Set(words);
+  const top = common.filter(word => available.delete(word));
+  return top.concat([...available]);
+}
+
+export function positionFilter(value: string, length: number) {
+  const text = value.trim().toLowerCase();
+  if (text.length > length || /[^a-z?_.]/.test(text)) return null;
+  return new RegExp('^' + text.replace(/[?_]/g, '.') + '.'.repeat(length - text.length) + '$');
+}

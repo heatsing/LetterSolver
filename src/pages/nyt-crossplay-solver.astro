@@ -7,37 +7,33 @@ import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
   '/nyt-crossplay-solver',
-  'NYT Crossplay Cheat & Solver | Free Word Finder',
-  'The ultimate NYT Crossplay helper and word finder. Enter your letters with up to three wildcards (? or space), filter by starts, ends, length, and score high plays.'
+  'NYT Crossplay Solver – Find Words That Fit the Board',
+  'Enter your rack and the letters already on the board. Find words that fit open squares, try blank tiles and compare base tile values.'
 );
 
 const faqs = [
   {
-    question: 'What is NYT Crossplay?',
-    answer:
-      'NYT Crossplay is a competitive word game from The New York Times. This tool helps you find valid words from your rack, similar to a Scrabble-style helper, with support for blank tiles as wildcards.',
+    question: 'Do I need to enter the board letters twice?',
+    answer: 'Enter the tiles in your hand in the rack field. Put letters already on the board in Board pattern. A fixed letter fills its own square without using a tile from your hand.',
   },
   {
-    question: 'How do wildcards work?',
-    answer:
-      'Use <strong>?</strong> or a <strong>space</strong> for each blank tile. You can use up to three wildcards. Each wildcard can stand for any letter when matching dictionary words.',
+    question: 'What is the difference between a dot and a question mark?',
+    answer: 'A dot in the board pattern is an empty square you need to fill. A question mark in your rack is a blank tile that can supply any letter. You can enter up to three blanks in this tool.',
   },
   {
-    question: 'What do Starts, Ends, Contains, and Length do?',
-    answer:
-      'These optional filters narrow results: <strong>Starts</strong> requires a prefix, <strong>Ends</strong> a suffix, <strong>Contains</strong> requires a substring anywhere in the word, and <strong>Length</strong> fixes the word length (2–10). Leave length blank to search all lengths (results capped for speed).',
+    question: 'Does this solver use the official Crossplay dictionary?',
+    answer: 'This independent helper starts with ENABLE1, a general word game list. Common English narrows the suggestions, while Extended English includes uncommon spellings. Check the final move in Crossplay.',
   },
 ];
-
 ---
 
 <Layout meta={meta} fullBleed={true}>
   <div class="crossplay-page">
     <div class="crossplay-hero">
       <div class="crossplay-hero-inner">
-        <h1 class="crossplay-h1">NYT Crossplay Cheat &amp; Solver</h1>
+        <h1 class="crossplay-h1">NYT Crossplay Solver</h1>
         <p class="crossplay-sub">
-          The ultimate NYT Crossplay helper and word finder. Beat your opponents with high-scoring plays. Enter up to 3 wildcards (? or space)
+          Search your rack alone or add a board pattern. Use a dot for each open square and ? for a blank tile.
         </p>
 
         <NYTCrossplaySolver client:load />
@@ -97,23 +93,28 @@ const faqs = [
 
           <article class="crossplay-content-article">
             <section class="crossplay-copy-block">
-              <h2 id="crossplay-help-heading" class="crossplay-seo-h2">How to use this solver</h2>
+              <h2 id="crossplay-help-heading" class="crossplay-seo-h2">Find words that cross an existing tile</h2>
               <p class="crossplay-seo-p">
-                Type the letters on your rack in the main field. Add <strong>?</strong> or spaces for blank tiles (up to three). Choose <strong>NYT Crossplay</strong> in the dropdown, then press <strong>SEARCH</strong>. The solver checks your letters against the dictionary and returns playable words sorted by Scrabble-style point value.
+                Say you have <strong>CTER</strong> and there is an <strong>A</strong> on the board with two open squares on either side.
+                Enter <strong>CTER</strong> in the rack and <strong>..A..</strong> in Board pattern.
+                The solver can use the A without taking it from your rack. <strong>CRATE</strong>, <strong>REACT</strong> and <strong>TRACE</strong> all fit.
               </p>
             </section>
 
             <section id="crossplay-filters" class="crossplay-copy-block">
-              <h3 class="crossplay-seo-h3">Match the board</h3>
+              <h3 class="crossplay-seo-h3">Narrow the options</h3>
               <p class="crossplay-seo-p">
-                Use the advanced filters when the board already gives you a pattern. <strong>Starts</strong> finds words with a required prefix, <strong>Ends</strong> finds words with a suffix, <strong>Contains</strong> keeps only words with specific letters together, and <strong>Length</strong> limits results to the exact word size you need.
+                Try <strong>TR</strong> in Starts to narrow the example to TRACE. Ends limits the final letters, Contains keeps letters together, and Include allows them in any order.
+                A board pattern fixes the length. Clear it to search across lengths or enter a specific size from 2 to 15.
               </p>
             </section>
 
             <section id="crossplay-results" class="crossplay-copy-block">
-              <h3 class="crossplay-seo-h3">Read the results</h3>
+              <h3 class="crossplay-seo-h3">Compare tile values before you play</h3>
               <p class="crossplay-seo-p">
-                Scan the highest-scoring words first, then check which ones fit your board space. If the list is too broad, add a known letter, set a word length, or replace an uncertain tile with a wildcard to explore more options without starting over.
+                The points use standard Scrabble tile values as a rough guide. A blank scores zero, so replacing the E in CTER with a blank lowers the estimate for TRACE by one.
+                The estimate counts fixed letters at face value and leaves out bonus squares and intersecting words. Crossplay determines the actual score.
+                <a class="underline" href="/dictionary/">See the word lists and scoring notes.</a>
               </p>
             </section>
 
@@ -123,7 +124,7 @@ const faqs = [
                 {faqs.map((f) => (
                   <div class="crossplay-faq-pair">
                     <h4 class="crossplay-faq-q">{f.question}</h4>
-                    <p class="crossplay-faq-a" set:html={f.answer} />
+                    <p class="crossplay-faq-a">{f.answer}</p>
                   </div>
                 ))}
               </div>
@@ -259,6 +260,7 @@ const faqs = [
     }
     .crossplay-content-nav {
       position: static;
+      order: 2;
     }
   }
 </style>

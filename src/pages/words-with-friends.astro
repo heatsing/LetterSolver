@@ -1,235 +1,57 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
+import RackGuide from '@/components/RackGuide.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/words-with-friends',
-  'Words With Friends Cheat - Find Highest Scoring WWF Words | Letter Solver',
-  'Free WWF cheat tool: enter your Words With Friends tiles and find every valid word sorted by score. Outsmart your friends with our instant word finder.'
+  '/words-with-friends/',
+  'Words With Friends Cheat & Word Finder',
+  'Enter Words With Friends tiles and blanks to find English words. Compare WWF letter scores, check a possible ending and see how a V changes your total.'
 );
-
-const howToSteps = [
-  { name: 'Enter your tiles', text: 'Type the letters from your Words With Friends rack into the search box above. Include every tile you have.' },
-  { name: 'Set length filters (optional)', text: 'If you need a specific word length to fit a gap on the board, use the Min and Max length controls.' },
-  { name: 'Scan for the best plays', text: 'Results are sorted by WWF score automatically. Look for words that use your high-value tiles (Q, Z, X, J) on premium squares.' },
-  { name: 'Play your word', text: 'If you use all 7 tiles in one play, you earn a 50-point Bingo bonus — watch for 7-letter words in your results.' },
-];
-
 const faqs = [
   {
-    question: 'Is using a Words With Friends cheat actually cheating?',
-    answer: 'Not at all. A WWF cheat tool is really just a fast dictionary lookup — the same thing competitive players do with word lists and apps during practice. Think of it as a vocabulary tutor that shows you all the words hiding in your rack. Every time you see a new word like <strong class="text-foreground">QI</strong>, <strong class="text-foreground">XI</strong>, or <strong class="text-foreground">ZA</strong>, you\'re learning something that makes you a better player. The more you use it, the less you need it.',
+    question: 'Do I get 50 extra points for playing all seven tiles?',
+    answer: 'Words With Friends 2 awards 35 bonus points for using all seven rack tiles in one turn. The scores shown here cover the letter values only.',
   },
   {
-    question: 'How does Words With Friends scoring compare to Scrabble?',
-    answer: 'Words With Friends uses exactly the same tile values as Scrabble: A/E/I/O/U/L/N/S/T/R = 1pt, D/G = 2pts, B/C/M/P = 3pts, F/H/V/W/Y = 4pts, K = 5pts, J/X = 8pts, Q/Z = 10pts. The board layout, premium squares, and Bingo bonus (50 points for using all 7 tiles) are also identical to Scrabble. The only real difference is the dictionary.',
+    question: 'Do I score a letter that was already on the board?',
+    answer: 'Yes. Include its tile value in the new word. Any premium square beneath that old letter was used on the earlier turn and does not apply again.',
   },
   {
-    question: 'What are the best Words With Friends starting words?',
-    answer: 'The best WWF opening words follow the same principles as Scrabble openings: use multiple vowels and high-frequency consonants. Words like <strong class="text-foreground">ADIEU</strong> (5 vowels), <strong class="text-foreground">AUDIO</strong>, <strong class="text-foreground">RAISE</strong>, <strong class="text-foreground">SRAIN</strong>, and <strong class="text-foreground">ARIEL</strong> are strong openers.',
+    question: 'How can I check whether the game accepts a word?',
+    answer: 'Try Word Strength in Words With Friends 2. This finder uses the public ENABLE1 list, so a suggestion can differ from the current in-game dictionary.',
   },
-  {
-    question: 'What\'s the difference between Words With Friends and Scrabble dictionaries?',
-    answer: 'The WWF dictionary and Scrabble dictionaries overlap significantly but have some differences. Our word finder uses a comprehensive list that covers the most commonly used words in both games.',
-  },
-  {
-    question: 'How do I find a Bingo in Words With Friends?',
-    answer: 'A Bingo is playing all 7 tiles in one turn for a 50-point bonus. To find Bingos, enter your full 7-tile rack and look at the results — any 7-letter word is a Bingo candidate. Common WWF Bingos include <strong class="text-foreground">ATEARI</strong>, <strong class="text-foreground">STERN</strong> variants, and words ending in -EST, -ING, and -ION.',
-  },
-  {
-    question: 'Can the WWF cheat tool help me play defensively?',
-    answer: 'Yes. While our tool primarily shows you your own plays, you can also use it to think ahead: if your opponent\'s last move ended near a Triple Word square, what short word could you play to either block it or hit it yourself? Running hypothetical racks through the tool helps you anticipate board state changes.',
-  },
-];
-
-const TILE_VALUES = [
-  { letters: 'A, E, I, O, U, L, N, S, T, R', value: 1 },
-  { letters: 'D, G', value: 2 },
-  { letters: 'B, C, M, P', value: 3 },
-  { letters: 'F, H, V, W, Y', value: 4 },
-  { letters: 'K', value: 5 },
-  { letters: 'J, X', value: 8 },
-  { letters: 'Q, Z', value: 10 },
 ];
 ---
-
-<Layout meta={meta} fullBleed={true}>
-<div class="tool-page-skin">
-<section class="tool-hero">
-<div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Words With Friends Cheat</h1>
-  <p class="page-body">Enter your WWF tiles and find every valid word, sorted by point value. Get the highest-scoring play every turn.</p>
-
-  <div class="page-tool-card">
-    <UnscrambleTool client:load />
-  </div>
-</div>
-</section>
-
-<div class="tool-content">
-<AdSense />
-
-<div class="page-wrapper">
-  <h2 class="page-h2">What is Words With Friends?</h2>
+<RackGuide
+  meta={meta} mode="wwf" heading="Words With Friends Cheat" faqs={faqs}
+  intro="Find words from your letters and compare English WWF tile scores. Enter ? for each blank or add a letter you can reach on the board."
+  tableTitle="Words With Friends letter values"
+>
+  <h2 class="page-h2">What is VALUE worth in Words With Friends?</h2>
   <div class="page-body">
-    <p><a href="https://www.wordswithfriends.com/" target="_blank" rel="noopener" class="text-primary hover:underline font-medium">Words With Friends</a> (WWF) is a popular multiplayer word game available on mobile and web platforms. Created by Zynga and launched in 2009, it quickly became one of the most downloaded word games in the world. The game is essentially a modern, digitally-native take on Scrabble, designed for asynchronous play with friends, family, or random opponents.</p>
-    <p>In Words With Friends, two players take turns forming words on a 15×15 grid. Like Scrabble, each tile has a point value and the board has premium squares (double/triple letter and word) that multiply scores. The key difference from Scrabble is the social and asynchronous nature — you can play a turn and your opponent responds hours or days later.</p>
-    <p>WWF uses the same tile values as Scrabble, but with a slightly different dictionary and word list. Our WWF cheat tool uses a comprehensive word list that covers the most commonly used words in both games.</p>
+    <p>
+      <strong>VALUE scores 11 points</strong> with printed tiles.
+      The V is worth 5, the A and E earn 1 each, and the L and U earn 2 each.
+      The same letters add up to 8 in <a href="/scrabble/">Scrabble</a>.
+    </p>
+    <ul class="list-disc space-y-2">
+      <li>Enter <strong>VA?UE</strong>. The blank stands for L, bringing the total down to <strong>9</strong>.</li>
+      <li>Enter <strong>?ALUE</strong>. The blank replaces V instead, so the total falls to <strong>6</strong>.</li>
+      <li>Play VALUE with a printed V on a fresh triple-letter square and the word earns <strong>21</strong>, before any other bonuses or crossings.</li>
+    </ul>
   </div>
-
-  <h2 class="page-h2">How to Use the WWF Cheat Tool</h2>
-  <div class="page-tool-card">
-    <div class="space-y-5">
-      {howToSteps.map((step, i) => (
-        <div class="flex gap-4">
-          <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">{i + 1}</div>
-          <div>
-            <h3 class="font-semibold text-foreground mb-1">{step.name}</h3>
-            <p class="text-sm text-muted-foreground">{step.text}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Words With Friends Scoring System</h2>
+  <h2 class="page-h2">Find a word that ends on a board tile</h2>
   <div class="page-body">
-    <p>WWF uses exactly the same point values as Scrabble. Here's the complete tile value reference:</p>
+    <p>
+      With <strong>PLANE</strong> on your rack and a <strong>T</strong> already on the board,
+      add T in the board field. Set <strong>More filters → Ends with</strong> to T and both length limits to 6.
+      <strong>PLANET</strong> is one option for 11 base points.
+      Check that the five spaces before the T are open and that every crossing forms a word.
+    </p>
+    <p>
+      Browse <a href="/6-letter-words-ending-with/t/">more six-letter words ending in T</a> or
+      check <a href="https://zyngasupport.helpshift.com/hc/en/63-words-with-friends-2/faq/10552-words-with-friends-rule-book/">Zynga’s scoring rules</a>
+      for plays that form multiple words.
+    </p>
   </div>
-  <div class="page-tool-card">
-    <div class="overflow-x-auto mb-4">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-border">
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Points</th>
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Letters</th>
-          </tr>
-        </thead>
-        <tbody>
-          {TILE_VALUES.map((row, i) => (
-            <tr class={i % 2 === 0 ? 'bg-muted/30' : ''}>
-              <td class="py-2 px-3 font-bold text-foreground">{row.value}</td>
-              <td class="py-2 px-3 text-muted-foreground font-mono tracking-wider">{row.letters}</td>
-            </tr>
-          ))}
-          <tr class="border-t border-border bg-muted/30">
-            <td class="py-2 px-3 font-bold text-foreground">0</td>
-            <td class="py-2 px-3 text-muted-foreground font-mono tracking-wider">Blank (2 tiles)</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
-      <div class="p-3 rounded-lg bg-[#6aaa64]/10 border border-[#6aaa64]/20">
-        <p class="font-semibold text-foreground">Double Letter (DL)</p>
-        <p class="text-muted-foreground text-xs">Letter value × 2</p>
-      </div>
-      <div class="p-3 rounded-lg bg-[#6aaa64]/10 border border-[#6aaa64]/20">
-        <p class="font-semibold text-foreground">Triple Letter (TL)</p>
-        <p class="text-muted-foreground text-xs">Letter value × 3</p>
-      </div>
-      <div class="p-3 rounded-lg bg-[#c9b458]/10 border border-[#c9b458]/20">
-        <p class="font-semibold text-foreground">Double Word (DW)</p>
-        <p class="text-muted-foreground text-xs">Word score × 2</p>
-      </div>
-      <div class="p-3 rounded-lg bg-[#c9b458]/10 border border-[#c9b458]/20">
-        <p class="font-semibold text-foreground">Triple Word (TW)</p>
-        <p class="text-muted-foreground text-xs">Word score × 3</p>
-      </div>
-    </div>
-    <p class="text-xs text-muted-foreground mt-4"><strong class="text-foreground">Bingo bonus:</strong> Playing all 7 tiles in one turn earns a 50-point bonus. A 7-letter word on a Triple Word square can easily score 80-150 points.</p>
-  </div>
-
-  <h2 class="page-h2">Top Tips for Words With Friends</h2>
-  <div class="page-body">
-    <p><strong>1. Prioritize premium squares strategically:</strong> Triple Word squares are the most valuable real estate on the board. However, playing aggressively for them early can backfire if you open up access for your opponent.</p>
-    <p><strong>2. Learn the obscure high-value words:</strong> While <strong class="text-foreground">QAT</strong>, <strong class="text-foreground">QI</strong>, and <strong class="text-foreground">ZA</strong> are well-known, fewer players know words like <strong class="text-foreground">QUIXOTIC</strong> (26 pts), <strong class="text-foreground">SQUEEZING</strong> (26 pts), or <strong class="text-foreground">JACKPY</strong> (28 pts).</p>
-    <p><strong>3. Use parallel plays to score twice:</strong> A parallel play is when you place a word that intersects perpendicularly with an existing word on the board, creating new words in the crossing tiles.</p>
-    <p><strong>4. Don't underestimate 2-letter words:</strong> The WWF 2-letter word list is a game-changer. Words like <strong class="text-foreground">XI</strong>, <strong class="text-foreground">XU</strong>, <strong class="text-foreground">JO</strong>, and <strong class="text-foreground">ZA</strong> let you place a single tile on a premium square.</p>
-    <p><strong>5. Track tile exchanges and play defensively:</strong> If your opponent exchanges several tiles, they likely had a difficult rack. If they play a short word near a Triple Word, they may be setting up a big play.</p>
-  </div>
-
-  <h2 class="page-h2">Words With Friends vs Scrabble: Key Differences</h2>
-  <div class="page-tool-card">
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-border">
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Feature</th>
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Words With Friends</th>
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Scrabble</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="bg-muted/30">
-            <td class="py-2 px-3 font-medium text-foreground">Tile Values</td>
-            <td class="py-2 px-3 text-muted-foreground">Identical to Scrabble</td>
-            <td class="py-2 px-3 text-muted-foreground">Standard (Q=10, Z=10, etc.)</td>
-          </tr>
-          <tr>
-            <td class="py-2 px-3 font-medium text-foreground">Board Size</td>
-            <td class="py-2 px-3 text-muted-foreground">15×15</td>
-            <td class="py-2 px-3 text-muted-foreground">15×15</td>
-          </tr>
-          <tr class="bg-muted/30">
-            <td class="py-2 px-3 font-medium text-foreground">Bingo Bonus</td>
-            <td class="py-2 px-3 text-muted-foreground">50 points (7 tiles)</td>
-            <td class="py-2 px-3 text-muted-foreground">50 points (7 tiles)</td>
-          </tr>
-          <tr>
-            <td class="py-2 px-3 font-medium text-foreground">Dictionary</td>
-            <td class="py-2 px-3 text-muted-foreground">Zynga's proprietary list</td>
-            <td class="py-2 px-3 text-muted-foreground">OSPD / SOWPODS / OTCWL</td>
-          </tr>
-          <tr class="bg-muted/30">
-            <td class="py-2 px-3 font-medium text-foreground">Game Style</td>
-            <td class="py-2 px-3 text-muted-foreground">Async, social, mobile-first</td>
-            <td class="py-2 px-3 text-muted-foreground">In-person or async tournament</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="text-xs text-muted-foreground mt-4">Despite these small differences, the core strategy is nearly identical between WWF and Scrabble. Our word finder works great for both games.</p>
-  </div>
-
-  <h2 class="page-h2">Related Word Game Tools</h2>
-  <div class="page-body">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {[
-        { name: 'Scrabble Finder', href: '/scrabble/', icon: '🎲' },
-        { name: 'Wordfeud Solver', href: '/wordfeud/', icon: '🎮' },
-        { name: 'Word Cookies', href: '/word-cookies/', icon: '🍪' },
-        { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
-      ].map((tool) => (
-        <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
-          <span class="text-xl">{tool.icon}</span>
-          <span class="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{tool.name}</span>
-        </a>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Frequently Asked Questions</h2>
-  <div class="space-y-3">
-    {faqs.map((faq) => (
-      <details class="faq-details">
-        <summary class="faq-summary">
-          <span class="font-semibold text-foreground text-[15px]" set:html={faq.question} />
-          <span class="faq-icon">+</span>
-        </summary>
-        <div class="faq-body">
-          <p set:html={faq.answer} />
-        </div>
-      </details>
-    ))}
-  </div>
-  <InternalLinks />
-</div>
-</div>
-</div>
-<SeoSchemaBlocks faqs={faqs} howToSteps={howToSteps} />
-</Layout>
+</RackGuide>

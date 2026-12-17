@@ -1,143 +1,29 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
-import { getMeta } from '@/lib/meta';
+import GridSolverPage from '@/components/GridSolverPage.astro';
 
-const meta = getMeta(
-  '/letter-boxed-solver',
-  'Letter Boxed Solver - NYT Games | Letter Solver',
-  'Free NYT Letter Boxed solver: enter your 12 letters to find all valid words. Solve the daily NYT Letter Boxed puzzle instantly with our solver.'
-);
-
-const howToSteps = [
-  { name: 'Enter the 12 letters', text: 'Type all 12 letters from your Letter Boxed puzzle — the letters shown on the four sides of the square.' },
-  { name: 'Find all valid words', text: 'The solver shows every valid 3+ letter word you can make from those letters, following Letter Boxed rules.' },
-  { name: 'Build your chain', text: 'In Letter Boxed, the last letter of each word must be the first letter of the next word. Use our list to plan optimal chains.' },
-  { name: 'Complete the puzzle', text: 'Use all 12 letters as last letters to complete the puzzle. Fewer words in your chain = a better score.' },
+const steps = [
+  { name: 'Group the letters by side', text: 'Type three letters on each of four lines. Keep the letters from each side together. The order of the sides does not matter.' },
+  { name: 'Search for a chain', text: 'Choose a word list and select Find a chain. The search checks chains from one to six words and stops at the first full solution.' },
+  { name: 'Try another link', text: 'To build your own chain, enter the last letter of your current word in Starts with. Select a candidate to see which sides it visits.' },
 ];
-
 const faqs = [
-  {
-    question: 'What is NYT Letter Boxed and how does it work?',
-    answer: 'Letter Boxed is a daily word puzzle from <a href="https://www.nytimes.com/puzzles/letter-boxed" target="_blank" rel="noopener" class="text-primary hover:underline">The New York Times Games</a>. You\'re given 12 letters arranged in a square — three letters on each of the four sides. Your goal is to form a chain of words using these letters, where each word must use letters from <em>at least two different sides</em> of the square, and no letter can be used twice in the same word.',
-  },
-  {
-    question: 'What are the Letter Boxed rules I need to follow?',
-    answer: 'The rules of Letter Boxed are: (1) Each word must be at least 3 letters. (2) You cannot use the same letter twice in a single word, even if it appears on different sides of the square. (3) <strong class="text-foreground">Crucially:</strong> You cannot use two consecutive letters that come from the same side of the square. For example, if T and R are on the same side, you cannot write "TR" or "RT". (4) The last letter of each word becomes the first letter of your next word, creating a chain.',
-  },
-  {
-    question: 'How does the Letter Boxed scoring work?',
-    answer: 'Your score in Letter Boxed is based on how few words you use to complete the puzzle. The challenge is not to find <em>more</em> words, but to find a <em>short chain</em> that uses all 12 letters as last letters.',
-  },
-  {
-    question: 'How do I solve Letter Boxed efficiently?',
-    answer: 'The best Letter Boxed solutions use the fewest words possible. Start by identifying "bridge" letters — letters that appear on one side but can connect to many others. Look for common 3-letter words that use letters from multiple sides. High-value target letters: Q, Z, X, J, V, W, Y.',
-  },
-  {
-    question: 'Can I use the Letter Boxed solver every day?',
-    answer: 'Absolutely. Our Letter Boxed solver works with any set of 12 letters, so you can use it for the daily NYT puzzle, custom puzzles, or practice mode. It\'s completely free with no sign-up required.',
-  },
-  {
-    question: 'Why does the NYT Letter Boxed use exactly 12 letters?',
-    answer: 'The 12 letters are arranged 3 per side to create a constrained but not overwhelming search space. With 12 distinct letters and rules preventing same-side consecutive pairs, the puzzle becomes a word puzzle about connectivity and chain-building rather than just vocabulary.',
-  },
+  { question: 'Can I reuse a letter?', answer: 'Yes. You can return to a letter after visiting a different side. Two letters in a row from the same side would break the rule, including a double letter.' },
+  { question: 'What counts toward the 12 letters?', answer: 'Every letter in every word counts, even in the middle. The last letter of one word must start the next. Each candidate here is 3 to 15 letters long.' },
+  { question: 'Why did the solver find words but no chain?', answer: 'A word may follow the side rule without connecting to a complete solution. Try the broad English list or check the four groups for copying errors. This search stops at six words.' },
 ];
-
 ---
 
-<Layout meta={meta} fullBleed={true}>
-<div class="tool-page-skin">
-<section class="tool-hero">
-<div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Letter Boxed Solver</h1>
-  <p class="page-body">Enter the 12 letters from your NYT Letter Boxed puzzle and find every valid word. Solve the daily puzzle instantly.</p>
-
-  <div class="page-tool-card">
-    <UnscrambleTool client:load />
-  </div>
-</div>
-</section>
-
-<div class="tool-content">
-<AdSense />
-
-<div class="page-wrapper">
-  <h2 class="page-h2">What is NYT Letter Boxed?</h2>
-  <div class="page-body">
-    <p><a href="https://www.nytimes.com/puzzles/letter-boxed" target="_blank" rel="noopener" class="text-primary hover:underline font-medium">Letter Boxed</a> is one of the signature daily puzzles in The New York Times Games app and website, alongside Wordle, Spelling Bee, and The Mini. The puzzle presents you with a square divided into four sides, each containing three letters — 12 letters total. Your mission: build a chain of words that uses up all 12 letters as last letters.</p>
-    <p>What makes Letter Boxed uniquely challenging is the <em>connectivity rule</em>: you cannot use two consecutive letters that are on the same side of the square. This means every transition between letters must cross a side boundary.</p>
-    <p>Each day, all NYT Letter Boxed players worldwide receive the same 12 letters. Our solver shows you all valid words, so you can find your own path to the solution.</p>
-  </div>
-
-  <h2 class="page-h2">How to Use the Letter Boxed Solver</h2>
-  <div class="page-tool-card">
-    <div class="space-y-5">
-      {howToSteps.map((step, i) => (
-        <div class="flex gap-4">
-          <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">{i + 1}</div>
-          <div>
-            <h3 class="font-semibold text-foreground mb-1">{step.name}</h3>
-            <p class="text-sm text-muted-foreground">{step.text}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Letter Boxed Rules Explained</h2>
-  <div class="page-body">
-    <p><strong>Rule 1: Minimum 3 Letters:</strong> Every word you submit must be at least 3 letters long. Single-letter and two-letter words are not allowed.</p>
-    <p><strong>Rule 2: No Repeating Letters in a Word:</strong> Even if a letter appears on multiple sides of the square, you cannot use it twice in the same word.</p>
-    <p><strong>Rule 3: No Consecutive Same-Side Letters:</strong> This is the most important rule. You cannot write two consecutive letters that are on the same side of the square. If <strong class="text-foreground">R</strong> and <strong class="text-foreground">A</strong> are on the same side, you cannot write <strong class="text-foreground">RA</strong> or <strong class="text-foreground">AR</strong> in the same word.</p>
-    <p><strong>Rule 4: Chain the Last Letter:</strong> The last letter of your previous word automatically becomes the first letter of your next word.</p>
-    <p><strong>Rule 5: Complete the Puzzle:</strong> Once you've used all 12 letters as the last letter of a word, your puzzle is complete. Fewer words = a better score.</p>
-  </div>
-
-  <h2 class="page-h2">Letter Boxed Strategy Tips</h2>
-  <div class="page-body">
-    <p><strong>1. Think in chains, not individual words:</strong> Letter Boxed isn't about finding <em>as many words as possible</em> — it's about finding the <em>shortest path</em> through all 12 letters. A 4-word solution is better than a 12-word solution.</p>
-    <p><strong>2. Find "bridge" letters first:</strong> Some letters can connect to many others without breaking the same-side rule. Common bridge letters like <strong class="text-foreground">R</strong>, <strong class="text-foreground">S</strong>, <strong class="text-foreground">T</strong>, <strong class="text-foreground">L</strong>, and <strong class="text-foreground">N</strong> are versatile.</p>
-    <p><strong>3. End with hard-to-use letters:</strong> Letters like Q, Z, X, J, V, and W are difficult to end a word with. Save these for the end of your chain.</p>
-    <p><strong>4. Use our solver to check your work:</strong> Our Letter Boxed solver shows you every valid word from your 12 letters. Run your proposed chain through it to verify each word is legal.</p>
-  </div>
-
-  <h2 class="page-h2">More NYT Game Tools</h2>
-  <div class="page-body">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {[
-        { name: 'Wordle Solver', href: '/wordle-solver/', icon: '→' },
-        { name: 'Word Finder', href: '/word-finder/', icon: '→' },
-        { name: 'Word Scramble Solver', href: '/word-scramble/', icon: '→' },
-        { name: 'Text Twist', href: '/text-twist/', icon: '→' },
-      ].map((tool) => (
-        <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
-          <span class="text-xl">{tool.icon}</span>
-          <span class="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{tool.name}</span>
-        </a>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Frequently Asked Questions</h2>
-  <div class="space-y-3">
-    {faqs.map((faq) => (
-      <details class="faq-details">
-        <summary class="faq-summary">
-          <span class="font-semibold text-foreground text-[15px]" set:html={faq.question} />
-          <span class="faq-icon">+</span>
-        </summary>
-        <div class="faq-body">
-          <p set:html={faq.answer} />
-        </div>
-      </details>
-    ))}
-  </div>
-  <InternalLinks />
-</div>
-</div>
-</div>
-<SeoSchemaBlocks faqs={faqs} howToSteps={howToSteps} />
-</Layout>
+<GridSolverPage
+  kind="sides" heading="Letter Boxed Solver" title="Letter Boxed Solver for Two-Word and Longer Chains"
+  description="Enter four sides of three letters each to find a short word chain covering all 12 letters. Inspect side sequences and filter possible next words by initial."
+  intro="Enter the four sides to find a short chain that uses all 12 letters. The solver checks that each letter comes from a different side than the one before it."
+  steps={steps} faqs={faqs} example="A two-word solution with a shared R"
+  related={[
+    { href: '/words-start-with/r/', name: 'Browse words beginning with R' },
+    { href: '/boggle-solver/', name: 'Find connected words in a grid' },
+    { href: '/anagram-solver/', name: 'Rearrange a set of letters' },
+  ]}
+>
+  <strong>THUNDER</strong> ends in R, so <strong>RAINBOW</strong> can follow it. The words together cover all
+  12 letters. Notice that T and U share the first side. Putting H between them makes the opening THU possible.
+</GridSolverPage>

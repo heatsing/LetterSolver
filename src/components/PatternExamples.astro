@@ -1,0 +1,60 @@
+---
+import { type WordMatch } from './word-lists';
+interface Props { length: number; kind: WordMatch; letter: string; words: string[] }
+const { length, kind, letter, words } = Astro.props;
+const positions = kind === 'contain';
+const label = letter.toUpperCase();
+const groups = new Map<string, { count: number; sample: string[] }>();
+function add(key: string, word: string) {
+  const row = groups.get(key) ?? { count: 0, sample: [] };
+  row.count++;
+  if (row.sample.length < 3) row.sample.push(word);
+  groups.set(key, row);
+}
+let repeated = 0;
+for (const word of words) {
+  if (positions) {
+    for (let i = 0; i < length; i++) {
+      if (word[i] === letter) add('?'.repeat(i) + label + '?'.repeat(length - i - 1), word);
+    }
+    if (word.indexOf(letter) !== word.lastIndexOf(letter)) repeated++;
+  } else if (kind === 'start') {
+    add(word.slice(0, 2).toUpperCase() + '?'.repeat(length - 2), word);
+  } else {
+    add('?'.repeat(length - 2) + word.slice(-2).toUpperCase(), word);
+  }
+}
+const entries = [...groups.entries()].sort((a,b) => positions
+  ? a[0].indexOf(label) - b[0].indexOf(label)
+  : b[1].count - a[1].count || a[0].localeCompare(b[0])).slice(0, positions ? length : 5);
+const caption = positions ? `Where does ${label} appear?` : kind === 'start'
+  ? `Which letters follow ${label}?` : `Which letters come before the final ${label}?`;
+---
+{entries.length > 1 && length > 2 && (
+  <section class="examples">
+    <h2>{caption}</h2>
+    <p>Choose a pattern to filter the Extended English list. Each ? stands for one letter.</p>
+    <table>
+      <thead><tr><th>Pattern</th><th>Words</th><th>Examples</th></tr></thead>
+      <tbody>
+        {entries.map(([pattern, row]) =>
+          <tr>
+            <th scope="row"><button type="button" data-pattern={pattern}>{pattern}</button></th>
+            <td>{row.count.toLocaleString('en-US')}</td>
+            <td>{row.sample.join(', ')}</td>
+          </tr>)}
+      </tbody>
+    </table>
+    {positions && repeated > 0 && <p>{repeated.toLocaleString('en-US')} {repeated === 1 ? 'word has' : 'words have'} more than one {label}. Each matching position is counted in its own row.</p>}
+  </section>
+)}
+<style>
+  .examples { margin-top: 2rem; }
+  .examples h2 { font-size: 1.2rem; font-weight: 700; }
+  .examples p { color: var(--muted-foreground); font-size: .9rem; margin: .35rem 0 .75rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; background: var(--card); border: 1px solid var(--border); }
+  td, th { text-align: left; border-bottom: 1px solid var(--border); padding: .5rem .75rem; font-variant-numeric: tabular-nums; }
+  button { cursor: pointer; color: var(--color-primary); background: var(--background); padding: .4rem .6rem; border: 1px solid var(--border); border-radius: .5rem; font-family: monospace; }
+  button:hover { border-color: var(--color-primary); }
+  @media(max-width:490px) { td, th { padding: .4rem; font-size: .82rem; } td:last-child { overflow-wrap: anywhere; } button { padding-inline: .25rem; } }
+</style>

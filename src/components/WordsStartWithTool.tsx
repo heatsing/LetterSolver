@@ -1,372 +1,285 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { getScrabbleScore } from "@/lib/unscramble";
+import { useMemo, useRef, useState } from "react";
+import { getRackScore, getScrabbleScore } from "@/lib/unscramble";
 
-const MAX_WILDCARDS = 3;
+const PAGE_SIZE = 60;
+const lists = {
+  common: "Common English",
+  board: "Board words (ENABLE1)",
+  all: "Extended English",
+  wordle: "Wordle suggestions (5)",
+};
+type Dictionary = keyof typeof lists;
+type SortMode = "score" | "length" | "alphabetical";
+type Props = { variant?: "default" | "finder-card" | "crossplay" | "scramble" };
+type Result = { word: string; score: number };
+const empty = { letters: "", starts: "", ends: "", contains: "", length: "", include: "", exclude: "", pattern: "" };
+const filterFields = [
+  ["starts", "Starts", "Required first letters"],
+  ["ends", "Ends", "Required last letters"],
+  ["contains", "Contains", "Keep these letters together, in this order"],
+  ["length", "Length", "Exact word length, from 2 to 15"],
+  ["exclude", "Exclude", "Remove words with any of these letters"],
+  ["include", "Include", "Require these letters in any order. Enter EE for two Es."],
+] as const;
 
-function countWildcards(rack: string): number {
-  let n = 0;
-  for (const ch of rack.toLowerCase()) {
-    if (ch === "?" || ch === " ") n++;
-  }
-  return n;
+// Cache by source as well as length. Failed requests must remain retryable.
+const cache = new Map<string, Promise<string[]>>();
+function loadWords(len: number, dictionary: Dictionary): Promise<string[]> {
+  const file = dictionary === "wordle" ? "words_wordle_answers_5"
+    : dictionary === "all" ? "words_" + len : "words_" + dictionary + "_" + len;
+  const known = cache.get(file);
+  if (known) return known;
+  const request = fetch("/data/" + file + ".json").then(async response => {
+    if (!response.ok) throw new Error("Word list unavailable");
+    const words = await response.json();
+    if (!Array.isArray(words)) throw new Error("Invalid word list");
+    return words as string[];
+  }).catch(error => { cache.delete(file); throw error; });
+  cache.set(file, request);
+  return request;
 }
 
-function canFormWithBlanks(word: string, rack: string): boolean {
-  let blanks = 0;
-  const avail: Record<string, number> = {};
-  for (const ch of rack.toLowerCase()) {
-    if (ch === "?" || ch === " ") blanks++;
-    else if (ch >= "a" && ch <= "z") avail[ch] = (avail[ch] || 0) + 1;
-  }
-  for (const c of word.toLowerCase()) {
-    if ((avail[c] ?? 0) > 0) avail[c]--;
-    else if (blanks > 0) blanks--;
-    else return false;
-  }
-  return true;
-}
-
-function getWordsPath(len: number, mode: DictMode): string {
-  if (mode === "all" || mode === "scrabble_us" || mode === "scrabble_uk") return `/data/words_${len}.json`;
-  return `/data/words_common_${len}.json`;
-}
-
-function loadWordsByLength(len: number, mode: DictMode): Promise<string[]> {
-  return fetch(getWordsPath(len, mode))
-    .then((r) => (r.ok ? r.json() : []))
-    .catch(() => []);
-}
-
-type DictMode = "scrabble_us" | "scrabble_uk" | "nyt_crossplay" | "wwf" | "all";
-
-interface ResultRow {
-  word: string;
-  score: number;
-}
-
-interface WordsStartWithToolProps {
-  variant?: "default" | "finder-card";
-}
-
-function HintIcon({ label }: { label: string }) {
-  return (
-    <span className="wst-field-hint" title={label} aria-label={label} role="img">
-      ?
-    </span>
-  );
-}
-
-export default function WordsStartWithTool({ variant = "default" }: WordsStartWithToolProps) {
-  const isFinderCard = variant === "finder-card";
-  const showTopDictionaryTabs = !isFinderCard;
-  const [letters, setLetters] = useState("");
-  const [starts, setStarts] = useState("");
-  const [ends, setEnds] = useState("");
-  const [contains, setContains] = useState("");
-  const [exclude, setExclude] = useState("");
-  const [include, setInclude] = useState("");
-  const [lengthStr, setLengthStr] = useState("");
-  const [dictMode, setDictMode] = useState<DictMode>("all");
-  const [results, setResults] = useState<ResultRow[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const wildCount = countWildcards(letters);
-  const wildOk = wildCount <= MAX_WILDCARDS;
-
-  const normalizeFilter = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
-
-  const handleSearch = useCallback(async () => {
-    setError(null);
-    const rack = letters.trim();
-    if (!rack) {
-      setError("Enter your letters in the search field.");
-      return;
-    }
-    if (!wildOk) {
-      setError(`Use at most ${MAX_WILDCARDS} wildcards (? or space).`);
-      return;
-    }
-
-    const lenParsed = lengthStr.trim() === "" ? null : parseInt(lengthStr, 10);
-    if (lenParsed !== null && (lenParsed < 2 || lenParsed > 15 || Number.isNaN(lenParsed))) {
-      setError("Length must be between 2 and 15, or leave blank for all lengths.");
-      return;
-    }
-
-    const pre = normalizeFilter(starts);
-    const suf = normalizeFilter(ends);
-    const mid = normalizeFilter(contains);
-    const exStr = normalizeFilter(exclude);
-    const incStr = normalizeFilter(include);
-
-    setLoading(true);
-    setSearched(true);
-    try {
-      const lengths =
-        lenParsed !== null
-          ? [lenParsed]
-          : [5, 6, 7, 4, 8, 3, 9, 2, 10, 11, 12, 13, 14, 15];
-
-      const wordLists = await Promise.all(lengths.map((n) => loadWordsByLength(n, dictMode)));
-      const merged: string[] = wordLists.flat();
-
-      const out: ResultRow[] = [];
-      outer: for (const word of merged) {
-        if (!canFormWithBlanks(word, rack)) continue;
-        if (pre && !word.startsWith(pre)) continue;
-        if (suf && !word.endsWith(suf)) continue;
-        if (mid && !word.includes(mid)) continue;
-        if (lenParsed !== null && word.length !== lenParsed) continue;
-        for (let i = 0; i < exStr.length; i++) {
-          if (word.includes(exStr[i])) continue outer;
+function matchWords(words: string[][], query: typeof empty): Result[] {
+  const { letters, starts, ends, contains, include, exclude, pattern } = query;
+  const forbidden = Array.from(new Set(exclude));
+  const required = Array.from(new Set(include), letter => ({ letter, count: include.split(letter).length - 1 }));
+  const boardScore = getScrabbleScore(pattern.replaceAll(".", ""));
+  const matches: Result[] = [];
+  for (const list of words) {
+    for (const word of list) {
+      if (!word.startsWith(starts) || !word.endsWith(ends) || !word.includes(contains)) continue;
+      if (forbidden.some(c => word.includes(c))) continue;
+      if (required.some(({ letter, count }) => word.split(letter).length - 1 < count)) continue;
+      let needed = word;
+      if (pattern) {
+        needed = "";
+        for (let i = 0; i < pattern.length; i++) {
+          if (pattern[i] === ".") needed += word[i];
+          else if (pattern[i] !== word[i]) { needed = ""; break; }
         }
-        for (let i = 0; i < incStr.length; i++) {
-          if (!word.includes(incStr[i])) continue outer;
-        }
-        out.push({ word, score: getScrabbleScore(word) });
+        if (!needed) continue;
       }
-
-      out.sort((a, b) => b.score - a.score);
-      setResults(out.slice(0, 500));
-    } finally {
-      setLoading(false);
+      const score = letters ? getRackScore(needed, letters) : getScrabbleScore(word);
+      if (score >= 0) matches.push({ word, score: score + boardScore });
     }
-  }, [letters, starts, ends, contains, exclude, include, lengthStr, wildOk, dictMode]);
+  }
+  return matches;
+}
+
+export default function WordsStartWithTool({ variant = "default" }: Props) {
+  const card = variant === "finder-card";
+  const crossplay = variant === "crossplay";
+  const scramble = variant === "scramble";
+  const [query, setQuery] = useState(empty);
+  const [dictionary, setDictionary] = useState<Dictionary>(crossplay ? "board" : "common");
+  const [exact, setExact] = useState(scramble);
+  const [sort, setSort] = useState<SortMode>(crossplay ? "score" : "length");
+  const [results, setResults] = useState<Result[] | null>(null);
+  const [page, setPage] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const request = useRef(0);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const wildCount = query.letters.split("?").length - 1;
+  const activeLength = (mode: Dictionary) => mode === "wordle" ? 5
+    : query.pattern.length || (exact && query.letters.length) || Number(query.length);
+
+  function clearResults() {
+    ++request.current;
+    setError("");
+    setResults(null);
+    setPage(0);
+    setLoading(false);
+  }
+
+  function update(field: keyof typeof empty, input: string) {
+    clearResults();
+    const value = field === "letters" ? input.replace(/\s/g, "?").replace(/[^a-z?]/gi, "")
+      : field === "pattern" ? input.replace(/[_?]/g, ".").replace(/[^a-z.]/gi, "")
+      : field === "length" ? input.replace(/[^0-9]/g, "") : input.replace(/[^a-z]/gi, "");
+    setQuery({ ...query, [field]: value.toLowerCase() });
+  }
+
+  async function search(mode: Dictionary) {
+    clearResults();
+    const id = request.current;
+    const { letters, starts, ends, contains, include, exclude, pattern } = query;
+    if (wildCount > 3) return setError("Use up to three blanks.");
+    if (!letters && (crossplay || scramble)) return setError("Enter your letters first.");
+    if (!letters && !query.length && !starts && !ends && !contains && !include && !exclude) {
+      return setError("Enter some letters or set a filter.");
+    }
+    const size = activeLength(mode);
+    if ((size || query.length !== "") && (size < 2 || size > 15)) return setError("Choose a length from 2 to 15.");
+    if (pattern && !pattern.includes(".")) return setError("Use a dot for each space you want to fill.");
+    const spaces = pattern ? pattern.split(".").length - 1 : size || 2;
+    if (letters && spaces > letters.length) return setError("Add more letters or choose a shorter word.");
+    if (exact && mode === "wordle" && letters.length !== 5) return setError("Use five letters or turn off “Use every letter”.");
+    if (Array.from(include + starts + ends + contains + pattern).some(letter => exclude.includes(letter))) {
+      return setError("A required letter also appears in Exclude.");
+    }
+    const min = Math.max(2, starts.length, ends.length, contains.length, include.length);
+    const max = size || letters.length || 15;
+    if (min > max) return setError("Your filters require more letters than the available space.");
+    const lengths = size ? [size] : Array.from({ length: max - min + 1 }, (_, i) => max - i);
+    setLoading(true);
+    try {
+      const loaded = await Promise.all(lengths.map(len => loadWords(len, mode)));
+      if (id === request.current) setResults(matchWords(loaded, query));
+    } catch {
+      if (id === request.current) setError("Couldn’t load the selected word list. Please search again.");
+    } finally {
+      if (id === request.current) setLoading(false);
+    }
+  }
+
+  function switchList(mode: Dictionary) {
+    if (mode === dictionary) return;
+    setDictionary(mode);
+    if (mode === "wordle" && sort === "score") setSort("length");
+    if (loading || results || error) void search(mode);
+  }
+
+  function goTo(next: number) {
+    setPage(next);
+    resultHeading.current?.scrollIntoView({ block: "start" });
+  }
+
+  const locked = dictionary === "wordle" || !!query.pattern || (exact && !!query.letters);
+  const available = (Object.keys(lists) as Dictionary[]).filter(key => !crossplay || key !== "wordle");
+  const ordered = useMemo(() => results && results.slice().sort((a, b) =>
+    sort === "length" ? b.word.length - a.word.length
+      : sort === "score" ? b.score - a.score : a.word.localeCompare(b.word)), [results, sort]);
+  const totalPages = Math.ceil((ordered?.length || 0) / PAGE_SIZE);
 
   return (
-    <div className={`wst-tool ${isFinderCard ? "wst-tool-finder-card" : ""}`}>
-      {showTopDictionaryTabs && (
-        <div className="wst-dict-tabs" role="tablist" aria-label="Dictionary selector">
-          {[
-            { id: "scrabble_us" as const, label: "Scrabble US" },
-            { id: "scrabble_uk" as const, label: "Scrabble UK" },
-            { id: "nyt_crossplay" as const, label: "NYT Crossplay" },
-            { id: "wwf" as const, label: "Words With Friends" },
-            { id: "all" as const, label: "All Dictionaries" },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={dictMode === item.id}
-              className={`wst-dict-tab ${dictMode === item.id ? "is-active" : ""}`}
-              onClick={() => setDictMode(item.id)}
-            >
-              {item.label}
+    <div className={"wst-tool" + (card ? " wst-tool-finder-card" : "") + (crossplay ? " crossplay-tool" : "")}>
+      {!crossplay && (
+        <div className={card ? "wst-dict-pill" : "wst-dict-tabs"} role="group" aria-label="Dictionary">
+          {available.map(mode => (
+            <button key={mode} type="button" aria-pressed={dictionary === mode}
+              className={(card ? "wst-dict-pill-btn" : "wst-dict-tab") + (dictionary === mode ? " is-active" : "")}
+              onClick={() => switchList(mode)}>
+              {lists[mode]}
             </button>
           ))}
         </div>
       )}
-
-      {isFinderCard && (
-        <div className="wst-dict-pill" role="tablist" aria-label="Dictionary selector">
-          {[
-            { id: "scrabble_us" as const, label: "Scrabble US" },
-            { id: "scrabble_uk" as const, label: "Scrabble UK" },
-            { id: "nyt_crossplay" as const, label: "NYT Crossplay" },
-            { id: "wwf" as const, label: "Words With Friends" },
-            { id: "all" as const, label: "All Dictionaries" },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={dictMode === item.id}
-              className={`wst-dict-pill-btn ${dictMode === item.id ? "is-active" : ""}`}
-              onClick={() => setDictMode(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+      <form className="wst-form-shell" onSubmit={e => { e.preventDefault(); void search(dictionary); }}>
+        <div className="wst-main-search">
+          <svg className="wst-search-icon" width="22" height="22" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+          <input type="text" className="wst-main-input" maxLength={15}
+            placeholder={crossplay ? "Rack letters" : "Your letters"}
+            value={query.letters.toUpperCase()} onChange={e => update("letters", e.target.value)}
+            autoComplete="off" spellCheck={false} aria-label="Your letters, use ? or space for up to three wildcards" />
         </div>
-      )}
-
-      <div className="wst-form-shell">
-      <div className="wst-main-search">
-        <svg
-          className="wst-search-icon"
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="M21 21l-4.35-4.35" />
-        </svg>
-        <input
-          type="text"
-          className="wst-main-input"
-          placeholder={isFinderCard ? "Your rack letters & up to 3 wildcards (?)" : "YOUR LETTERS"}
-          value={letters}
-          onChange={(e) =>
-            setLetters(e.target.value.toUpperCase().replace(/[^A-Z?\s]/g, ""))
-          }
-          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-          autoComplete="off"
-          spellCheck={false}
-          aria-label="Your letters, use ? or space for up to three wildcards"
-        />
-      </div>
-      {!wildOk && (
-        <p className="wst-warn">Too many wildcards — max {MAX_WILDCARDS} (? or space).</p>
-      )}
-
-      <div className="wst-advanced">
-        <div className="wst-grid">
-          <label className="wst-field">
-            <span className="wst-field-label">
-              Starts
-              <HintIcon label="Word must start with these letters (optional)" />
-            </span>
-            <input
-              type="text"
-              className="wst-field-input"
-              value={starts}
-              onChange={(e) =>
-                setStarts(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))
-              }
-              autoComplete="off"
-            />
-          </label>
-          <label className="wst-field">
-            <span className="wst-field-label">
-              Ends
-              <HintIcon label="Word must end with these letters (optional)" />
-            </span>
-            <input
-              type="text"
-              className="wst-field-input"
-              value={ends}
-              onChange={(e) =>
-                setEnds(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))
-              }
-              autoComplete="off"
-            />
-          </label>
-          <label className="wst-field">
-            <span className="wst-field-label">
-              Contains
-              <HintIcon label="Letters that must appear in order as a substring (optional)" />
-            </span>
-            <input
-              type="text"
-              className="wst-field-input"
-              value={contains}
-              onChange={(e) =>
-                setContains(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))
-              }
-              autoComplete="off"
-            />
-          </label>
-          <label className="wst-field">
-            <span className="wst-field-label">
-              Length
-              <HintIcon label="Exact word length 2-15, or leave blank for all" />
-            </span>
-            <input
-              type="text"
-              inputMode="numeric"
-              className="wst-field-input"
-              placeholder="Any"
-              value={lengthStr}
-              onChange={(e) =>
-                setLengthStr(e.target.value.replace(/[^\d]/g, "").slice(0, 2))
-              }
-              autoComplete="off"
-            />
-          </label>
-          <label className="wst-field">
-            <span className="wst-field-label">
-              Exclude
-              <HintIcon label="Letters that must not appear in the word (optional)" />
-            </span>
-            <input
-              type="text"
-              className="wst-field-input"
-              value={exclude}
-              onChange={(e) =>
-                setExclude(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))
-              }
-              autoComplete="off"
-            />
-          </label>
-          <label className="wst-field">
-            <span className="wst-field-label">
-              Include
-              <HintIcon label="Each of these letters must appear at least once (optional)" />
-            </span>
-            <input
-              type="text"
-              className="wst-field-input"
-              value={include}
-              onChange={(e) =>
-                setInclude(e.target.value.toLowerCase().replace(/[^a-z]/g, ""))
-              }
-              autoComplete="off"
-            />
-          </label>
+        <div className="wst-advanced">
+          {crossplay && (
+            <label className="wst-field wst-pattern">
+              <span className="wst-field-label">Board pattern (optional)</span>
+              <input className="wst-field-input" type="text" aria-label="Board pattern" maxLength={15} value={query.pattern.toUpperCase()}
+                onChange={e => update("pattern", e.target.value)} autoComplete="off" spellCheck={false}
+                placeholder="..A.."/>
+              <span>Type the letters already on the board. Use a dot for each open square.</span>
+            </label>
+          )}
+          <div className="wst-grid">
+            {filterFields.map(([key, label, hint]) => (
+              <label className="wst-field" key={key}>
+                <span className="wst-field-label">
+                  {label}
+                  <span title={hint} aria-hidden="true" className="wst-field-hint">?</span>
+                </span>
+                <input type="text" inputMode={key === "length" ? "numeric" : "text"}
+                  className="wst-field-input" aria-label={label} maxLength={key === "length" ? 2 : key === "exclude" ? 26 : 15}
+                  disabled={key === "length" && locked} placeholder={key === "length" ? "Any" : ""}
+                  value={key === "length" && locked ? activeLength(dictionary) : query[key]}
+                  onChange={e => update(key, e.target.value)} autoComplete="off" spellCheck={false} />
+              </label>
+            ))}
+          </div>
+          {crossplay && (
+            <label className="wst-select-wrap">
+              <span className="wst-field-label">Word list</span>
+              <select className="wst-select" aria-label="Word list" value={dictionary} onChange={e => switchList(e.target.value as Dictionary)}>
+                {available.map(mode => <option key={mode} value={mode}>{lists[mode]}</option>)}
+              </select>
+            </label>
+          )}
+          {scramble && (
+            <label className="wst-exact">
+              <input type="checkbox" checked={exact} onChange={e => { clearResults(); setExact(e.target.checked); }} />
+              Use every letter
+            </label>
+          )}
+          <button className="wst-search-btn" type="submit" disabled={loading || wildCount > 3}>
+            {loading ? "Searching…" : scramble ? "Unscramble" : "Search"}
+          </button>
+          <div className="wst-note">
+            <span aria-live="polite">{wildCount > 3 ? "Use up to three blanks." : "Use ? or space for a blank."} <a href="/dictionary/">Word lists</a></span>
+            <button type="button" onClick={() => { clearResults(); setQuery(empty); setExact(scramble); }}>Clear</button>
+          </div>
+          {error && <p className="wst-error" role="alert">{error}</p>}
         </div>
+      </form>
 
-        <label className="wst-select-wrap">
-          <span className="sr-only">Dictionary</span>
-          <select
-            className="wst-select"
-            value={dictMode}
-            onChange={(e) => setDictMode(e.target.value as DictMode)}
-            aria-label="Dictionary"
-          >
-            <option value="scrabble_us">Scrabble US</option>
-            <option value="scrabble_uk">Scrabble UK</option>
-            <option value="nyt_crossplay">NYT Crossplay</option>
-            <option value="wwf">Words With Friends</option>
-            <option value="all">All Dictionaries</option>
-          </select>
-        </label>
-
-        <button
-          type="button"
-          className="wst-search-btn"
-          onClick={handleSearch}
-          disabled={loading || !wildOk}
-        >
-          {loading ? "Searching..." : isFinderCard ? "Search" : "SEARCH"}
-        </button>
-      </div>
-      </div>
-
-      {error && <p className="wst-error">{error}</p>}
-
-      {searched && !loading && (
+      {ordered && (
         <div className="wst-results">
-          <h2 className="wst-results-title">
-            {results.length} word{results.length !== 1 ? "s" : ""} found
-            {results.length >= 500 ? " (showing top 500)" : ""}
+          <h2 className="wst-results-title" role="status" ref={resultHeading}>
+            {ordered.length.toLocaleString("en-US")} {ordered.length === 1 ? "word" : "words"} in {lists[dictionary]}
           </h2>
-          {results.length === 0 ? (
-            <p className="wst-results-empty">No matches. Try adjusting letters or filters.</p>
+          {ordered.length === 0 ? (
+            <p className="wst-results-empty">Try fewer filters or choose a different word list.</p>
           ) : (
-            <ul className="wst-results-list">
-              {results.map((r) => (
-                <li key={r.word} className="wst-results-item">
-                  <span className="wst-results-word">{r.word.toUpperCase()}</span>
-                  <span className="wst-results-pts">{r.score} pts</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div className="wst-result-options">
+                <span>{dictionary === "wordle" ? "Unofficial five-letter suggestions." : "Scrabble tile values. Blanks score zero. No bonuses."}</span>
+                <select aria-label="Sort results" value={sort} onChange={e => { setPage(0); setSort(e.target.value as SortMode); }}>
+                  <option value="length">{dictionary === "wordle" ? "Most familiar" : "Longest first"}</option>
+                  {dictionary !== "wordle" && <option value="score">Highest points</option>}
+                  <option value="alphabetical">A–Z</option>
+                </select>
+              </div>
+              <ul className="wst-results-list">
+                {ordered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(({ word, score }) => (
+                  <li key={word} className="wst-results-item">
+                    <span className="wst-results-word">{word.toUpperCase()}</span>
+                    {dictionary !== "wordle" && <span className="wst-results-pts">{score} pts</span>}
+                  </li>
+                ))}
+              </ul>
+              {totalPages > 1 && (
+                <nav className="wst-page-controls" aria-label="Result pages">
+                  <button type="button" disabled={!page} onClick={() => goTo(page - 1)}>Previous</button>
+                  <span>Page {page + 1} of {totalPages}</span>
+                  <button type="button" disabled={page + 1 === totalPages} onClick={() => goTo(page + 1)}>Next</button>
+                </nav>
+              )}
+            </>
           )}
         </div>
       )}
 
       <style>{`
-        .wst-tool { max-width: 36rem; margin: 0 auto; }
+        .wst-tool { max-width: 36rem; margin: 0 auto; text-align: left; }
+        .wst-main-search:focus-within { outline: 3px solid #1f442b; outline-offset: 2px; }
+        .wst-pattern { margin-bottom: .9rem; color: #475569; font-size: .8rem; }
+        .wst-field-input:disabled { background: #f1f5f9; }
+        .wst-exact { display: flex; gap: .5rem; color: #0f172a; margin-bottom: 1rem; align-items: center; }
+        .wst-note { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: #475569; margin-top: .8rem; font-size: .8rem; }
+        .wst-note button, .wst-note a { font-weight: 600; color: #245632; text-decoration: underline; cursor: pointer; }
+        .wst-result-options, .wst-page-controls {
+          display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+          font-size: .85rem; gap: .5rem; color: white; margin-block: .8rem;
+        }
+        .wst-result-options select, .wst-page-controls button { padding: .4rem .65rem; background: white; color: #0f172a; border-radius: .5rem; cursor: pointer; }
+        .wst-page-controls button:disabled { opacity: .6; cursor: default; }
         .wst-tool-finder-card {
           max-width: 46rem;
         }
@@ -425,12 +338,8 @@ export default function WordsStartWithTool({ variant = "default" }: WordsStartWi
           border-radius: 0;
         }
         .wst-tool-finder-card .wst-grid {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 0.5rem;
-        }
-        .wst-tool-finder-card .wst-grid .wst-field:nth-child(n + 5),
-        .wst-tool-finder-card .wst-select-wrap {
-          display: none;
         }
         .wst-tool-finder-card .wst-field {
           gap: 0.3rem;
@@ -467,7 +376,7 @@ export default function WordsStartWithTool({ variant = "default" }: WordsStartWi
             padding: 1rem;
           }
           .wst-tool-finder-card .wst-grid {
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
           }
           .wst-dict-pill { gap: 0.4rem; }
           .wst-dict-pill-btn {
@@ -519,6 +428,7 @@ export default function WordsStartWithTool({ variant = "default" }: WordsStartWi
         }
         .wst-main-input {
           flex: 1;
+          min-width: 0;
           border: none;
           background: transparent;
           font-size: 1rem;
@@ -530,12 +440,7 @@ export default function WordsStartWithTool({ variant = "default" }: WordsStartWi
           text-align: center;
         }
         .wst-main-input::placeholder { color: #94a3b8; font-weight: 600; }
-        .wst-warn {
-          color: #fef08a;
-          font-size: 0.875rem;
-          text-align: center;
-          margin: -0.5rem 0 1rem;
-        }
+
         .wst-advanced {
           background: #fff;
           border-radius: 1rem;
@@ -544,13 +449,11 @@ export default function WordsStartWithTool({ variant = "default" }: WordsStartWi
         }
         .wst-grid {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 0.75rem 1rem;
           margin-bottom: 1rem;
         }
-        @media (max-width: 480px) {
-          .wst-grid { grid-template-columns: 1fr; }
-        }
+
         .wst-field { display: flex; flex-direction: column; gap: 0.35rem; }
         .wst-field-label {
           display: flex;
@@ -613,12 +516,13 @@ export default function WordsStartWithTool({ variant = "default" }: WordsStartWi
         .wst-error {
           margin-top: 1rem;
           text-align: center;
-          color: #fef08a;
+          color: #9f1239;
           font-weight: 600;
         }
         .wst-results { margin-top: 2rem; padding: 0 0.25rem 2rem; }
         .wst-results-title {
           color: #fff;
+          scroll-margin-top: 5rem;
           font-size: 1.125rem;
           font-weight: 700;
           margin-bottom: 1rem;
@@ -642,22 +546,13 @@ export default function WordsStartWithTool({ variant = "default" }: WordsStartWi
         }
         .wst-results-word {
           display: block;
+          overflow-wrap: anywhere;
           font-weight: 800;
           letter-spacing: 0.06em;
           color: #fff;
           font-size: 0.9rem;
         }
         .wst-results-pts { font-size: 0.7rem; color: rgb(255 255 255 / 0.75); }
-        .sr-only {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          padding: 0;
-          margin: -1px;
-          overflow: hidden;
-          clip: rect(0, 0, 0, 0);
-          border: 0;
-        }
       `}</style>
     </div>
   );

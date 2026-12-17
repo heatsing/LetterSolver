@@ -1,161 +1,45 @@
 ---
-import Layout from '@/layouts/Layout.astro';
+import WordLookupPage from '@/components/WordLookupPage.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/word-cookies',
-  'Word Cookies Solver - Find All Words | Free Cheat Tool',
-  'Free Word Cookies cheat: enter your letter batch and find every valid word. Beat any level instantly with our solver. Works on all devices.'
+  '/word-cookies/',
+  'Word Cookies Solver by Letters and Word Length',
+  'Enter the letters on your Word Cookies tray, including duplicates. Find words by length and use a revealed first or last letter to narrow a missing answer.'
 );
-
-const howToSteps = [
-  { name: 'Enter your letter batch', text: 'Type all the letters from your Word Cookies bowl — the main letter set for that level. These are typically 7-15 letters depending on the level difficulty.' },
-  { name: 'Set length filters (optional)', text: 'Most Word Cookies levels ask you to find words of specific lengths. Use the Min and Max controls to filter results to words of the required size.' },
-  { name: 'Find all valid words', text: 'Our solver shows every valid English word from your letter batch, sorted by length or score. Look for the "puzzle answer" word — usually the longest one.' },
-  { name: 'Complete the level', text: 'Find all required words to complete the level and earn coins. Higher-difficulty words (6+ letters, uncommon patterns) typically award bonus coins.' },
-];
-
-const faqs = [
-  {
-    question: 'What is Word Cookies and how does it work?',
-    answer: 'Word Cookies is a popular mobile word puzzle game with hundreds of levels organized by difficulty and theme. In each level, you\'re given a "bowl" of letters and must swipe to form all possible words hidden within them. The game starts easy with short words (3-4 letters) and gradually introduces longer, more complex words as you progress.',
-  },
-  {
-    question: 'What\'s the "puzzle answer" word in Word Cookies?',
-    answer: 'Every Word Cookies level has one special "puzzle answer" word — typically the longest word you can make from the letter batch. Finding this word usually awards a large coin bonus. For example, in a level with letters "TWISTING", the puzzle answer might be <strong class="text-foreground">TWISTING</strong> itself (8 letters), while smaller words like <strong class="text-foreground">STING</strong>, <strong class="text-foreground">TWIST</strong>, <strong class="text-foreground">SWING</strong>, <strong class="text-foreground">WITS</strong>, and <strong class="text-foreground">GIST</strong> are also valid.',
-  },
-  {
-    question: 'How does the Word Cookies cheat tool work?',
-    answer: 'Enter the letters from your Word Cookies letter batch into our solver. The tool checks every possible arrangement of those letters against a comprehensive English dictionary, finding every valid word from 2 letters up to the full length of your input.',
-  },
-  {
-    question: 'What are the hardest levels in Word Cookies?',
-    answer: 'The hardest Word Cookies levels are typically the later levels in each world and the "Master" difficulty levels. These levels feature letter batches with uncommon letter combinations — lots of consonants, few vowels, or unusual patterns like all the letters in "rhythm" (R-H-Y-T-H-M, no vowels at all). Our solver handles these tricky batches just as well as easy ones.',
-  },
-  {
-    question: 'Can I use the Word Cookies solver offline?',
-    answer: 'Our Word Cookies solver is a web-based tool that works in any browser. While you need an internet connection to load the page initially, the solver itself runs locally in your browser once the page is loaded. No account or download required.',
-  },
-  {
-    question: 'What tips help with hard Word Cookies levels?',
-    answer: '<strong class="text-foreground">1. Start with the vowels:</strong> Every Word Cookies word contains at least one vowel. If your batch has A, E, I, O, U, try pairing each vowel with common consonants. <strong class="text-foreground">2. Look for common suffixes and prefixes:</strong> -ING, -ED, -ER, -LY, -TION, -NESS, UN-, RE-, IN-, DIS- appear constantly. <strong class="text-foreground">3. Check for doubled letters:</strong> Letter batches with two identical letters often hide words with those doubles. <strong class="text-foreground">4. Think of compound words:</strong> Words like SUNSHINE, FIREPLACE, and NETWORK are common puzzle answers.',
-  },
-];
-
 ---
 
-<Layout meta={meta} fullBleed={true}>
-<div class="tool-page-skin">
-<section class="tool-hero">
-<div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Word Cookies Solver</h1>
-  <p class="page-body">Enter your Word Cookies letter batch and find every valid word. Beat any level instantly — including the hidden puzzle answer.</p>
+<WordLookupPage
+  meta={meta}
+  heading="Word Cookies Solver"
+  intro="Enter each letter on the tray once, including duplicates. Set both length limits to the size of the answer, counting any revealed letters."
+>
+  <Fragment slot="tool">
+    <UnscrambleTool client:load mode="wheel" />
+  </Fragment>
 
-  <div class="page-tool-card">
-    <UnscrambleTool client:load />
-  </div>
-</div>
-</section>
-
-<div class="tool-content">
-<AdSense />
-
-<div class="page-wrapper">
-  <h2 class="page-h2">What is Word Cookies?</h2>
-  <div class="page-body">
-    <p><a href="https://play.google.com/store/apps/details?id=com.ironhorton.wordcookies" target="_blank" rel="noopener" class="text-primary hover:underline font-medium">Word Cookies</a> is one of the most popular swipe-to-spell word games on mobile, with millions of downloads across iOS and Android. Developed by BitMango, the game combines elements of classic word puzzles like Boggle with the satisfying progression system of a mobile game — hundreds of levels organized into themed "worlds" that get progressively harder.</p>
-    <p>Each level in Word Cookies gives you a bowl of letters and asks you to find every valid English word hidden within them. You swipe through adjacent letters (in any direction — including diagonals) to form words. The game awards coins for each word found, bonus coins for longer and more difficult words, and a special bonus for finding the "puzzle answer" — the longest word in the batch.</p>
-    <p>That's where our Word Cookies solver comes in — enter your letter batch and see every word hiding inside.</p>
-  </div>
-
-  <h2 class="page-h2">How to Solve Word Cookies Levels</h2>
-  <div class="page-tool-card">
-    <div class="space-y-5">
-      {howToSteps.map((step, i) => (
-        <div class="flex gap-4">
-          <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">{i + 1}</div>
-          <div>
-            <h3 class="font-semibold text-foreground mb-1">{step.name}</h3>
-            <p class="text-sm text-muted-foreground">{step.text}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Why Use a Word Cookies Cheat Tool?</h2>
-  <div class="page-body">
-    <p>Let's be honest: sometimes a Word Cookies level is just <em>too</em> hard. You've swiped every possible combination, you're convinced there are no more words, and yet the game insists 47 words are hidden in "ABEHIRSST." You're not wrong for being stuck — some Word Cookies levels require obscure vocabulary.</p>
-    <p>Our Word Cookies cheat tool is designed for those moments. It's also a genuine learning tool:</p>
-    <ul class="list-disc pl-6 space-y-2">
-      <li><strong class="text-foreground">Build vocabulary:</strong> Every unfamiliar word you find through our solver is a new word learned.</li>
-      <li><strong class="text-foreground">Understand word patterns:</strong> Seeing all the words from a letter batch reveals how prefixes, suffixes, and letter combinations work in English.</li>
-      <li><strong class="text-foreground">Save time:</strong> Instead of spending 20 minutes on one frustrating level, use our solver in 5 seconds and move on.</li>
-      <li><strong class="text-foreground">Beat impossible levels:</strong> Our solver handles any letter combination without breaking a sweat.</li>
-    </ul>
-  </div>
-
-  <h2 class="page-h2">Word Cookies Level Progression Tips</h2>
-  <div class="page-body">
-    <p><strong>1. Start every level by looking for the longest word:</strong> The "puzzle answer" word (usually the longest in the batch) gives you bonus coins and often unlocks your ability to see the rest of the words more clearly.</p>
-    <p><strong>2. Learn the common letter patterns for each level size:</strong> In early levels (3-5 letters), common words like <strong class="text-foreground">THE</strong>, <strong class="text-foreground">AND</strong>, <strong class="text-foreground">FOR</strong>, <strong class="text-foreground">ARE</strong> appear constantly. In later levels (6-8 letters), look for -ING, -ED, -ER, -TION, -NESS, and -LY endings.</p>
-    <p><strong>3. Watch for vowel-consonant patterns in tough batches:</strong> Some Word Cookies levels give you all consonants (like "RHTHYM" for RHYTHM). Our solver handles any letter combination.</p>
-    <p><strong>4. Use coin bonuses strategically:</strong> Finding all words in a level earns a "Perfect" bonus. Our solver is completely free and gives you all words at once.</p>
-  </div>
-
-  <h2 class="page-h2">Real Example: "EGNINRTCI" → ?</h2>
-  <div class="page-body">
-    <p>Let's say you have the letters <strong class="text-foreground font-mono tracking-wider">EGNINRTCI</strong> (9 letters). Our solver reveals everything hiding inside:</p>
-  </div>
-  <div class="page-tool-card">
-    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 p-4 bg-muted/30 rounded-xl">
-      {['INCITING', 'RETICING', 'CREATING', 'TINGLIER', 'CRINGIER', 'NITRIC', 'CITRINE', 'CITING', 'GENITOR', 'CITRIN', 'TRICE', 'GIRN', 'TRIG', 'GRIN', 'GIRT', 'TIER', 'RITE', 'TINE', 'NITE'].map((word) => (
-        <div class="px-2 py-2 rounded-lg bg-card border border-border text-center">
-          <span class="font-mono font-bold text-foreground text-xs">{word}</span>
-        </div>
-      ))}
-    </div>
-    <p class="mt-4">The puzzle answer is <strong class="text-foreground">INCITING</strong> (9 letters) — but <strong class="text-foreground">CREATING</strong> and <strong class="text-foreground">RETICING</strong> are also valid 8-letter words.</p>
-  </div>
-
-  <h2 class="page-h2">More Word Game Tools</h2>
-  <div class="page-body">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {[
-        { name: 'Wordscapes', href: '/wordscapes/', icon: '🌄' },
-        { name: 'Wordfeud', href: '/wordfeud/', icon: '🎮' },
-        { name: 'Text Twist', href: '/text-twist/', icon: '🔄' },
-        { name: 'Scrabble Go', href: '/scrabble-go/', icon: '🎲' },
-      ].map((tool) => (
-        <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
-          <span class="text-xl">{tool.icon}</span>
-          <span class="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{tool.name}</span>
-        </a>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Frequently Asked Questions</h2>
-  <div class="space-y-3">
-    {faqs.map((faq) => (
-      <details class="faq-details">
-        <summary class="faq-summary">
-          <span class="font-semibold text-foreground text-[15px]" set:html={faq.question} />
-          <span class="faq-icon">+</span>
-        </summary>
-        <div class="faq-body">
-          <p set:html={faq.answer} />
-        </div>
-      </details>
-    ))}
-  </div>
-  <InternalLinks />
-</div>
-</div>
-</div>
-<SeoSchemaBlocks faqs={faqs} howToSteps={howToSteps} />
-</Layout>
+  <h2>Which words can you make from BUTTER?</h2>
+  <p>
+    Enter <code>BUTTER</code> with both Ts. If you have already found the six-letter word,
+    try one shorter length at a time. Each new word starts with the full tray.
+  </p>
+  <table aria-label="Possible words from the letters BUTTER">
+    <thead><tr><th scope="col">Spaces</th><th scope="col">Words to try</th><th scope="col">What to look for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">5</th><td>BRUTE, UTTER</td><td>UTTER needs both Ts.</td></tr>
+      <tr><th scope="row">4</th><td>TUBE, TRUE</td><td>Both begin with T and end in E.</td></tr>
+      <tr><th scope="row">3</th><td>BET, BUT, RUB</td><td>RUB uses no T at all.</td></tr>
+    </tbody>
+  </table>
+  <h2>Why does a word look right but fail?</h2>
+  <p>
+    <strong>BETTER</strong> needs two Es. The tray has only one, so it cannot be made from BUTTER.
+    If the letters do fit and the game still refuses the word, try another candidate of the same length.
+    The <a href="/dictionary/">English lists here</a> can include words outside a level’s answer set.
+  </p>
+  <p>
+    This tool searches by tray letters. It does not look up a level number.
+    If your puzzle has crossing words, try the <a href="/wordscapes/">Wordscapes pattern example</a>.
+  </p>
+</WordLookupPage>

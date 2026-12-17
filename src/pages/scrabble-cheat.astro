@@ -1,99 +1,134 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
+import RackGuide from '@/components/RackGuide.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/scrabble-cheat',
-  'Scrabble Cheat - Highest Scoring Words from Your Tiles',
-  'Free Scrabble cheat solver: enter your tiles and find every valid word sorted by points. Supports blank tiles and length filters.'
+  '/scrabble-cheat/',
+  'Scrabble Cheat & Word Checker',
+  'Check one spelling against ENABLE1 and extra Scrabble entries, see its tile score and verify the word with Merriam-Webster. Or find alternatives from your rack.'
 );
-
 const faqs = [
   {
-    question: 'Does this work as a Scrabble cheat?',
-    answer:
-      'Yes. Enter your rack letters and get all playable words sorted by score. It is the fastest way to find the highest-value move.',
+    question: 'Does the checker rearrange my letters?',
+    answer: 'It checks the exact spelling you enter, ignoring capitalization. Use the rack finder for anagrams, shorter words and blank tiles.',
   },
   {
-    question: 'Can I add blank tiles?',
-    answer:
-      'Yes. Use ? or space for blank tiles (wildcards). You can use up to 3 wildcards in this solver.',
+    question: 'Can a missing word still be playable?',
+    answer: 'Yes. A missing entry only tells you that our two references did not include that spelling. Check the dictionary agreed on for your game.',
   },
   {
-    question: 'How do I find Bingo plays?',
-    answer:
-      'Set min and max length to 7. Any returned 7-letter word is a potential Bingo and gives a 50-point bonus in standard Scrabble.',
-  },
-  {
-    question: 'What if I play Words With Friends?',
-    answer:
-      'Use this tool directly, or visit the dedicated WWF page at /words-with-friends for game-specific guidance.',
+    question: 'Can I check a word made with a blank?',
+    answer: 'Enter the finished spelling in the checker. That score assumes printed tiles. To count a blank as zero, replace the tile with ? in the rack finder.',
   },
 ];
-
 ---
-
-<Layout meta={meta} fullBleed={true}>
-  <div class="tool-page-skin">
-    <section class="tool-hero">
-      <div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Scrabble Cheat</h1>
-        <p class="page-body">Enter your Scrabble letters and find the best scoring plays instantly. Supports up to 3 wildcards (? or space).</p>
-
-        <div class="page-tool-card">
-          <UnscrambleTool client:load />
-        </div>
-      </div>
-    </section>
-
-    <div class="tool-content">
-      <AdSense />
-
-      <div class="page-wrapper">
-        <h2 class="page-h2">Scrabble Quick Strategy</h2>
-        <div class="page-body">
-          <p>Prioritize high-value letters (Q, Z, X, J) when premium squares are open. If you cannot score big now, preserve rack balance to set up a stronger next turn.</p>
-          <p>Use filters to quickly target the exact word length that fits your board lane.</p>
-        </div>
-
-        <h2 class="page-h2">More Tools</h2>
-        <div class="page-body">
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {[
-              { name: 'Scrabble Solver', href: '/scrabble/', icon: '🎲' },
-              { name: 'Scrabble Go', href: '/scrabble-go/', icon: '📱' },
-              { name: 'Words With Friends', href: '/words-with-friends/', icon: '🧩' },
-              { name: 'Word Finder', href: '/word-finder/', icon: '🔍' },
-            ].map((tool) => (
-              <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
-                <span class="text-xl">{tool.icon}</span>
-                <span class="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{tool.name}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <h2 class="page-h2">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqs.map((faq) => (
-            <details class="faq-details">
-              <summary class="faq-summary">
-                <span class="font-semibold text-foreground text-[15px]">{faq.question}</span>
-                <span class="faq-icon">+</span>
-              </summary>
-              <div class="faq-body">
-                <p>{faq.answer}</p>
-              </div>
-            </details>
-          ))}
-        </div>
-        <InternalLinks />
-      </div>
+<RackGuide
+  meta={meta} mode="scrabble" heading="Scrabble Cheat & Word Checker" faqs={faqs}
+  intro="Check a single spelling and its printed tile score. For scrambled letters or blanks, use the rack finder below."
+>
+  <div slot="checker" class="page-tool-card">
+    <form id="spelling-check" class="flex flex-wrap items-end gap-3" novalidate>
+      <label class="flex-1 min-w-[10rem] font-semibold text-sm" for="check-spelling">
+        Word to check
+        <input id="check-spelling" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+          class="input-lg mt-1 w-full uppercase" placeholder="e.g. STONE" required />
+      </label>
+      <button class="btn btn-primary" type="submit">Check word</button>
+    </form>
+    <div class="mt-2 flex flex-wrap gap-2 items-center text-sm">
+      <span>Try a spelling</span>
+      {['STONE', 'QI', 'ZA'].map(word => (
+        <button type="button" class="btn text-sm" data-spelling={word}>{word}</button>
+      ))}
+    </div>
+    <div class="mt-3 text-sm" role="status" aria-live="polite" aria-atomic="true">
+      <span id="check-result">Enter 2–15 letters, without spaces.</span>
+      <a id="verify-word" class="text-primary underline" href="https://scrabble.merriam.com/">Check Merriam-Webster</a>
     </div>
   </div>
-  <SeoSchemaBlocks faqs={faqs} />
-</Layout>
+  <h2 class="page-h2">Is QI a Scrabble word?</h2>
+  <div class="page-body">
+    <p>
+      <strong>Yes.</strong> Merriam-Webster lists both <a href="https://scrabble.merriam.com/finder/qi">QI</a>
+      and <a href="https://scrabble.merriam.com/finder/za">ZA</a> as playable.
+      Each scores <strong>11 points</strong> with printed tiles.
+      Both are missing from the older ENABLE1 list, so we include them as
+      <a href="/dictionary/">separately checked entries</a>.
+    </p>
+    <p>
+      For a challenge, use the dictionary chosen for your game. Editions can differ, and this
+      checker only looks at the spelling. A move must also form valid words at every crossing.
+    </p>
+  </div>
+  <h2 class="page-h2">When to check a word or search a rack</h2>
+  <div class="page-body">
+    <p>
+      Enter <strong>STONE</strong> above to check that exact word and get 5 base points.
+      Enter the same letters in the rack finder to see alternatives such as <strong>TONES</strong>.
+      If your tiles include a blank, type <strong>ST?NE</strong> in the finder.
+      Using it for the O reduces STONE to 4 points.
+    </p>
+    <p>See the <a href="/scrabble/">Scrabble scoring chart</a> or try the <a href="/anagram-solver/">anagram solver</a> for more arrangements.</p>
+  </div>
+</RackGuide>
+
+<script>
+  import { getScrabbleScore, scrabbleExtras } from '@/lib/unscramble';
+
+  const form = document.querySelector<HTMLFormElement>('#spelling-check')!;
+  const input = document.querySelector<HTMLInputElement>('#check-spelling')!;
+  const result = document.querySelector<HTMLElement>('#check-result')!;
+  const verify = document.querySelector<HTMLAnchorElement>('#verify-word')!;
+  const base = 'https://scrabble.merriam.com/';
+  let request = 0;
+  const lists = new Map<number, Set<string>>();
+
+  input.addEventListener('input', () => {
+    ++request;
+    result.textContent = 'Enter 2–15 letters, without spaces.';
+    verify.href = base;
+    verify.textContent = 'Check Merriam-Webster';
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const id = ++request;
+    const value = input.value.trim();
+    if (!/^[a-z]{2,15}$/i.test(value)) {
+      result.textContent = 'Use 2–15 English letters. Enter blanks in the rack finder below.';
+      verify.href = base;
+      verify.textContent = 'Check Merriam-Webster';
+      return;
+    }
+    const word = value.toLowerCase();
+    const display = word.toUpperCase();
+    verify.href = base + 'finder/' + word;
+    verify.textContent = 'Check ' + display + ' at Merriam-Webster';
+    result.textContent = 'Checking spelling…';
+    try {
+      let words = lists.get(word.length);
+      if (!words) {
+        const response = await fetch('/data/words_board_' + word.length + '.json');
+        if (!response.ok) throw new Error('Could not load the word list');
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error('No words available');
+        words = new Set<string>(data);
+        lists.set(word.length, words);
+      }
+      if (id !== request) return;
+      const source = words.has(word) ? 'ENABLE1' : scrabbleExtras.includes(word) ? 'the extra Scrabble entries' : '';
+      result.textContent = source
+        ? display + ' appears in ' + source + '. Base score with printed tiles is ' + getScrabbleScore(word) + '.'
+        : display + ' is missing from both lists. Your game may still allow it.';
+    } catch {
+      if (id === request) result.textContent = 'The list could not load. Please try again.';
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-spelling]').forEach(button => {
+    button.addEventListener('click', () => {
+      input.value = button.dataset.spelling!;
+      form.requestSubmit();
+    });
+  });
+</script>

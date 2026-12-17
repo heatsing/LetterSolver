@@ -1,0 +1,122 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import AdSense from './AdSense.astro';
+import GridSolverTool from './GridSolverTool';
+import SeoSchemaBlocks from './SeoSchemaBlocks.astro';
+import { gridSamples, type GridKind } from '../lib/grid-solvers';
+import { getMeta } from '../lib/meta';
+
+interface Props {
+  kind: GridKind;
+  heading: string;
+  title: string;
+  description: string;
+  intro: string;
+  steps: { name: string; text: string }[];
+  faqs: { question: string; answer: string }[];
+  example: string;
+  related: { href: string; name: string }[];
+}
+
+const { kind, heading, title, description, intro, steps, faqs, example, related } = Astro.props;
+const meta = getMeta(Astro.url.pathname, title, description);
+---
+
+<Layout meta={meta} fullBleed>
+  <div class="tool-page-skin">
+    <section class="tool-hero gsl-hero">
+      <div class="tool-hero-inner page-wrapper">
+        <h1 class="page-h1">{heading}</h1>
+        <p class="page-body">{intro}</p>
+        <div class="page-tool-card">
+          <GridSolverTool client:load kind={kind} />
+          <noscript>Enable JavaScript to solve the puzzle in your browser.</noscript>
+        </div>
+      </div>
+    </section>
+    <div class="tool-content">
+      <AdSense />
+      <div class="page-wrapper">
+        <h2 class="page-h2">How to use the {heading}</h2>
+        <ol class="list-decimal space-y-3">
+          {steps.map(step => <li><strong class="text-foreground">{step.name}.</strong> {step.text}</li>)}
+        </ol>
+        <div class="page-tool-card flex flex-wrap items-center gap-5">
+          <pre class="font-mono tracking-widest leading-6 font-semibold text-foreground">{gridSamples[kind]}</pre>
+          <div class="flex-1 min-w-[min(13rem,100%)]">
+            <h3 class="font-bold mb-1">{example}</h3>
+            <div class="page-body"><slot /></div>
+          </div>
+        </div>
+        {kind !== 'search' && (
+          <p class="text-sm">
+            These are English dictionary suggestions. Your game may use a different list.
+            <a class="underline" href="/dictionary/">Check the word sources and versions</a>.
+          </p>
+        )}
+        <h2 class="page-h2">Frequently asked questions</h2>
+        {faqs.map(faq => (
+          <details class="faq-details mb-3">
+            <summary class="faq-summary">
+              <span class="font-semibold text-foreground">{faq.question}</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-body"><p>{faq.answer}</p></div>
+          </details>
+        ))}
+        <nav aria-label="Related solvers" class="flex flex-wrap gap-4 text-sm mt-6">
+          {related.map(item => <a href={item.href} class="font-medium underline">{item.name}</a>)}
+        </nav>
+      </div>
+    </div>
+  </div>
+  <SeoSchemaBlocks faqs={faqs} howToSteps={steps} />
+</Layout>
+
+<style is:global>
+  .gsl { color: var(--foreground); font-size: .92rem; }
+  .gsl-fields, .gsl-result-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .gsl label { display: grid; gap: .35rem; font-weight: 650; min-width: 0; }
+  .gsl small { font-size: .84rem; font-weight: 400; color: var(--muted-foreground); }
+  .gsl textarea, .gsl select, .gsl input[type=text] {
+    font-size: 1rem; font-weight: 450; min-width: 0; width: 100%; background: var(--background);
+    color: var(--foreground); border: 1px solid var(--border); border-radius: .65rem; padding: .65rem;
+  }
+  .gsl textarea { font-family: ui-monospace, monospace; text-transform: uppercase; letter-spacing: .1em; resize: vertical; }
+  .gsl-options { display: grid; align-content: start; gap: .65rem; }
+  .gsl .gsl-check, .gsl .gsl-prefix { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .gsl .gsl-check input { width: 1.1rem; height: 1.1rem; accent-color: var(--color-primary); }
+  .gsl .gsl-prefix input { max-width: 8rem; padding: .4rem .55rem; }
+  .gsl-actions, .gsl-choices { display: flex; gap: .55rem; flex-wrap: wrap; align-items: center; margin-top: .9rem; }
+  .gsl-actions .btn { padding-inline: .8rem; }
+  .gsl-actions .btn:disabled { opacity: .55; cursor: default; }
+  .gsl-results { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .gsl-results h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: .4rem; }
+  .gsl-chain { padding: .85rem; border-radius: .65rem; background: var(--muted); }
+  .gsl-chain button { padding-top: .35rem; text-decoration: underline; cursor: pointer; font-weight: 700; }
+  .gsl-preview, .gsl-choices button, .gsl-wrap, .gsl-chain button { min-width: 0; overflow-wrap: anywhere; }
+  .gsl-result-grid { margin-top: 1rem; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .gsl[data-grid-solver=search] .gsl-result-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .gsl-scroll { overflow: auto; max-height: 30rem; margin-top: .7rem; }
+  .gsl-grid { display: grid; gap: .18rem; }
+  .gsl-grid span { display: grid; place-items: center; aspect-ratio: 1; font-weight: 600; position: relative; }
+  .gsl-grid span, .gsl-choices button {
+    border: 1px solid var(--border); background: var(--card); color: var(--foreground); border-radius: .4rem;
+  }
+  .gsl-grid sup { position: absolute; right: .17rem; top: .45rem; font-size: .58rem; }
+  .gsl-choices button { cursor: pointer; padding: .4rem .6rem; min-height: 2.3rem; }
+  .gsl-choices button:hover { border-color: var(--color-primary); }
+  .gsl-grid .gsl-hit, .gsl-choices button[aria-pressed=true] { background: #346739; color: white; border-color: #346739; }
+  @media(max-width: 700px) {
+    .gsl-hero .tool-hero-inner.page-wrapper { padding-inline: 0; }
+    .gsl-hero .page-tool-card { padding: 1rem; }
+    .gsl-fields, .gsl .gsl-result-grid, .gsl[data-grid-solver=search] .gsl-result-grid { grid-template-columns: minmax(0,1fr); }
+    .gsl-actions { gap: .35rem; }
+    .gsl-actions .btn { padding-inline: .55rem; }
+    .gsl-choices button { min-height: 2.6rem; }
+  }
+  @media(max-width: 480px) {
+    .gsl form .gsl-actions { display: grid; grid-template-columns: 1fr 1fr; }
+    .gsl-actions button[type=submit] { grid-column: 1 / -1; }
+  }
+</style>

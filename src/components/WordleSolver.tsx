@@ -1,262 +1,238 @@
-"use client";
+import { useEffect, useRef, useState } from "react";
+import {
+  loadWordleWords, solveWordleClues, wordleDictionaries,
+  type ClueColor, type WordleClue, type WordleMode,
+} from "@/lib/wordle-clues";
 
-import { useState, useCallback } from "react";
-import { getScrabbleScore } from "@/lib/unscramble";
-
-interface SolvedWord {
-  word: string;
-  score: number;
-}
-
-function solveWordle(
-  pattern: string,
-  includeLetters: string,
-  excludeLetters: string,
-  wordList: string[]
-): SolvedWord[] {
-  const normalized = pattern.toLowerCase().replace(/[^a-z_]/g, "");
-  const included = includeLetters.toLowerCase().replace(/[^a-z]/g, "").split("").filter(Boolean);
-  const excluded = excludeLetters.toLowerCase().replace(/[^a-z]/g, "").split("").filter(Boolean);
-
-  const results: SolvedWord[] = [];
-  for (const word of wordList) {
-    if (word.length !== normalized.length) continue;
-
-    let matches = true;
-    for (let i = 0; i < normalized.length; i++) {
-      if (normalized[i] !== "_" && normalized[i] !== word[i]) {
-        matches = false;
-        break;
-      }
-    }
-    if (!matches) continue;
-
-    for (const letter of excluded) {
-      if (word.includes(letter)) { matches = false; break; }
-    }
-    if (!matches) continue;
-
-    for (const letter of included) {
-      if (!word.includes(letter)) { matches = false; break; }
-    }
-    if (!matches) continue;
-
-    results.push({ word, score: getScrabbleScore(word) });
-  }
-
-  results.sort((a, b) => b.score - a.score);
-  return results;
-}
+const EMPTY: WordleClue = { letters: "_____", colors: Array(5).fill("green") };
+const EXAMPLE: WordleClue = { letters: "sheep", colors: ["green", "gray", "green", "gray", "yellow"] };
+const PAGE_SIZE = 60;
 
 export default function WordleSolver() {
-  const [dictionaryMode, setDictionaryMode] = useState<"strict" | "wide">("strict");
-  const [pattern, setPattern] = useState(["", "", "", "", ""]);
-  const [includeLetters, setIncludeLetters] = useState("");
-  const [excludeLetters, setExcludeLetters] = useState("");
-  const [results, setResults] = useState<SolvedWord[]>([]);
+  const [mode, setMode] = useState<WordleMode>("strict");
+  const [clues, setClues] = useState([EMPTY]);
+  const [include, setInclude] = useState("");
+  const [exclude, setExclude] = useState("");
+  const [results, setResults] = useState<string[] | null>(null);
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
-  const [words, setWords] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+  const cache = useRef<Partial<Record<WordleMode, string[]>>>({});
+  const pending = useRef<AbortController | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
-  const loadWords = useCallback(async () => {
-    if (words.length > 0) return;
-    try {
-      if (dictionaryMode === "strict") {
-        const strictRes = await fetch("/data/words_wordle_answers_5.json");
-        if (strictRes.ok) {
-          setWords(await strictRes.json());
-          return;
-        }
-      } else {
-        const wideRes = await fetch("/data/words_wordle_5.json");
-        if (wideRes.ok) {
-          setWords(await wideRes.json());
-          return;
-        }
-      }
-      const fallback = await fetch("/data/words_5.json");
-      if (fallback.ok) setWords(await fallback.json());
-    } catch { /* silent */ }
-  }, [words.length, dictionaryMode]);
+  useEffect(() => () => pending.current?.abort(), []);
 
-  const handleModeChange = (mode: "strict" | "wide") => {
-    setDictionaryMode(mode);
-    setWords([]);
-    setResults([]);
-    setSearched(false);
-  };
-
-  const handleSolve = useCallback(async () => {
-    setLoading(true);
-    setSearched(true);
-    await loadWords();
-    const p = pattern.join("");
-    setResults(solveWordle(p, includeLetters, excludeLetters, words));
+  function invalidate() {
+    pending.current?.abort();
+    setResults(null);
     setLoading(false);
-  }, [pattern, includeLetters, excludeLetters, words, loadWords]);
+    setError("");
+    setPage(0);
+    setCopyStatus("");
+  }
 
-  const handlePatternChange = (index: number, value: string) => {
-    const cleaned = value.replace(/[^a-z]/gi, "").slice(-1);
-    const next = [...pattern];
-    next[index] = cleaned;
-    setPattern(next);
-  };
+  async function search(selected: WordleMode) {
+    invalidate();
+    const controller = new AbortController();
+    pending.current = controller;
+    setLoading(true);
+    try {
+      const words = cache.current[selected] ?? await loadWordleWords(selected, controller.signal);
+      if (controller.signal.aborted) return;
+      cache.current[selected] = words;
+      setResults(solveWordleClues(words, clues, include, exclude));
+    } catch {
+      if (!controller.signal.aborted) {
+        setError("Couldn’t load the selected word list. Press Find Words to try again.");
+      }
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
+    }
+  }
 
-  const handleReset = () => {
-    setPattern(["", "", "", "", ""]);
-    setIncludeLetters("");
-    setExcludeLetters("");
-    setResults([]);
-    setSearched(false);
-  };
+  function reset(first: WordleClue) {
+    invalidate();
+    setClues([first]);
+    setInclude("");
+    setExclude("");
+  }
 
-  const copyResults = () => {
-    navigator.clipboard.writeText(results.map((r) => r.word).join("\n"));
-  };
+  function edit(row: number, clue: WordleClue) {
+    invalidate();
+    setClues(clues.map((old, index) => index === row ? clue : old));
+  }
 
-  const STARTERS = [
-    { word: "SLATE", note: "Great vowel coverage" },
-    { word: "CRANE", note: "Common consonants + A,E" },
-    { word: "TRACE", note: "High-frequency letters" },
-    { word: "AUDIO", note: "Four vowels" },
-    { word: "ADIEU", note: "Maximum vowels" },
-    { word: "RAISE", note: "Common E in multiple positions" },
-    { word: "STARE", note: "Common R,S,T" },
-    { word: "SOARE", note: "Good letter distribution" },
-    { word: "LARES", note: "Common L,R,S" },
-    { word: "RALES", note: "Good start for R,A,L" },
-  ];
+  function enterLetters(row: number, col: number, text: string) {
+    const letters = text.toLowerCase().replace(/[^a-z_]/g, "").slice(0, 5 - col) || "_";
+    const old = clues[row];
+    edit(row, {
+      ...old,
+      letters: old.letters.slice(0, col) + letters + old.letters.slice(col + letters.length),
+    });
+    if (text && col + letters.length < 5) {
+      document.getElementById(`clue-${row}-${col + letters.length}`)?.focus();
+    }
+  }
+
+  async function copy() {
+    const request = pending.current;
+    try {
+      await navigator.clipboard.writeText(results!.join("\n"));
+      if (pending.current === request && !request?.signal.aborted) setCopyStatus("Copied");
+    } catch {
+      if (pending.current === request && !request?.signal.aborted) setCopyStatus("Copy unavailable");
+    }
+  }
+
+  function turnPage(next: number) {
+    setPage(next);
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "start" });
+  }
 
   return (
     <div className="wordle-solver">
-      <div className="tool-form-card rounded-lg border border-border bg-card p-6 mb-6">
-        <div className="mb-6">
-          <label className="block text-sm font-semibold text-foreground mb-3">
-            Pattern (known letters in position)
-          </label>
-          <div className="tool-tile-row flex gap-2 justify-center">
-            {pattern.map((letter, i) => (
-              <input
-                key={i}
-                type="text"
-                maxLength={1}
-                value={letter}
-                onChange={(e) => handlePatternChange(i, e.target.value)}
-                className={`wordle-tile ${letter ? "filled" : ""} text-center text-2xl font-bold uppercase`}
-                placeholder="_"
-                aria-label={`Position ${i + 1}`}
-              />
-            ))}
-          </div>
-          <p className="tool-helper-text text-xs text-muted-foreground text-center mt-2">
-            Enter known letters. Leave boxes empty for unknown positions.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 mb-6">
-          <div>
-            <label htmlFor="include-letters" className="block text-sm font-semibold text-foreground mb-1">
-              Include letters (in word, position unknown)
-            </label>
-            <input
-              id="include-letters"
-              type="text"
-              value={includeLetters}
-              onChange={(e) => setIncludeLetters(e.target.value.replace(/[^a-z]/gi, "").toLowerCase())}
-              className="input"
-              placeholder="e.g. aet"
-              maxLength={26}
-              autoComplete="off"
-            />
-          </div>
-          <div>
-            <label htmlFor="exclude-letters" className="block text-sm font-semibold text-foreground mb-1">
-              Exclude letters (not in word)
-            </label>
-            <input
-              id="exclude-letters"
-              type="text"
-              value={excludeLetters}
-              onChange={(e) => setExcludeLetters(e.target.value.replace(/[^a-z]/gi, "").toLowerCase())}
-              className="input"
-              placeholder="e.g. bcd"
-              maxLength={26}
-              autoComplete="off"
-            />
-          </div>
-        </div>
-
-        <div className="mb-4">
-          <label htmlFor="wordle-dict-mode" className="block text-sm font-semibold text-foreground mb-1">
-            Dictionary Mode
-          </label>
-          <select
-            id="wordle-dict-mode"
-            className="input"
-            value={dictionaryMode}
-            onChange={(e) => handleModeChange(e.target.value as "strict" | "wide")}
-          >
-            <option value="strict">Strict (answer-like words)</option>
-            <option value="wide">Wide (larger candidate pool)</option>
-          </select>
-        </div>
-
-        <div className="flex gap-3">
-          <button type="button" className="btn btn-primary flex-1" onClick={handleSolve} disabled={loading}>
-            {loading ? <><span className="spinner mr-2" />Searching\u2026</> : "Find Words"}
+      <form autoComplete="off" spellCheck={false} onSubmit={event => { event.preventDefault(); void search(mode); }}>
+        <div className="flex items-center justify-between gap-3 mb-2">
+          <h2 className="text-lg font-bold">Your clues</h2>
+          <button type="button" className="text-sm text-primary font-semibold underline" onClick={() => reset(EXAMPLE)}>
+            Use example
           </button>
-          <button type="button" className="btn" onClick={handleReset}>Reset</button>
         </div>
-      </div>
+        <p className="text-sm text-muted-foreground mb-4">
+          Type or paste a guess. Choose a color under each letter. Leave unknown positions empty.
+        </p>
 
-      {searched && (
-        <div className="mb-8">
-          <div className="tool-results-head flex items-center justify-between mb-4">
-            <h2 className="tool-results-title text-2xl font-bold">
-              {results.length} word{results.length !== 1 ? "s" : ""} found
-            </h2>
-            {results.length > 0 && (
-              <button type="button" className="btn" onClick={copyResults}>Copy all</button>
-            )}
-          </div>
-
-          {results.length === 0 && !loading && (
-            <p className="tool-empty-state text-muted-foreground">
-              No words match your pattern. Try adjusting your letters.
-            </p>
-          )}
-
-          {results.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 fade-in">
-              {results.map((r) => (
-                <div
-                  key={r.word}
-                  className="result-card tool-result-card p-4 rounded-lg border border-border bg-card text-center cursor-pointer"
-                  title={`Score: ${r.score}`}
-                >
-                  <span className="font-bold uppercase text-lg tracking-wide">{r.word}</span>
-                  <span className="block text-xs text-muted-foreground mt-1">{r.score} pts</span>
+        {clues.map((clue, row) => (
+          <fieldset key={row} className="mb-3 min-w-0">
+            <legend className="font-semibold text-sm mb-2">
+              Guess {row + 1}
+              {clues.length > 1 && (
+                <button type="button" className="text-xs ml-4 underline text-muted-foreground"
+                  aria-label={`Remove guess ${row + 1}`}
+                  onClick={() => { invalidate(); setClues(clues.filter((_, i) => i !== row)); }}>
+                  Remove
+                </button>
+              )}
+            </legend>
+            <div className="clue-fields">
+              {Array.from(clue.letters, (letter, col) => (
+                <div key={col} className="min-w-0" data-color={letter === "_" ? "blank" : clue.colors[col]}>
+                  <input id={`clue-${row}-${col}`} type="text" inputMode="text" maxLength={1}
+                    className="wordle-tile" placeholder="_" value={letter === "_" ? "" : letter}
+                    aria-label={row === 0 ? `Position ${col + 1}` : `Clue ${row + 1} position ${col + 1}`}
+                    onFocus={event => event.currentTarget.select()}
+                    onChange={event => enterLetters(row, col, event.target.value)}
+                    onPaste={event => {
+                      const pasted = event.clipboardData.getData("text").trim();
+                      if (!/^[a-z_]{1,5}$/i.test(pasted)) return;
+                      event.preventDefault();
+                      enterLetters(row, col, pasted);
+                    }}
+                    onKeyDown={event => {
+                      if (event.key === "Backspace" && letter === "_" && col) {
+                        event.preventDefault();
+                        document.getElementById(`clue-${row}-${col - 1}`)?.focus();
+                      }
+                    }}
+                  />
+                  <select aria-label={`Clue ${row + 1} color at position ${col + 1}`}
+                    value={clue.colors[col]}
+                    onChange={event => {
+                      const colors = [...clue.colors];
+                      colors[col] = event.target.value as ClueColor;
+                      edit(row, { ...clue, colors });
+                    }}>
+                    <option value="green">Green</option>
+                    <option value="yellow">Yellow</option>
+                    <option value="gray">Gray</option>
+                  </select>
                 </div>
               ))}
             </div>
-          )}
-        </div>
-      )}
+          </fieldset>
+        ))}
 
-      <div className="tool-info-card rounded-lg border border-border bg-card p-6">
-        <h2 className="tool-info-title text-xl font-bold mb-4 text-foreground">Best Wordle Starting Words</h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          These opening words give you the best chance of finding the answer in few guesses.
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {STARTERS.map((s) => (
-            <div key={s.word} className="flex items-center justify-between p-3 rounded-lg border border-border bg-background">
-              <span className="font-bold uppercase tracking-wide text-foreground">{s.word}</span>
-              <span className="text-xs text-muted-foreground">{s.note}</span>
-            </div>
-          ))}
+        {clues.length < 6 && (
+          <button type="button" className="text-sm text-primary font-semibold py-2"
+            onClick={() => { invalidate(); setClues([...clues, EMPTY]); }}>
+            + Add another guess
+          </button>
+        )}
+        <div className="grid gap-3 sm:grid-cols-2 mt-3">
+          <label className="min-w-0">
+            <span className="block text-sm font-semibold mb-1">Include letters</span>
+            <input id="include-letters" className="input uppercase" value={include} maxLength={5}
+              onChange={event => { invalidate(); setInclude(event.target.value.replace(/[^a-z]/gi, "").toLowerCase()); }}
+            />
+            <span className="tool-helper-text">EE requires at least two Es in total.</span>
+          </label>
+          <label className="min-w-0">
+            <span className="block text-sm font-semibold mb-1">Exclude letters</span>
+            <input id="exclude-letters" className="input uppercase" value={exclude} maxLength={26}
+              onChange={event => { invalidate(); setExclude(event.target.value.replace(/[^a-z]/gi, "").toLowerCase()); }}
+            />
+            <span className="tool-helper-text">Only letters absent from the entire word.</span>
+          </label>
         </div>
-      </div>
+        <div className="my-4">
+          <label htmlFor="wordle-dict-mode" className="block text-sm font-semibold mb-1">Word list</label>
+          <select id="wordle-dict-mode" className="input" value={mode}
+            onChange={event => {
+              const selected = event.target.value as WordleMode;
+              setMode(selected);
+              if (results || loading) void search(selected);
+              else invalidate();
+            }}>
+            <option value="strict">{wordleDictionaries.strict.name}</option>
+            <option value="wide">{wordleDictionaries.wide.name}</option>
+          </select>
+          <p className="tool-helper-text mt-1">
+            Independent English lists ranked by frequency. <a className="underline" href="/dictionary/">Sources and limits</a>
+          </p>
+        </div>
+        <div className="flex gap-3">
+          <button type="submit" className="btn btn-primary flex-1" disabled={loading}>
+            {loading ? "Searching…" : "Find Words"}
+          </button>
+          <button type="button" className="btn" onClick={() => reset(EMPTY)}>Reset</button>
+        </div>
+      </form>
+      {error && <p role="alert" className="tool-empty-state mt-4">{error}</p>}
+      {results && (
+        <section className="mt-6" aria-label="Matching words">
+          <div className="tool-results-head flex flex-wrap gap-2 items-center justify-between mb-4">
+            <h2 className="tool-results-title font-bold scroll-mt-20" tabIndex={-1} ref={heading} aria-live="polite">
+              {results.length.toLocaleString("en-US")} {results.length === 1 ? "match" : "matches"}
+            </h2>
+            {!!results.length && <button type="button" className="btn" onClick={copy}>{copyStatus || "Copy all"}</button>}
+          </div>
+          {results.length === 0 ? (
+            <p className="tool-empty-state">
+              Check each color and make sure you haven’t excluded a required letter.
+              {mode === "strict" && " You can also switch to the broader list."}
+            </p>
+          ) : (
+            <ul className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
+              {results.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(word => (
+                <li key={word} className="tool-result-card rounded-lg border bg-card text-center py-2 font-bold uppercase tracking-wide">
+                  {word}
+                </li>
+              ))}
+            </ul>
+          )}
+          {results.length > PAGE_SIZE && (
+            <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
+              <button type="button" className="btn" disabled={!page} onClick={() => turnPage(page - 1)}>Previous</button>
+              <span role="status" className="text-sm">Page {page + 1} of {Math.ceil(results.length / PAGE_SIZE)}</span>
+              <button type="button" className="btn" disabled={(page + 1) * PAGE_SIZE >= results.length}
+                onClick={() => turnPage(page + 1)}>Next</button>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

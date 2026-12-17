@@ -4,8 +4,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run build:dict",
     "dev": "astro dev",
     "build": "npm run build:dict && astro build && node scripts/ensure-sitemap.mjs && npm run check:seo",
+    "test": "npm run build:dict && node --test tests/*.test.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "build:dict": "node --import tsx scripts/build-dict.ts",
     "preview": "astro preview",

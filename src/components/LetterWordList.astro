@@ -4,7 +4,7 @@ import { getLengthPath } from '@/lib/length-slugs';
 import { getMeta } from '@/lib/meta';
 import { hasList, listDictionary } from './word-lists.server';
 import PagedWords from './PagedWords.astro';
-import { alphabet, matchesLetter, wordLengths, wordListPath, type WordMatch } from './word-lists';
+import { alphabet, matchesLetter, prioritize, wordLengths, wordListPath, type WordMatch } from './word-lists';
 
 interface Props {
   kind: WordMatch;
@@ -14,7 +14,7 @@ interface Props {
 
 const { kind, letter, length } = Astro.props;
 const upper = letter.toUpperCase();
-const labels = { start: 'Starting with', end: 'Ending with', contain: 'Containing' };
+const labels = { start: 'Starting with', end: 'Ending with', contain: 'With' };
 const title = `${length ? length + ' Letter ' : ''}Words ${labels[kind]} ${upper}`;
 const groups = (length ? [length] : wordLengths).map(size => ({
   size,
@@ -23,10 +23,17 @@ const groups = (length ? [length] : wordLengths).map(size => ({
 const total = groups.reduce((count, group) => count + group.words.length, 0);
 const count = total.toLocaleString('en-US');
 const phrase = `${length ? length + '-letter ' : ''}${total === 1 ? 'word' : 'words'} ${labels[kind].toLowerCase()} ${upper}`;
+const popular = groups.flatMap(group => {
+  const set = new Set(group.words);
+  return listDictionary(group.size).common.filter(word => set.has(word)).slice(0, 4);
+});
+const examples = popular.slice(0, 4);
+const exampleText = examples.length ? ' Examples include ' + examples.join(', ') + '.' : '';
 const description = total
-  ? `Browse ${count} ${phrase}. ${length ? 'Filter by prefix, ending or letters to exclude, and sort by points.' : 'Choose a length from 2 to 10 letters to see the full list and filter results.'}`
+  ? `Browse ${count} ${phrase}.${exampleText} ${length ? 'Filter by letter position, word list or points.' : 'Select a length from 2 to 10 letters.'}`
   : `No ${phrase} appear in this list. Check other lengths or try a different letter.`;
-const meta = getMeta(wordListPath(kind, letter, length), title, description, { noindex: total === 0 });
+const metaTitle = length && total ? `${title} – ${count} ${total === 1 ? 'Match' : 'Matches'}` : title;
+const meta = getMeta(wordListPath(kind, letter, length), metaTitle, description, { noindex: total === 0 });
 const directory = kind === 'start' ? '/words-start-with/' : '/words-ending-in/';
 const modes: WordMatch[] = ['start', 'contain', 'end'];
 ---
@@ -41,10 +48,11 @@ const modes: WordMatch[] = ['start', 'contain', 'end'];
     <h1 class="text-3xl sm:text-4xl font-bold mb-2">{title}</h1>
     <p class="text-muted-foreground">
       {count} {total === 1 ? 'word' : 'words'} {length ? 'in the Letter Solver dictionary' : 'from 2 to 10 letters'}.
-      {total > 0 && (length ? ' Filter the list or sort by tile points.' : ' Select a length to browse the full list.')}
+      {total > 0 && (length && examples.length ? ' Common examples include ' + examples.join(', ') + '.' : !length ? ' Choose a length for the full list.' : '')}
     </p>
   </header>
 
+  {!length && <p class="text-sm mb-4">Common words appear first in each group. <a href="/dictionary/" class="underline">Word list sources</a></p>}
   {length && (
     <nav aria-label={`Position of ${upper}`} class="flex flex-wrap gap-x-5 gap-y-2 mb-4">
       {modes.filter(mode => hasList(mode, letter, length)).map(mode => (
@@ -85,7 +93,7 @@ const modes: WordMatch[] = ['start', 'contain', 'end'];
             </a>
           </h2>
           <div class="flex flex-wrap gap-2">
-            {words.slice(0, 12).map(word => (
+            {prioritize(words, listDictionary(size).common).slice(0, 12).map(word => (
               <button type="button" data-unscramble={word}
                 class="px-3 py-2 font-medium bg-background rounded-lg border border-border hover:border-primary hover:bg-muted cursor-pointer">
                 {word}
@@ -97,6 +105,18 @@ const modes: WordMatch[] = ['start', 'contain', 'end'];
     </div>
   )}
 
+  {length === 5 && kind === 'contain' && letter === 'a' && (
+    <section class="mt-6">
+      <h2 class="text-lg font-bold mb-2">One A or two?</h2>
+      <p>With A in the third slot, <strong>??A??</strong> keeps CRANE and TRACE. If an earlier guess confirmed two As, try <strong>A?A??</strong> to find words such as AWAIT and APART. A yellow A rules out that spot, so use the <a class="underline" href="/wordle-solver/">Wordle solver</a> for misplaced letters.</p>
+    </section>
+  )}
+  {length === 5 && kind === 'start' && letter === 'b' && (
+    <section class="mt-6">
+      <h2 class="text-lg font-bold mb-2">How to narrow a B clue</h2>
+      <p>Try <strong>B?A??</strong> for BEACH and BOARD. If R follows B, <strong>BRA??</strong> gives options such as BRAIN and BRAND. For a known ending instead, browse <a class="underline" href="/5-letter-words-ending-with/b/">five-letter words ending in B</a>.</p>
+    </section>
+  )}
   {length && (
     <nav class="mt-8" aria-label="Other word lengths">
       <h2 class="text-lg font-bold mb-3">Words {labels[kind]} {upper} by length</h2>

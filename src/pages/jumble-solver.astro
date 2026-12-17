@@ -1,256 +1,42 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
+import LetterPuzzlePage from '@/components/LetterPuzzlePage.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/jumble-solver',
-  'Jumble Solver: Unscramble Words & Solve Daily Jumble Puzzles Fast | Letter Solver',
-  'Use our free Jumble Solver to instantly unscramble letters, solve Daily Jumble puzzles, and discover hidden words for Scrabble, Wordscapes, and word games. Fast, accurate, and easy to use.'
+  '/jumble-solver/',
+  'Jumble Solver for Multiple Scrambled Words',
+  'Unjumble up to six groups of letters in one search. See full-length answers for each group in the order you entered them, with common words first.'
 );
-
-const jumbleExamples = [
-  { letters: 'K, D, I, N', words: ['Kind', 'Ink', 'Kid', 'Din', 'Kin', 'Kid'] },
-  { letters: 'L, Z, P, Z, E, U, S', words: ['Puzzles', 'Puzzle', 'Pulse', 'Plus', 'Lupus', 'Slurp'] },
-  { letters: 'H, S, A, M', words: ['Sham', 'Mash', 'Ham', 'Has', 'Ash'] },
-  { letters: 'N, T, E', words: ['Ten', 'Net'] },
-  { letters: 'N, O', words: ['On', 'No'] },
-];
 
 const faqs = [
   {
-    question: 'What is a Jumble solver?',
-    answer: 'A Jumble solver is a tool that unscrambles jumbled letters to find every valid word you can make. Enter your scrambled letters and get instant results — useful for newspaper Jumble puzzles, mobile games, Scrabble, and more.',
+    question: 'How do I enter more than one scrambled word?',
+    answer: 'Separate groups with a space or comma. DNIK EDARB searches for a four-letter word and a five-letter word independently. Keep the letters of each group together.',
   },
   {
-    question: 'How do I unjumble a word?',
-    answer: 'Simply type your scrambled letters into the search box and press Unscramble. The tool finds every valid English word you can make from those letters, sorted by Scrabble score.',
+    question: 'Why does a group have several answers?',
+    answer: 'Different words can use the same letters. For example, EDARB can make BREAD or BEARD. Check the clue or the letters needed for the final answer.',
   },
   {
-    question: 'Can I solve Jumble puzzles for free?',
-    answer: 'Yes, our Jumble solver is completely free with no sign-up required. Just enter your letters and get the answer instantly.',
-  },
-  {
-    question: 'Does it work for multiple jumbled words?',
-    answer: 'Yes. Our solver handles any number of letters. Use the length filter to find words of the exact length you need for your puzzle.',
-  },
-  {
-    question: 'Can I use blank tiles or wildcards?',
-    answer: 'The basic solver uses the letters you type. For blank tile wildcards, try our main Word Unscrambler tool which supports pattern matching.',
-  },
-  {
-    question: 'What are the best strategies for solving Jumble puzzles?',
-    answer: '1) Look for common letter pairs (BR, TH, WH). 2) Focus on the first letter of each group. 3) Watch for common prefixes and suffixes. 4) Use the illustration as a clue. 5) Practice with our solver to build vocabulary!',
+    question: 'Does the solver give the daily cartoon answer?',
+    answer: 'It solves the letter groups you enter. It cannot interpret the illustration or supply the published answer. If the final answer is one word, you can search its circled letters as a new group.',
   },
 ];
-
 ---
-
-<Layout meta={meta} fullBleed={true}>
-  <div class="tool-page-skin">
-    <section class="tool-hero">
-      <div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Jumble Solver</h1>
-        <p class="page-body">
-          Unscramble jumbled letters and get every possible word instantly for newspaper Jumble puzzles and word games.
-        </p>
-        <div class="page-tool-card">
-          <UnscrambleTool client:load />
-        </div>
-      </div>
-    </section>
-
-    <div class="tool-content">
-      <AdSense />
-      <div class="page-wrapper">
-
-  <!-- What is Jumble -->
-  <section class="mt-12 max-w-3xl mx-auto">
-    <div class="rounded-2xl border border-border bg-card p-8 shadow-sm">
-      <h2 class="text-2xl font-bold mb-4 text-foreground">What is a Jumble Solver?</h2>
-      <div class="text-[15px] text-muted-foreground leading-relaxed space-y-4">
-        <p>
-          Remember those <strong class="text-foreground">Jumble word puzzles</strong> from the newspaper? The classic game is now available on mobile and browser too. You get scrambled letters, and you have to rearrange them to form words.
-        </p>
-        <p>
-          Sometimes you just can't see the answer — that's when you need a <strong class="text-foreground">Jumble solver</strong>. Enter your scrambled letters and our tool instantly shows you every valid word you can make.
-        </p>
-        <p>
-          The solver isn't just for Jumble — it's useful for <a href="/scrabble/" class="text-primary hover:underline">Scrabble</a>, <a href="/words-with-friends/" class="text-primary hover:underline">Words With Friends</a>, <a href="/wordfeud/" class="text-primary hover:underline">Wordfeud</a>, and any other word game where you're stuck with awkward letters.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- How It Works -->
-  <section class="mt-8 max-w-3xl mx-auto">
-    <div class="rounded-2xl border border-border bg-card p-8 shadow-sm">
-      <h2 class="text-2xl font-bold mb-6 text-foreground">📋 How to Unjumble Words</h2>
-      <div class="space-y-4 text-[15px] text-muted-foreground">
-        <p>Using the Jumble solver is fast and easy:</p>
-        <ol class="space-y-3">
-          <li class="flex gap-3">
-            <span class="shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">1</span>
-            <p>Type your scrambled letters into the search box — just letters, no spaces needed.</p>
-          </li>
-          <li class="flex gap-3">
-            <span class="shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">2</span>
-            <p>Use the length filter to find words of a specific length (useful when you know how many letters the answer has).</p>
-          </li>
-          <li class="flex gap-3">
-            <span class="shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">3</span>
-            <p>Press <strong class="text-foreground">Unscramble</strong> and get your results instantly, sorted by score.</p>
-          </li>
-        </ol>
-        <div class="bg-primary/5 border border-primary/20 rounded-xl p-4 mt-4">
-          <p class="text-sm font-medium text-foreground mb-2">💡 Pro tip</p>
-          <p class="text-sm text-muted-foreground">If you have <strong class="text-foreground">7 scrambled letters</strong> like L, Z, P, Z, E, U, S — try our solver and you'll get: <strong class="text-foreground">PUZZLES</strong> (7 letters), <strong class="text-foreground">PUZZLE</strong> (6), <strong class="text-foreground">PULSE</strong> (5), <strong class="text-foreground">PLUS</strong> (4), and more!</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Jumble Examples -->
-  <section class="mt-8 max-w-3xl mx-auto">
-    <div class="rounded-2xl border border-border bg-card p-8 shadow-sm">
-      <h2 class="text-2xl font-bold mb-6 text-foreground">🎯 Jumble Solver Examples</h2>
-      <p class="text-[15px] text-muted-foreground mb-6">
-        Here's how the Jumble solver works with real scrambled letters:
-      </p>
-      <div class="space-y-5">
-        {jumbleExamples.map((ex) => (
-          <div class="flex flex-col sm:flex-row gap-4 items-start p-4 bg-muted/50 rounded-xl">
-            <div class="shrink-0">
-              <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">Scrambled</div>
-              <div class="font-mono text-sm bg-card border border-border rounded-lg px-3 py-2 text-foreground">{ex.letters}</div>
-            </div>
-            <div class="flex-1">
-              <div class="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Possible words</div>
-              <div class="flex flex-wrap gap-2">
-                {ex.words.map((word) => (
-                  <span class="px-3 py-1.5 bg-primary/10 text-primary text-sm font-medium rounded-lg">{word}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Jumble by Length -->
-  <section class="mt-8 max-w-3xl mx-auto">
-    <div class="rounded-2xl border border-border bg-card p-8 shadow-sm">
-      <h2 class="text-2xl font-bold mb-6 text-foreground">🔢 Jumble Solver by Word Length</h2>
-      <div class="text-[15px] text-muted-foreground space-y-4">
-        <p>
-          One of the handiest Jumble tips: use the <strong class="text-foreground">length filter</strong> to narrow results. If you know the answer has exactly 5 letters, filter to 5-letter words only — this makes finding the answer much faster.
-        </p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-          {[
-            { label: '2-letter words', href: '/two-letter-words/', icon: '2️⃣' },
-            { label: '3-letter words', href: '/three-letter-words/', icon: '3️⃣' },
-            { label: '4-letter words', href: '/four-letter-words/', icon: '4️⃣' },
-            { label: '5-letter words', href: '/five-letter-words/', icon: '5️⃣' },
-            { label: '6-letter words', href: '/six-letter-words/', icon: '6️⃣' },
-            { label: '7-letter words', href: '/seven-letter-words/', icon: '7️⃣' },
-            { label: 'All words', href: '/words-by-length/', icon: '📚' },
-            { label: 'Scrabble tool', href: '/scrabble/', icon: '🎲' },
-          ].map((item) => (
-            <a href={item.href} class="flex flex-col items-center gap-2 p-3 rounded-xl border border-border bg-muted/50 hover:border-primary/50 hover:bg-primary/5 transition-all text-center">
-              <span class="text-2xl">{item.icon}</span>
-              <span class="text-xs font-medium text-foreground">{item.label}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Tips -->
-  <section class="mt-8 max-w-3xl mx-auto">
-    <div class="rounded-2xl border border-border bg-card p-8 shadow-sm">
-      <h2 class="text-2xl font-bold mb-6 text-foreground">💡 Tips to Solve Jumble Puzzles</h2>
-      <div class="space-y-5">
-        {[
-          { tip: 'Practice, practice, practice', desc: 'The more you play, the faster you\'ll recognize letter patterns. Use our solver as a learning tool — not just a cheat!' },
-          { tip: 'Watch for vowels', desc: 'Count your vowels first. Try repositioning A, E, I, O, U to see what consonants they pair with.' },
-          { tip: 'Look for common letter pairs', desc: 'BR, TH, WH, CH, SH — once you spot a pair, the rest of the word often falls into place.' },
-          { tip: 'Start with the first letter', desc: 'The first letter is often the easiest clue. Brainstorm words that start with that letter.' },
-          { tip: 'Use the picture clue', desc: 'In newspaper Jumble, the illustration gives you a hint about what the word might mean. Use it!' },
-          { tip: 'Bookmark this solver', desc: 'Make our Jumble solver your daily go-to. It\'s free, fast, and works on any device.' },
-        ].map((t, i) => (
-          <div class="flex gap-4">
-            <div class="shrink-0 w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">{i + 1}</div>
-            <div>
-              <h3 class="font-semibold text-foreground mb-1">{t.tip}</h3>
-              <p class="text-sm text-muted-foreground">{t.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Related Tools -->
-  <section class="mt-8 max-w-3xl mx-auto">
-    <div class="rounded-2xl border border-border bg-card p-8 shadow-sm">
-      <h2 class="text-xl font-bold mb-4 text-foreground">Related Tools</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { name: 'Anagram Solver', href: '/anagram-solver/', icon: '📚' },
-          { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
-          { name: 'Scrabble Finder', href: '/scrabble/', icon: '🎲' },
-          { name: 'Wordle Solver', href: '/wordle-solver/', icon: '🎯' },
-        ].map((tool) => (
-          <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-muted/50 hover:border-primary/50 hover:shadow-sm transition-all">
-            <span class="text-xl">{tool.icon}</span>
-            <span class="text-sm font-medium text-foreground">{tool.name}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA -->
-  <section class="mt-8 max-w-3xl mx-auto">
-    <div class="rounded-2xl bg-gradient-to-r from-primary/10 to-indigo-500/10 border border-primary/20 p-8 text-center">
-      <h2 class="text-2xl font-bold mb-3 text-foreground">Ready to test your skills?</h2>
-      <p class="text-[15px] text-muted-foreground mb-6">
-        Play our free daily Wordle or unlimited puzzles — no sign-up needed.
-      </p>
-      <div class="flex flex-wrap justify-center gap-3">
-        <a href="/play-wordle/" class="btn btn-primary px-6 py-3 text-base font-semibold">🎮 Play Daily Wordle</a>
-        <a href="/wordle-unlimited/" class="btn btn-outline px-6 py-3 text-base">♾️ Unlimited Mode</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ -->
-  <section class="mt-8 max-w-3xl mx-auto mb-12" id="faq">
-    <h2 class="page-h2">Frequently Asked Questions</h2>
-    <div class="space-y-3">
-      {faqs.map((faq) => (
-        <details class="faq-details">
-          <summary class="faq-summary">
-            <span class="font-semibold text-foreground text-[15px]">{faq.question}</span>
-            <span class="faq-icon">+</span>
-          </summary>
-          <div class="faq-body">
-            <p>{faq.answer}</p>
-          </div>
-        </details>
-      ))}
-    </div>
-  </section>
-
-  <InternalLinks />
-
-      </div>
-    </div>
+<LetterPuzzlePage mode="jumble" meta={meta} heading="Jumble Solver" faqs={faqs}
+  intro="Enter up to six scrambled words separated by spaces or commas. Each group needs 2–15 letters.">
+  <h2 class="page-h2">Solve each group separately</h2>
+  <div class="page-body">
+    <p>Try <strong>DNIK EDARB TONSE</strong>. You get three sets of answers in the same order as the puzzle. Each match uses every letter from its own group, including repeated letters.</p>
+    <ol class="list-decimal space-y-2">
+      <li><strong>DNIK</strong> gives KIND. INK leaves out the D and cannot fill all four spaces.</li>
+      <li><strong>EDARB</strong> gives BREAD and BEARD. A bakery clue would favor BREAD.</li>
+      <li><strong>TONSE</strong> gives STONE, TONES and NOTES. A clue about messages might point to NOTES.</li>
+    </ol>
   </div>
-  <SeoSchemaBlocks faqs={faqs} />
-</Layout>
+  <h2 class="page-h2">How to use circled letters</h2>
+  <div class="page-body">
+    <p>Read the circled positions from the solved words. If the first and third positions of KIND are circled, copy <strong>K</strong> and <strong>N</strong>. Taking those positions from DNIK instead would give D and I.</p>
+    <p>Combine the circled letters once you have solved each group. For a single word with a missing letter, use the <a href="/anagram-solver/">Anagram Solver</a> and enter ? for the gap. To look for shorter words in the same letters, use the <a href="/unscramble/">word unscrambler</a>.</p>
+  </div>
+</LetterPuzzlePage>

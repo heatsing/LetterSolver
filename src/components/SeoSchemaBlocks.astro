@@ -8,8 +8,10 @@ interface Props {
 }
 
 const { faqs = [], howToSteps = [] } = Astro.props;
+const tool = Astro.url.pathname.split('/').filter(Boolean).join(' ').split('-')
+  .map(word => word === 'nyt' ? 'NYT' : word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 const faqSchema = faqs.length > 0 ? getFAQPageSchema(faqs) : null;
-const howToSchema = howToSteps.length > 0 ? getHowToSchema(howToSteps) : null;
+const howToSchema = howToSteps.length > 0 ? getHowToSchema(howToSteps, tool) : null;
 ---
 
 {faqSchema && <SchemaOrg data={faqSchema} />}

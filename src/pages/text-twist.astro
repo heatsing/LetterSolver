@@ -1,192 +1,46 @@
 ---
-import Layout from '@/layouts/Layout.astro';
+import WordLookupPage from '@/components/WordLookupPage.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/text-twist',
-  'Text Twist Solver - Find Every Word | Letter Solver',
-  'Free Text Twist solver: enter your letters and find every word hidden in the grid. Beat the timer with our instant word finder for Text Twist and Text Twist 2.'
+  '/text-twist/',
+  'Text Twist Solver for Full-Length and Shorter Words',
+  'Find a full-length answer first, then check shorter words from the same Text Twist letters. Work through a six-letter example and see which endings to try.'
 );
-
-const howToSteps = [
-  { name: 'Enter your Text Twist letters', text: 'Type all the letters from your Text Twist game — typically 6 letters arranged in a row.' },
-  { name: 'Find all possible words', text: 'Results are sorted by length (longest first) to match the Text Twist scoring system. The longest word (typically 6 letters) is worth the most points.' },
-  { name: 'Work through all word lengths', text: 'Text Twist awards points for words of different lengths. Look through the results for 3, 4, 5, and 6-letter words to maximize your score.' },
-  { name: 'Beat the timer', text: 'Use the solver to check your work or find words you missed. It\'s especially useful for the hardest Text Twist levels where the 6-letter word is tricky.' },
-];
-
-const faqs = [
-  {
-    question: 'What is Text Twist and how do you play it?',
-    answer: 'Text Twist is a classic arcade word game where you\'re given a set of 6 letters arranged in a row and must find as many words as possible before the timer runs out. You can form words of 3, 4, 5, or 6 letters by connecting adjacent letters. The game rewards longer words with more points.',
-  },
-  {
-    question: 'What is Text Twist 2 and how is it different?',
-    answer: 'Text Twist 2 is the sequel to the classic Text Twist game, available on iOS and Android. It features the same core mechanic but adds new game modes, improved graphics, and additional word lists. Our solver works for both — just enter the 6 letters from your current game.',
-  },
-  {
-    question: 'How does the Text Twist solver find words?',
-    answer: 'Enter your 6 Text Twist letters into our solver and it checks every possible combination against a comprehensive English dictionary. It finds every valid 3, 4, 5, and 6-letter word that can be formed from your letters. Results are sorted by word length (longest first).',
-  },
-  {
-    question: 'What are the best strategies for Text Twist?',
-    answer: '1. <strong class="text-foreground">Find the 6-letter word first</strong> — it\'s worth the most points. 2. <strong class="text-foreground">Look for common prefixes and suffixes</strong> — UN-, RE-, IN-, OUT-, DIS- at the start; -ING, -ED, -ER, -LY, -TION, -NESS at the end. 3. <strong class="text-foreground">Work systematically</strong> — try each starting letter with common second letters. 4. <strong class="text-foreground">Don\'t forget 2-letter words</strong> — common words like IT, IS, IN, ON, TO, AT, BE, ME, WE, HE can unlock longer words.',
-  },
-  {
-    question: 'How do you score high in Text Twist?',
-    answer: 'Text Twist scoring rewards length above all else. In Text Twist 2, the 6-letter word is typically worth 100+ points, 5-letter words are worth 30-50 points, 4-letter words 10-20 points, and 3-letter words 5-10 points. Always find the 6-letter word — it\'s the biggest point swing.',
-  },
-  {
-    question: 'Can the Text Twist solver help me beat my friends?',
-    answer: 'Absolutely. Whether you\'re playing against the clock in single-player mode or competing head-to-head against friends, our solver gives you every valid word instantly. Use it to check your answers or find words you missed.',
-  },
-];
-
-const EXAMPLE_LETTERS = [
-  { letters: 'T W I S T N', answer: 'TWISTS (6), WIST (4), TWIST (5), TINS (4), WITS (4), TINT (4)...' },
-  { letters: 'S P I N G S', answer: 'SPINGS (6), SIPS (4), GINS (4), PING (4), PINS (4), SIGN (4), SPIN (5)...' },
-  { letters: 'C R E A T I', answer: 'CERATI (6), CRATE (5), REACT (5), RACIET (6), CITRA (5), TRACE (5)...' },
-];
 ---
 
-<Layout meta={meta} fullBleed={true}>
-<div class="tool-page-skin">
-<section class="tool-hero">
-<div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Text Twist Solver</h1>
-  <p class="page-body">Enter your Text Twist letters and find every word hidden in the grid. Beat the timer and get a perfect score with our instant solver.</p>
+<WordLookupPage
+  meta={meta}
+  heading="Text Twist Solver"
+  intro="Type the letters from your round. Look for a full-length word first, then work down to the shorter words you still need."
+>
+  <Fragment slot="tool">
+    <UnscrambleTool client:load mode="twist" />
+  </Fragment>
 
-  <div class="page-tool-card">
-    <UnscrambleTool client:load />
-  </div>
-</div>
-</section>
-
-<div class="tool-content">
-<AdSense />
-
-<div class="page-wrapper">
-  <h2 class="page-h2">What is Text Twist?</h2>
-  <div class="page-body">
-    <p><a href="https://en.wikipedia.org/wiki/Text_Twist" target="_blank" rel="noopener" class="text-primary hover:underline font-medium">Text Twist</a> is a classic word puzzle game that became widely popular through its Flash and mobile iterations. The premise is simple but addictive: you're given 6 letters arranged in a row, and you have a limited time to find every valid English word hidden in those letters. Words can be 3, 4, 5, or 6 letters long — and you must find all of them to achieve a perfect score.</p>
-    <p>The game tests your vocabulary, pattern recognition, and time management simultaneously. Text Twist 2, the sequel, added multiple game modes, achievements, and expanded word lists to keep the challenge fresh.</p>
-  </div>
-
-  <h2 class="page-h2">Text Twist Rules and Gameplay</h2>
-  <div class="page-tool-card">
-    <div class="grid sm:grid-cols-2 gap-6">
-      <div>
-        <h3 class="font-semibold text-foreground mb-3">How Text Twist Works</h3>
-        <ul class="space-y-2 text-sm text-muted-foreground">
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> You get 6 letters in a row — like <strong class="text-foreground">T W I S T N</strong></li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> Form words by connecting adjacent letters horizontally or vertically</li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> Words must be 3, 4, 5, or 6 letters long</li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> Longer words score more points</li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> Beat the timer to win the round</li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> Find all words for a "Perfect" score bonus</li>
-        </ul>
-      </div>
-      <div>
-        <h3 class="font-semibold text-foreground mb-3">Point Values (Text Twist 2)</h3>
-        <div class="space-y-2 text-sm">
-          <div class="flex justify-between p-2 rounded bg-muted/30">
-            <span class="text-foreground font-medium">6-letter words</span>
-            <span class="text-muted-foreground">100+ points</span>
-          </div>
-          <div class="flex justify-between p-2 rounded">
-            <span class="text-foreground font-medium">5-letter words</span>
-            <span class="text-muted-foreground">30-50 points</span>
-          </div>
-          <div class="flex justify-between p-2 rounded bg-muted/30">
-            <span class="text-foreground font-medium">4-letter words</span>
-            <span class="text-muted-foreground">10-20 points</span>
-          </div>
-          <div class="flex justify-between p-2 rounded">
-            <span class="text-foreground font-medium">3-letter words</span>
-            <span class="text-muted-foreground">5-10 points</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <h2 class="page-h2">How to Use the Text Twist Solver</h2>
-  <div class="page-tool-card">
-    <div class="space-y-5">
-      {howToSteps.map((step, i) => (
-        <div class="flex gap-4">
-          <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">{i + 1}</div>
-          <div>
-            <h3 class="font-semibold text-foreground mb-1">{step.name}</h3>
-            <p class="text-sm text-muted-foreground">{step.text}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Tips for Text Twist Mastery</h2>
-  <div class="page-body">
-    <p><strong>1. Always find the 6-letter word first:</strong> The 6-letter word is worth the most points. For example, in <strong class="text-foreground">T W I S T N</strong>, the 6-letter word is <strong class="text-foreground">TWISTS</strong>. In <strong class="text-foreground">C R E A T I</strong>, it's <strong class="text-foreground">CERATI</strong>.</p>
-    <p><strong>2. Hunt for common prefixes and suffixes:</strong> Common prefixes (UN-, RE-, IN-, OUT-, DIS-, PRE-, PRO-) and suffixes (-ING, -ED, -ER, -LY, -TION, -NESS, -MENT) appear constantly. Try these patterns systematically.</p>
-    <p><strong>3. Use vowels as anchors:</strong> Every English word needs vowels. When you see multiple vowels, try pairing each vowel with common consonants. TA, TE, TI, TO; RA, RE, RI, RO; SA, SE, SI, SO.</p>
-    <p><strong>4. Look for compound words:</strong> Compound words — words made of two smaller words — are common in Text Twist. For example: SUN + LIGHT = SUNLIGHT.</p>
-    <p><strong>5. Don't forget about 2-letter words:</strong> While 2-letter words don't score points in most Text Twist versions, they help you see letter patterns. Common 2-letter words: AT, BE, ME, WE, HE, IT, IS, IN, ON, TO, GO, DO.</p>
-  </div>
-
-  <h2 class="page-h2">Real Text Twist Examples</h2>
-  <div class="page-tool-card">
-    <div class="space-y-4">
-      {EXAMPLE_LETTERS.map(({ letters, answer }) => (
-        <div class="p-4 rounded-xl border border-border bg-muted/20">
-          <div class="flex items-center gap-3 mb-2">
-            <code class="text-lg font-mono font-bold text-foreground tracking-widest">{letters}</code>
-            <span class="text-muted-foreground">→</span>
-          </div>
-          <p class="text-sm text-muted-foreground">{answer}</p>
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">More Word Game Tools</h2>
-  <div class="page-body">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {[
-        { name: 'Word Finder', href: '/word-finder/', icon: '→' },
-        { name: 'Scrabble Go', href: '/scrabble-go/', icon: '→' },
-        { name: 'Word Scramble Solver', href: '/word-scramble/', icon: '→' },
-        { name: 'Boggle Solver', href: '/boggle-solver/', icon: '→' },
-      ].map((tool) => (
-        <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
-          <span class="text-xl">{tool.icon}</span>
-          <span class="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{tool.name}</span>
-        </a>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Frequently Asked Questions</h2>
-  <div class="space-y-3">
-    {faqs.map((faq) => (
-      <details class="faq-details">
-        <summary class="faq-summary">
-          <span class="font-semibold text-foreground text-[15px]" set:html={faq.question} />
-          <span class="faq-icon">+</span>
-        </summary>
-        <div class="faq-body">
-          <p set:html={faq.answer} />
-        </div>
-      </details>
-    ))}
-  </div>
-  <InternalLinks />
-</div>
-</div>
-</div>
-<SeoSchemaBlocks faqs={faqs} howToSteps={howToSteps} />
-</Layout>
+  <h2>Which six-letter words can I make from LTSIEN?</h2>
+  <p>
+    Try <code>LTSIEN</code>. You can use all six letters to make
+    <strong>LISTEN</strong>, <strong>SILENT</strong> or <strong>ENLIST</strong>.
+    If you spot the ending EN first, the remaining letters L, T, S and I form LIST.
+    Put the two parts together to make LISTEN.
+  </p>
+  <h2>Find the shorter words you missed</h2>
+  <p>
+    Start again with the original letters. To find a four-letter word, set both length
+    limits to four. Try the ending ST to get LIST, then clear the ending to see other choices.
+  </p>
+  <table aria-label="Shorter words made from LTSIEN">
+    <thead><tr><th scope="col">Length</th><th scope="col">Examples</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">5</th><td>LINES, TILES</td></tr>
+      <tr><th scope="row">4</th><td>LIST, LINE, TILE</td></tr>
+      <tr><th scope="row">3</th><td>LIE, SIT, TIE</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Need only the longest answers? Try the <a href="/anagram-solver/">anagram solver</a>.
+    The <a href="/dictionary/">English word lists</a> used here can differ from the words accepted in your round.
+  </p>
+</WordLookupPage>

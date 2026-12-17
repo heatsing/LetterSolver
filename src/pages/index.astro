@@ -25,26 +25,26 @@ const gameHelpers = [
   { name: 'NYT Crossplay Solver', href: '/nyt-crossplay-solver/', description: 'Search for plays that fit your rack and the letters on the board.' },
   { name: 'Wordle Solver', href: '/wordle-solver/', description: 'Narrow down Wordle guesses with green, yellow, and gray clues.' },
   { name: 'Word Unscramble', href: '/unscramble/', description: 'Build words from mixed letters and compare their point values.' },
-  { name: 'Word Scramble Solver', href: '/word-scramble/', description: 'Solve jumbled classroom, newspaper, and mobile word scramble puzzles.' },
+  { name: 'Word Scramble Solver', href: '/word-scramble/', description: 'Rearrange every letter or look for shorter words.' },
   { name: 'Anagram Solver', href: '/anagram-solver/', description: 'Rearrange letters into every possible anagram, sorted for quick scanning.' },
-  { name: 'Scrabble Solver', href: '/scrabble/', description: 'Find high-scoring Scrabble words from your rack and board pattern.' },
+  { name: 'Scrabble Solver', href: '/scrabble/', description: 'Compare base tile values for your rack and extra board letters.' },
   { name: 'Wordle', href: '/wordle/', description: 'Learn the rules and try a few opening guesses.' },
   { name: 'Play Wordle', href: '/play-wordle/', description: 'Try our daily five-letter puzzle in six guesses.' },
   { name: 'Wordle Unlimited', href: '/wordle-unlimited/', description: 'Practice unlimited five-letter Wordle games with fresh answers.' },
-  { name: 'Scrabble Cheat', href: '/scrabble-cheat/', description: 'Quick Scrabble help for valid plays, blanks, and scoring.' },
-  { name: 'Scrabble Go', href: '/scrabble-go/', description: 'Solve Scrabble Go racks and spot stronger mobile plays.' },
+  { name: 'Scrabble Cheat', href: '/scrabble-cheat/', description: 'Check a spelling, look up base points and test blank tiles.' },
+  { name: 'Scrabble Go', href: '/scrabble-go/', description: 'Compare rack options with blanks in Scrabble GO.' },
   { name: 'Words With Friends', href: '/words-with-friends/', description: 'Find WWF words with useful rack and pattern support.' },
   { name: 'Wordfeud', href: '/wordfeud/', description: 'Build better Wordfeud plays from your available letters.' },
   { name: 'Boggle Solver', href: '/boggle-solver/', description: 'Explore words made from the letters on your board.' },
   { name: 'Text Twist', href: '/text-twist/', description: 'Unscramble Text Twist letters and find every hidden word.' },
   { name: 'Wordscapes', href: '/wordscapes/', description: 'Solve Wordscapes levels from wheel letters and patterns.' },
   { name: 'Word Cookies', href: '/word-cookies/', description: 'Find missing Word Cookies answers from your cookie letters.' },
-  { name: 'Jumble Solver', href: '/jumble-solver/', description: 'Unscramble newspaper and mobile Jumble puzzle letters.' },
-  { name: 'Letter Boxed Solver', href: '/letter-boxed-solver/', description: 'Explore word options for your Letter Boxed puzzle.' },
-  { name: 'Crossword Solver', href: '/crossword-solver/', description: 'Search crossword answers by clue, length, and known letters.' },
-  { name: 'Word Search Solver', href: '/word-search-solver/', description: 'Find hidden words in letter grids and word search puzzles.' },
+  { name: 'Jumble Solver', href: '/jumble-solver/', description: 'Solve up to six groups of mixed letters at once.' },
+  { name: 'Letter Boxed Solver', href: '/letter-boxed-solver/', description: 'Find a chain of words across the four sides of your puzzle.' },
+  { name: 'Crossword Solver', href: '/crossword-solver/', description: 'Match a crossword pattern using length and crossing letters.' },
+  { name: 'Word Search Solver', href: '/word-search-solver/', description: 'Paste a grid and trace each target in eight directions.' },
   { name: 'Hangman Solver', href: '/hangman-solver/', description: 'Use known letters and blanks to solve Hangman words faster.' },
-  { name: 'Word Finder', href: '/word-finder/', description: 'Search playable words by letters, length, score, and filters.' },
+  { name: 'Word Finder', href: '/word-finder/', description: 'Narrow a word list by letters, length and score.' },
   { name: 'Word Solver', href: '/word-solver/', description: 'Use one flexible solver for racks, patterns, blanks, and puzzle clues.' },
   { name: 'Word Generator', href: '/word-generator/', description: 'Generate useful random words for games, writing, and vocabulary practice.' },
   { name: 'Descrambler', href: '/descrambler/', description: 'Clean up scrambled letter sets and reveal matching dictionary words.' },
@@ -59,7 +59,7 @@ const gameHelpers = [
         <p class="home-sub">Enter your letters to find words for Wordle, Scrabble, Words With Friends, anagrams, and crosswords.</p>
         <WordsStartWithTool client:load />
         <p class="home-hero-note">
-          Use up to 3 wildcards with filters for starts with, ends with, contains, and word length to turn any rack or puzzle pattern into valid words.
+          Use ? for a missing letter. Switch between common words, game words and the extended list. <a class="underline" href="/dictionary/">Compare dictionaries</a>.
         </p>
       </div>
     </section>

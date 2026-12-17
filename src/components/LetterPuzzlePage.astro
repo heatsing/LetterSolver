@@ -1,0 +1,51 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import AdSense from '@/components/AdSense.astro';
+import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
+import LetterPuzzleSolver from '@/components/LetterPuzzleSolver';
+import type { PageMeta } from '@/lib/meta';
+import type { Puzzle } from '@/lib/letter-puzzles';
+
+interface Props {
+  mode: Puzzle;
+  meta: PageMeta;
+  heading: string;
+  intro: string;
+  faqs: { question: string; answer: string }[];
+}
+
+const { mode, meta, heading, intro, faqs } = Astro.props;
+---
+<Layout meta={meta} fullBleed>
+  <div class="tool-page-skin">
+    <section class="tool-hero">
+      <div class="tool-hero-inner page-wrapper">
+        <h1 class="page-h1">{heading}</h1>
+        <p class="page-body">{intro}</p>
+        <div class="page-tool-card">
+          <LetterPuzzleSolver mode={mode} client:load />
+          <noscript>Enable JavaScript to search the word list.</noscript>
+        </div>
+      </div>
+    </section>
+    <div class="tool-content">
+      <AdSense />
+      <div class="page-wrapper">
+        <slot />
+        <h2 class="page-h2">Frequently asked questions</h2>
+        <div class="space-y-3">
+          {faqs.map(faq => (
+            <details class="faq-details">
+              <summary class="faq-summary">
+                <span class="font-semibold text-foreground">{faq.question}</span>
+                <span class="faq-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="faq-body"><p>{faq.answer}</p></div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+  <SeoSchemaBlocks faqs={faqs} />
+</Layout>

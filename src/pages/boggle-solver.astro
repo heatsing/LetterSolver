@@ -1,178 +1,30 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
-import { getMeta } from '@/lib/meta';
+import GridSolverPage from '@/components/GridSolverPage.astro';
 
-const meta = getMeta(
-  '/boggle-solver',
-  'Boggle Solver - Find Every Word in the Grid | Letter Solver',
-  'Free Boggle solver: enter your Boggle grid letters and find every valid word. Beat friends and family with our instant Boggle word finder.'
-);
-
-const howToSteps = [
-  { name: 'Read your grid left to right, top to bottom', text: 'Boggle grids are 4×4. Read the letters from left to right, top to bottom, just like reading a book. Enter them as one continuous string.' },
-  { name: 'Find all possible words', text: 'Our solver finds every valid 3-8+ letter word that can be formed by connecting adjacent letters (horizontally, vertically, or diagonally) without repeating any cube.' },
-  { name: 'Sort by word length for scoring', text: 'Boggle scores by word length: 3-4 letters = 1pt, 5 letters = 2pts, 6 letters = 3pts, 7 letters = 5pts, 8+ letters = 11pts. Longest words are worth the most.' },
-  { name: 'Dominate your game', text: 'Use the found words to beat your opponents. Look for the hidden 8-letter words that other players often miss.' },
+const steps = [
+  { name: 'Copy the grid', text: 'Start at the top left and enter each row in order. A 4×4 board needs 16 tiles. For a tile marked Qu, enter just Q.' },
+  { name: 'Choose a minimum length', text: 'Start at three letters or raise the minimum to look for longer words. The solver checks up to 15 letters.' },
+  { name: 'Follow the numbered tiles', text: 'Select Find Boggle words, then choose a result. Follow the numbers from 1 onward. Each step moves to a neighboring tile, including diagonals.' },
 ];
-
 const faqs = [
-  {
-    question: 'What are the official Boggle rules?',
-    answer: 'In Boggle, players race to find as many words as possible in a 4×4 grid of 16 letter cubes. Words must be at least 3 letters long and can be formed by connecting adjacent letters — horizontally, vertically, or diagonally. Each cube can only be used once per word. Proper nouns, abbreviations, and words requiring a hyphen or apostrophe are not allowed.',
-  },
-  {
-    question: 'How does the Boggle solver work?',
-    answer: 'Our Boggle solver takes the 16 letters from your grid (entered as a continuous string reading left-to-right, top-to-bottom) and finds every valid English word that can be formed by tracing a path through adjacent cubes. It handles diagonal connections, respects the "no reused cube" rule, and only returns words that are 3 letters or longer.',
-  },
-  {
-    question: 'What is a good competitive Boggle score?',
-    answer: 'In a standard 3-minute Boggle game, a competitive player typically scores 400-600 points. The key is finding all the 7 and 8-letter words. An 8-letter word is worth 11 points — equivalent to eleven 3-letter words. Finding the rare 8-letter words that other players miss is often the difference between winning and losing.',
-  },
-  {
-    question: 'What\'s the highest possible score in a single Boggle game?',
-    answer: 'Theoretically, if every cube showed a Q (and you could form valid Q-words), you could score extremely high — but in practice, the highest recorded tournament Boggle score for a 4×4 grid is well over 1,000 points. The key is finding all the 7 and 8-letter words.',
-  },
-  {
-    question: 'Can the Boggle solver help me learn vocabulary?',
-    answer: 'Yes! Using our solver after a Boggle game is one of the best ways to expand your vocabulary. Every unfamiliar word you find is a learning opportunity. For example, you might see <strong class="text-foreground">QUIXOTRY</strong> (the practice of pursuing idealistic goals) or <strong class="text-foreground">OUPONG</strong> (a Chinese coin) — words you\'d never encounter in daily life but that exist in the official Boggle dictionary.',
-  },
-];
-
-const SCORING_TABLE = [
-  { length: '3-4 letters', points: '1 point each' },
-  { length: '5 letters', points: '2 points each' },
-  { length: '6 letters', points: '3 points each' },
-  { length: '7 letters', points: '5 points each' },
-  { length: '8+ letters', points: '11 points each' },
+  { question: 'Can a path change direction?', answer: 'Yes. The path can turn after every tile. Each move must touch the previous tile along an edge or at a corner. A tile can only be visited once per word.' },
+  { question: 'How do I enter words with Q and U?', answer: 'Keep Count Q as Qu checked for a single Qu tile. The solver then counts it as two letters and one step. If your board has a plain Q, uncheck the option and enter any separate U in its own position.' },
+  { question: 'Why do I see only one route for a word?', answer: 'Each spelling appears once, even when there are multiple routes. Select the word to see one working path. The coordinates count rows from the top and columns from the left.' },
 ];
 ---
 
-<Layout meta={meta} fullBleed={true}>
-<div class="tool-page-skin">
-<section class="tool-hero">
-<div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Boggle Solver</h1>
-  <p class="page-body">Enter your Boggle grid letters and find every valid word you can make. Discover the 7 and 8-letter words that win games.</p>
-
-  <div class="page-tool-card">
-    <UnscrambleTool client:load />
-  </div>
-</div>
-</section>
-
-<div class="tool-content">
-<AdSense />
-
-<div class="page-wrapper">
-  <h2 class="page-h2">What is Boggle?</h2>
-  <div class="page-body">
-    <p><a href="https://www.hasbro.com/hobbies/boggle" target="_blank" rel="noopener" class="text-primary hover:underline font-medium">Boggle</a> is one of the most popular fast-paced word games in the world, invented by Hasbro and first released in 1972. In the classic version, players simultaneously race to find words hidden in a 4×4 grid of 16 letter cubes — shaking the cube shaker, watching the grid settle, and then racing to write down as many words as possible before the sand timer runs out.</p>
-    <p>The game is deceptively simple but deeply strategic. Anyone can find short words like "CAT" or "RUN" — but finding the rare 7 and 8-letter words that score 5 and 11 points respectively is what separates casual players from Boggle champions.</p>
-    <p>Our Boggle solver helps you find every valid word in your grid, including the long words that are hardest to spot.</p>
-  </div>
-
-  <h2 class="page-h2">Boggle Rules: How to Play</h2>
-  <div class="page-tool-card">
-    <div class="grid sm:grid-cols-2 gap-6">
-      <div>
-        <h3 class="font-semibold text-foreground mb-3">Basic Boggle Rules</h3>
-        <ul class="space-y-2 text-sm text-muted-foreground">
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> <strong class="text-foreground">Grid:</strong> 4×4 grid = 16 letter cubes</li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> <strong class="text-foreground">Min word length:</strong> 3 letters minimum</li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> <strong class="text-foreground">Connections:</strong> Horizontal, vertical, AND diagonal</li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> <strong class="text-foreground">No repeats:</strong> Each cube can only be used once per word</li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> <strong class="text-foreground">Time:</strong> Classic Boggle = 3 minutes</li>
-          <li class="flex items-start gap-2"><span class="text-primary mt-0.5">→</span> <strong class="text-foreground">No proper nouns:</strong> Names of people, places, countries are not allowed</li>
-        </ul>
-      </div>
-      <div>
-        <h3 class="font-semibold text-foreground mb-3">Boggle Scoring</h3>
-        <div class="space-y-2">
-          {SCORING_TABLE.map((row) => (
-            <div class="flex justify-between p-2 rounded text-sm">
-              <span class="text-foreground font-medium">{row.length}</span>
-              <span class="text-muted-foreground">{row.points}</span>
-            </div>
-          ))}
-        </div>
-        <p class="text-xs text-muted-foreground mt-3">A competitive Boggle player scores 400-600 points in a 3-minute game.</p>
-      </div>
-    </div>
-    <div class="mt-6 p-4 bg-muted/30 rounded-xl">
-      <h4 class="font-semibold text-foreground text-sm mb-2">The Q Rule</h4>
-      <p class="text-xs text-muted-foreground">In standard Boggle, when you land on a Q cube, you must use it with the U following it (QU is treated as a single letter). In the international (UK/World) version, Q does NOT require a U — so QI is a valid word on its own.</p>
-    </div>
-  </div>
-
-  <h2 class="page-h2">How to Use the Boggle Solver</h2>
-  <div class="page-tool-card">
-    <div class="space-y-5">
-      {howToSteps.map((step, i) => (
-        <div class="flex gap-4">
-          <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">{i + 1}</div>
-          <div>
-            <h3 class="font-semibold text-foreground mb-1">{step.name}</h3>
-            <p class="text-sm text-muted-foreground">{step.text}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-    <div class="mt-6 p-4 bg-[#6aaa64]/10 border border-[#6aaa64]/20 rounded-xl">
-      <p class="text-sm text-muted-foreground">
-        <strong class="text-foreground">Example:</strong> If your Boggle grid looks like this:<br />
-        <code class="font-mono text-foreground">T W I S<br />R A N G<br />E C K S<br />H O P E</code><br />
-        Enter the letters as: <strong class="text-foreground">TWISRNAGEKCKSHOPE</strong>
-      </p>
-    </div>
-  </div>
-
-  <h2 class="page-h2">Boggle Strategy Tips</h2>
-  <div class="page-body">
-    <p><strong>1. Hunt for 7 and 8-letter words systematically:</strong> These long words are worth 5 and 11 points respectively — equivalent to 5-11 three-letter words. Look for letter chains that could form prefixes like UN-, IN-, RE-, OUT-, COM-, -TION, -ING, -NER, -TER. Focus on cubes with rare letters (Q, X, Z, J, K) — they're usually starting points of long words.</p>
-    <p><strong>2. Master the Q cube:</strong> When you land on Q in classic Boggle, you're forced to use QU. Find words that need QU naturally: <strong class="text-foreground">QUEEN</strong>, <strong class="text-foreground">QUICK</strong>, <strong class="text-foreground">QUIET</strong>, <strong class="text-foreground">QUEST</strong>, <strong class="text-foreground">QUILT</strong>, <strong class="text-foreground">QUOTA</strong>.</p>
-    <p><strong>3. Look for overlapping words:</strong> A single path through the Boggle grid can sometimes contain multiple valid words. A path spelling <strong class="text-foreground">S-T-R-A-W</strong> also contains <strong class="text-foreground">STRAW</strong>, <strong class="text-foreground">TRAW</strong>, <strong class="text-foreground">TRAWS</strong>, and <strong class="text-foreground">RAW</strong>.</p>
-    <p><strong>4. Use the edges strategically:</strong> Edge and corner cubes have fewer neighbors (2-3 instead of 8), which means words that start or end on edges are easier to find — and others may overlook them.</p>
-    <p><strong>5. Build from what others write:</strong> After the game, use our Boggle solver to see every word in the grid — including the ones you missed.</p>
-  </div>
-
-  <h2 class="page-h2">More Word Game Tools</h2>
-  <div class="page-body">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {[
-        { name: 'Word Finder', href: '/word-finder/', icon: '→' },
-        { name: 'Scrabble Go', href: '/scrabble-go/', icon: '→' },
-        { name: 'Word Scramble Solver', href: '/word-scramble/', icon: '→' },
-        { name: 'Text Twist', href: '/text-twist/', icon: '→' },
-      ].map((tool) => (
-        <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
-          <span class="text-xl">{tool.icon}</span>
-          <span class="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{tool.name}</span>
-        </a>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Frequently Asked Questions</h2>
-  <div class="space-y-3">
-    {faqs.map((faq) => (
-      <details class="faq-details">
-        <summary class="faq-summary">
-          <span class="font-semibold text-foreground text-[15px]" set:html={faq.question} />
-          <span class="faq-icon">+</span>
-        </summary>
-        <div class="faq-body">
-          <p set:html={faq.answer} />
-        </div>
-      </details>
-    ))}
-  </div>
-  <InternalLinks />
-</div>
-</div>
-</div>
-<SeoSchemaBlocks faqs={faqs} howToSteps={howToSteps} />
-</Layout>
+<GridSolverPage
+  kind="boggle" heading="Boggle Solver" title="Boggle Solver for 3×3, 4×4 and 5×5 Grids"
+  description="Enter a Boggle board and trace words on adjacent tiles. See numbered paths, choose a minimum word length and switch between Qu tiles and plain Q."
+  intro="Enter your board to find words that connect through neighboring tiles. Select any result to trace its path."
+  steps={steps} faqs={faqs} example="How CITE turns twice"
+  related={[
+    { href: '/word-search-solver/', name: 'Find words in straight lines' },
+    { href: '/letter-boxed-solver/', name: 'Chain words across four sides' },
+    { href: '/unscramble/', name: 'Unscramble loose letters' },
+  ]}
+>
+  Start at <strong>C</strong> in the top left. Move diagonally down to <strong>I</strong>, diagonally up to
+  <strong>T</strong>, then straight down to <strong>E</strong>. All four tiles touch in order. The same
+  board contains the letters of CRAFT, but you cannot jump from A in the third row to F in the bottom left.
+</GridSolverPage>

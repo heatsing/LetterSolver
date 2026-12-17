@@ -1,149 +1,69 @@
 ---
-import Layout from '@/layouts/Layout.astro';
+import WordLookupPage from '@/components/WordLookupPage.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/descrambler',
-  'Descrambler - Unscramble Scrambled Letters Instantly',
-  'Free descrambler tool: enter any scrambled letters to unscramble them into real words. Perfect for solving Jumble puzzles, Wordle, Scrabble, and other word games.'
+  '/descrambler/',
+  'Word Descrambler with Clues and Practice Scrambles',
+  'Descramble a word from mixed letters, then practice with six clue-based scrambles. Reveal each answer separately and explore other possible arrangements.'
 );
 
-const faqs = [
-  {
-    question: 'What is a descrambler?',
-    answer: 'A descrambler takes scrambled or jumbled letters and unscrambles them into every valid English word possible. It\'s the fastest way to find words from a set of mixed-up letters.',
-  },
-  {
-    question: 'How does the descrambler work?',
-    answer: 'Enter any combination of letters into the descrambler. It will instantly analyze your letters against a comprehensive dictionary and return every valid word that can be made from those exact letters, sorted by length or Scrabble score.',
-  },
-  {
-    question: 'What\'s the difference between a descrambler and an anagram solver?',
-    answer: 'Both do essentially the same thing — find words from rearranged letters. A "descrambler" emphasizes unscrambling jumbled, mixed-up letters (like a Wordle or Jumble puzzle). An "anagram solver" is traditionally used for finding anagrams of a specific known word.',
-  },
-  {
-    question: 'Is the descrambler free?',
-    answer: 'Yes! Our descrambler is completely free with no sign-up, no download, and no limits on usage.',
-  },
-  {
-    question: 'What can I use the descrambler for?',
-    answer: 'You can use the descrambler for any word game: Jumble puzzles, Scrabble, Words with Friends, Wordle, Text Twist, Boggle, crosswords, or any situation where letters need unscrambling.',
-  },
+const exercises = [
+  { letters: 'NOMEL', clue: 'A sour yellow fruit', answer: 'LEMON', hint: 'Try the ending ON.' },
+  { letters: 'BALTE', clue: 'A piece of furniture with a flat top', answer: 'TABLE', hint: 'Keep BL together.' },
+  { letters: 'DUSTY', clue: 'Prepare for an exam', answer: 'STUDY', hint: 'Move S to the front and keep Y at the end.' },
+  { letters: 'RIFEND', clue: 'Someone you trust and enjoy spending time with', answer: 'FRIEND', hint: 'Start with FR and look for the pair IE.' },
+  { letters: 'TINELS', clue: 'Making no sound', answer: 'SILENT', hint: 'Try the ending ENT.' },
+  { letters: 'DENGAR', clue: 'A place to grow vegetables', answer: 'GARDEN', hint: 'Try placing DEN at the end.' },
 ];
-
-const famousScrambles = [
-  { scrambled: "LISTEN", answer: "SILENT", note: "Without a sound" },
-  { scrambled: "TARHE", answer: "HEART", note: "It keeps the beat" },
-  { scrambled: "TEACH", answer: "CHEAT", note: "Break a rule" },
-  { scrambled: "DUSTY", answer: "STUDY", note: "Prepare for a test" },
-  { scrambled: "STONE", answer: "NOTES", note: "Reminders on paper" },
-  { scrambled: "ELBOW", answer: "BELOW", note: "At a lower level" },
-];
-
 ---
 
-<Layout meta={meta} fullBleed={true}>
-  <div class="tool-page-skin">
-    <section class="tool-hero">
-      <div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Descrambler</h1>
-        <p class="page-body">Unscramble any set of letters into real words instantly. Supports up to 3 wildcards (? or space).</p>
-        <div class="page-tool-card">
-          <UnscrambleTool client:load />
-        </div>
-      </div>
-    </section>
+<WordLookupPage
+  meta={meta}
+  heading="Word Descrambler"
+  intro="Enter the scrambled letters and compare possible answers with your clue. To practice first, try the six puzzles below."
+>
+  <Fragment slot="tool">
+    <UnscrambleTool client:load mode="general" />
+  </Fragment>
 
-    <div class="tool-content">
-      <AdSense />
-      <div class="page-wrapper">
-        <section class="mt-2 p-6 rounded-lg border border-border bg-card">
-    <h2 class="text-2xl font-bold mb-4 text-foreground">What is Descrambling?</h2>
-    <div class="space-y-4 text-muted-foreground text-[15px] leading-relaxed">
-      <p>
-        <strong class="text-foreground">Descrambling</strong> is the process of taking a set of scrambled letters and working out what real words they form. Unlike an anagram (which rearranges a known word), a scramble has letters mixed up with no original word to guide you.
-      </p>
-      <p>
-        Our descrambler uses a comprehensive dictionary to show you <em>every</em> valid word that can be made from your letters — from 2-letter words all the way up to 10-letter words. Sort by length, alphabetical order, or Scrabble score to find exactly what you need.
-      </p>
-
-      <h3 class="text-lg font-semibold mt-4 mb-2 text-foreground">When to Use the Descrambler</h3>
-      <ul class="list-disc pl-6 space-y-2">
-        <li><a href="/jumble-solver/" class="text-primary hover:underline"><strong class="text-foreground">Jumble puzzles</strong></a> — The classic newspaper puzzle where words are heavily scrambled. Enter each scramble and get the answer instantly.</li>
-        <li><a href="/wordle-solver/" class="text-primary hover:underline"><strong class="text-foreground">Wordle</strong></a> — Got some letters but not all? Enter what you know to find possible answers.</li>
-        <li><a href="/scrabble/" class="text-primary hover:underline"><strong class="text-foreground">Scrabble</strong></a> — Find the best plays from your tile set. Sort by Scrabble score to find high-value words.</li>
-        <li><a href="/text-twist/" class="text-primary hover:underline"><strong class="text-foreground">Text Twist</strong></a> — See every word hidden in the letter jumble.</li>
-        <li><a href="/boggle-solver/" class="text-primary hover:underline"><strong class="text-foreground">Boggle</strong></a> — Enter the letters from your Boggle grid to find all possible words.</li>
-      </ul>
-    </div>
-        </section>
-
-        <section class="mt-8 p-6 rounded-lg border border-border bg-card">
-    <h2 class="text-2xl font-bold mb-4 text-foreground">🎯 Famous Scrambles to Try</h2>
-    <p class="text-sm text-muted-foreground mb-4">
-      Here are some well-known scrambled words to practice with. Try unscrambling them yourself, or use the tool above to check your answer!
-    </p>
-    <div class="grid gap-3 sm:grid-cols-2">
-      {famousScrambles.map(({ scrambled, answer, note }) => (
-        <div class="flex items-center justify-between p-3 rounded-lg border border-border bg-background">
-          <div class="flex-1">
-            <div class="flex items-center gap-2">
-              <code class="text-sm font-mono font-bold text-muted-foreground tracking-widest">{scrambled}</code>
-              <span class="text-muted-foreground">→</span>
-              <button type="button" data-unscramble={scrambled} class="text-sm font-semibold text-primary hover:underline">
-                {answer}
-              </button>
-            </div>
-            <p class="text-xs text-muted-foreground mt-1">{note}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-    <p class="text-xs text-muted-foreground mt-4">
-      Tip: Enter any of these scrambled strings in the tool above to see all possible unscrambled words!
-    </p>
-        </section>
-
-        <section class="mt-8 p-6 rounded-lg border border-border bg-card">
-    <h2 class="text-2xl font-bold mb-4 text-foreground">Tips for Manual Unscrambling</h2>
-    <ul class="list-disc pl-6 space-y-2 text-muted-foreground text-[15px] leading-relaxed">
-      <li><strong class="text-foreground">Look for common patterns</strong> — Letter pairs like TH, CH, SH, ING, ED, ER, and vowel clusters (AIO, AEI) are easier to spot.</li>
-      <li><strong class="text-foreground">Start with rare letters</strong> — Q, Z, X, J, and V are rare. Finding where they go often narrows the answer quickly.</li>
-      <li><strong class="text-foreground">Try vowel-consonant pairing</strong> — Pair vowels (A, E, I, O, U) with common consonants (R, S, T, L, N) to form syllables.</li>
-      <li><strong class="text-foreground">Build from the edges</strong> — Start with possible first or last letters and work inward.</li>
-      <li><strong class="text-foreground">Look for doubled letters</strong> — LL, EE, SS, OO often appear in word scrambles. If you have two identical letters, they're likely doubled in the answer.</li>
-    </ul>
-        </section>
-
-        <h2 class="page-h2">Frequently Asked Questions</h2>
-        <div class="space-y-3">
-          {faqs.map((faq) => (
-            <details class="faq-details">
-              <summary class="faq-summary">
-                <span class="font-semibold text-foreground text-[15px]">{faq.question}</span>
-                <span class="faq-icon">+</span>
-              </summary>
-              <div class="faq-body">
-                <p>{faq.answer}</p>
-              </div>
-            </details>
-          ))}
-        </div>
-
-        <div class="mt-8 flex flex-wrap gap-3 text-sm">
-          <a href="/anagram-solver/" class="btn btn-primary">Anagram Solver</a>
-          <a href="/jumble-solver/" class="btn">Jumble Solver</a>
-          <a href="/wordle-solver/" class="btn">Wordle Solver</a>
-          <a href="/scrabble/" class="btn">Scrabble Finder</a>
-          <a href="/text-twist/" class="btn">Text Twist</a>
-        </div>
-        <InternalLinks />
-      </div>
-    </div>
+  <h2>Six word scrambles with clues</h2>
+  <p>Use each letter once. Open a clue to see its answer and a tip for spotting it.</p>
+  <div class="exercise-list">
+    {exercises.map(({ letters, clue, answer, hint }) => (
+      <details>
+        <summary><code>{letters}</code> {clue}</summary>
+        <p><strong>{answer}</strong> · {hint}</p>
+        <button type="button" data-unscramble={letters}>Find more words from {letters} →</button>
+      </details>
+    ))}
   </div>
-  <SeoSchemaBlocks faqs={faqs} />
-</Layout>
+  <h2>When two answers use the same letters</h2>
+  <p>
+    The letters <code>TARHE</code> can make HEART or EARTH. If the clue is “it beats,”
+    choose HEART. For “our planet,” choose EARTH. Both fit the spelling test, so the clue decides.
+  </p>
+  <p>
+    If you have several scrambles, use the <a href="/jumble-solver/">Jumble solver</a>.
+    For one exact rearrangement, try the <a href="/anagram-solver/">anagram solver</a>.
+    Read about the <a href="/dictionary/">word lists behind the results</a>.
+  </p>
+</WordLookupPage>
+
+<style>
+  .exercise-list { display: grid; gap: .6rem; margin-top: 1rem; }
+  details { border: 1px solid var(--border); border-radius: .75rem; background: var(--card); }
+  summary { cursor: pointer; padding: .85rem 1rem; }
+  code { display: inline-block; min-width: 5.2rem; }
+  details p { padding: 0 1rem; }
+  button {
+    padding: .65rem 1rem .9rem;
+    color: var(--lookup-link, var(--color-primary));
+    font-size: .9rem;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+  }
+  button:hover { text-decoration: underline; }
+</style>

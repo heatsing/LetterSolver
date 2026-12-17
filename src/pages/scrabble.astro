@@ -1,224 +1,63 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
+import RackGuide from '@/components/RackGuide.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/scrabble',
-  'Scrabble Word Finder & Cheat Tool | Find Highest Scoring Words | Letter Solver',
-  'Our free Scrabble word finder finds every valid word from your letters, sorted by score. Use it as a Scrabble cheat, learning tool, or tournament practice partner.'
+  '/scrabble/',
+  'Scrabble Word Finder with Blanks & Tile Scores',
+  'Find Scrabble words from your rack, add letters from the board, and compare tile points. Use up to two blanks and narrow your choices by length or ending.'
 );
-
-const howToSteps = [
-  { name: 'Enter your letters', text: 'Type the letters from your Scrabble rack into the search box above. Include every tile you have available.' },
-  { name: 'Set length filters (optional)', text: 'Use the Min and Max length controls if you need a specific word size to fit a space on the board.' },
-  { name: 'Scan for high-scoring plays', text: 'Results are sorted by Scrabble score automatically. Look for words that use your high-value tiles (Q, Z, J, X) on premium squares.' },
-  { name: 'Play your word', text: 'Pick the best option from your rack and place it on the board. If you use all 7 tiles, you earn a 50-point Bingo bonus.' },
-];
-
 const faqs = [
   {
-    question: 'Is using a Scrabble cheat actually helpful for learning?',
-    answer: 'Absolutely. While some view word tools as "cheating," they\'re actually one of the best vocabulary builders available. Seeing all possible words from your letters reveals patterns, prefixes, suffixes, and word families you might never have encountered otherwise. Competitive Scrabble players regularly use dictionaries and word lists to study, and our tool works the same way — it\'s just faster.',
+    question: 'How do I find plays that use my entire rack?',
+    answer: 'Enter all seven tiles and select Use all letters. Leave the board field empty for seven-letter anagrams. For an eight-letter play through a single board tile, add that letter too.',
   },
   {
-    question: 'What is a Bing in Scrabble?',
-    answer: 'A Bing (sometimes spelled "Bingo") is when you play all seven tiles from your rack in a single turn, earning a 50-point bonus on top of your word score. Finding Bing words like ESTIMATE (8 letters) or STATIONER (9 letters) can completely turn around a close game. Our tool highlights 7-letter words from your rack so you can spot Bingo opportunities instantly.',
+    question: 'Does the highest tile score give me the best move?',
+    answer: 'Placement can change the order. A short word can earn more by putting a valuable tile on a premium square or making another word in the other direction. Check each crossing before you play.',
   },
   {
-    question: 'What dictionaries does the Scrabble solver use?',
-    answer: 'Our word list covers standard English words used in North American Scrabble (based on OSPD — the Official Scrabble Players Dictionary) as well as internationally accepted words from SOWPODS. This covers the vast majority of words you\'ll encounter in casual or tournament play.',
+    question: 'Which dictionary should I use to settle a challenge?',
+    answer: 'Use the edition or app chosen for your game. This search combines the public ENABLE1 list with a small set of additional words. It cannot adjudicate a tournament challenge.',
   },
-  {
-    question: 'How do I get the highest score with difficult letters like Q and Z?',
-    answer: 'High-value tiles like Q (10 points) and Z (10 points) are game-changers — but only if you play them wisely. The key is finding words that let you place them on a Triple Word (TW) or Double Word (DW) square. QI (a valid 2-letter word worth 11+ points on a TW) is your best friend when you have a Q. ZA (zero-point word) is also extremely useful. Other high-value 2-letter words include XI (9+), XU (9+), and JO (9+).',
-  },
-  {
-    question: 'What are the rarest and highest-scoring Scrabble words?',
-    answer: 'The highest-scoring single word ever played in tournament Scrabble was CAZIQUES (a tropical bird), worth 1,549 points including a Triple Word score. Other exceptionally high-scoring words include OXYPHENBUTAZONE (1,418), PNEUMONOULTRAMICROSCOPICS (1,410), and QUIXOTRIES (1,198).',
-  },
-  {
-    question: 'Can I filter results by word length in the Scrabble finder?',
-    answer: 'Yes! The Min length and Max length controls let you filter results to exactly the word size you need. This is particularly useful when you have limited board space or need to fit a word between two existing tiles.',
-  },
-];
-
-const TILE_VALUES = [
-  { letters: 'A, E, I, O, U, L, N, S, T, R', value: 1 },
-  { letters: 'D, G', value: 2 },
-  { letters: 'B, C, M, P', value: 3 },
-  { letters: 'F, H, V, W, Y', value: 4 },
-  { letters: 'K', value: 5 },
-  { letters: 'J, X', value: 8 },
-  { letters: 'Q, Z', value: 10 },
-];
-
-const DICTIONARIES = [
-  { name: 'OSPD', full: 'Official Scrabble Players Dictionary', region: 'North America', description: 'The standard dictionary for American Scrabble tournaments. Contains around 187,000 words.' },
-  { name: 'OSPD5', full: 'Official Scrabble Players Dictionary, 5th Edition', region: 'North America', description: 'Updated edition with new words added through 2018.' },
-  { name: 'SOWPODS', full: 'The Official Scrabble Words: SOWPODS', region: 'International', description: 'Used in most countries outside North America. A superset of OSPD with about 277,000 words.' },
-  { name: 'OTCWL', full: 'Official Tournament and Club Word List', region: 'North America (Tournaments)', description: 'The word list used at official North American Scrabble tournaments.' },
-  { name: 'NWL', full: 'North American Word List', region: 'Online Play', description: 'The word list used by popular Scrabble apps and online platforms.' },
 ];
 ---
-
-<Layout meta={meta} fullBleed={true}>
-<div class="tool-page-skin">
-<section class="tool-hero">
-<div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Scrabble Word Finder & Cheat</h1>
-  <p class="page-body">Enter your Scrabble tiles and instantly find every valid word, sorted by point value. Find the highest-scoring play for any board situation. Supports up to 3 wildcards (? or space).</p>
-
-  <div class="page-tool-card">
-    <UnscrambleTool client:load />
-  </div>
-</div>
-</section>
-
-<div class="tool-content">
-
-<AdSense />
-
-<div class="page-wrapper">
-  <h2 class="page-h2">What is Scrabble?</h2>
+<RackGuide
+  meta={meta} heading="Scrabble Word Finder" mode="scrabble" faqs={faqs}
+  intro="Enter your rack, using ? for each blank. Add a board letter if you want to build through it. Compare base scores before choosing a spot on the board."
+  tableTitle="Scrabble letter values"
+>
+  <h2 class="page-h2">What can you play with BOXES?</h2>
   <div class="page-body">
-    <p><a href="https://scrabble.hasbro.com/" target="_blank" rel="noopener" class="text-primary hover:underline font-medium">Scrabble</a> is the world's most popular word board game, played by millions of people in over 30 languages. The game was invented in 1938 by American architect Alfred Mosher Butts and has become a cultural phenomenon — appearing in homes, schools, clubs, and competitive tournaments worldwide.</p>
-    <p>In Scrabble, two to four players compete to build words on a 15×15 grid. Each player starts with seven letter tiles drawn randomly from a pool of 100 tiles. On your turn, you form a word using some or all of your tiles, placing them on the board so that they connect with existing words. Each letter has a point value, and premium squares (double/triple letter and word) can multiply your score dramatically.</p>
-    <p>The game ends when one player uses all their tiles, or when no player can make a valid move. The player with the highest score wins. Simple to learn, infinitely deep to master — Scrabble rewards both vocabulary and strategic board placement.</p>
+    <p>
+      <strong>BOXES</strong> scores 14 on the tiles alone. Its shorter cousin <strong>OX</strong> scores 9.
+      If the O is already down and the next square triples the X, that two-letter play scores
+      <strong>25</strong> before any other crossings. Try the
+      <a href="/two-letter-words/">two-letter list</a> for more short combinations.
+    </p>
+    <p>
+      With <strong>BO?ES</strong>, using the blank for X gives BOXES just <strong>6</strong>.
+      A blank keeps its zero value even on a triple-letter square.
+    </p>
   </div>
-
-  <h2 class="page-h2">Scrabble Tile Point Values</h2>
+  <h2 class="page-h2">Build through a letter on the board</h2>
   <div class="page-body">
-    <p>Each letter tile in Scrabble has a point value based on how rare it is in English. Common letters like E and A are worth just 1 point, while rare letters like Q and Z are worth 10.</p>
+    <p>
+      Say your rack includes <strong>RAIN</strong> and the board has an open <strong>T</strong>
+      with four spaces to its right. Add T as a board letter, set <strong>More filters → Starts with</strong> to T and
+      both length limits to 5. <strong>TRAIN</strong> fits those conditions.
+      The board field makes a letter available. The starting filter fixes its position.
+    </p>
+    <p>
+      For a bingo, count the tiles you place. Playing seven rack tiles in one turn adds
+      <strong>50 points</strong> under the
+      <a href="https://instructions.hasbro.com/en-us/instruction/Scrabble-Game">standard rules</a>.
+      A seven-letter word that reuses a board tile only spends six rack tiles.
+    </p>
+    <p>
+      Already have a spelling in mind? <a href="/scrabble-cheat/">Check one word</a>
+      or look it up in the <a href="https://scrabble.merriam.com/">Official Scrabble Players Dictionary</a>.
+      For the mobile game, see the <a href="/scrabble-go/">Scrabble GO finder</a>.
+    </p>
   </div>
-  <div class="page-tool-card">
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-border">
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Points</th>
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Letters</th>
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Count</th>
-          </tr>
-        </thead>
-        <tbody>
-          {TILE_VALUES.map((row, i) => (
-            <tr class={i % 2 === 0 ? 'bg-muted/30' : ''}>
-              <td class="py-2 px-3 font-bold text-foreground">{row.value}</td>
-              <td class="py-2 px-3 text-muted-foreground font-mono tracking-wider">{row.letters}</td>
-              <td class="py-2 px-3 text-muted-foreground">{row.value === 1 ? '9 tiles' : row.value === 2 ? '2 tiles each' : row.value === 3 ? '2 tiles each' : row.value === 4 ? '2 tiles each' : row.value === 5 ? '1 tile' : row.value === 8 ? '1 tile each' : '1 tile each'}</td>
-            </tr>
-          ))}
-          <tr class="border-t border-border bg-muted/30">
-            <td class="py-2 px-3 font-bold text-foreground">—</td>
-            <td class="py-2 px-3 text-muted-foreground font-mono tracking-wider">Blank (2)</td>
-            <td class="py-2 px-3 text-muted-foreground">2 tiles, 0 points each</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="text-xs text-muted-foreground mt-4"><strong class="text-foreground">Blank tiles</strong> have no point value but can represent any letter you need. They're incredibly versatile — a blank played as a "Q" lets you use the QI two-letter word without spending your real Q tile.</p>
-  </div>
-
-  <h2 class="page-h2">How to Use the Scrabble Solver</h2>
-  <div class="page-tool-card">
-    <div class="space-y-5">
-      {howToSteps.map((step, i) => (
-        <div class="flex gap-4">
-          <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">{i + 1}</div>
-          <div>
-            <h3 class="font-semibold text-foreground mb-1">{step.name}</h3>
-            <p class="text-sm text-muted-foreground">{step.text}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Why the Scrabble Cheat Makes You a Better Player</h2>
-  <div class="page-body">
-    <p>Some players feel that using a Scrabble cheat — a word finder tool like ours — is somehow "cheating." In reality, nothing could be further from the truth. The best Scrabble players in the world don't rely on memory alone; they study word lists, use reference tools, and constantly expand their vocabulary.</p>
-    <p>Here's how our Scrabble solver helps you actually <em>improve</em> at the game:</p>
-    <ul class="list-disc pl-6 space-y-2">
-      <li><strong class="text-foreground">Discover new words:</strong> Running your rack through the solver reveals words you didn't know existed. Every unfamiliar word is a vocabulary lesson. Words like <strong class="text-foreground">QI</strong>, <strong class="text-foreground">XI</strong>, <strong class="text-foreground">ZA</strong>, and <strong class="text-foreground">JO</strong> are two-letter goldmines that many players only learn through tools.</li>
-      <li><strong class="text-foreground">Understand word patterns:</strong> Seeing all valid words from your letters teaches you about prefixes, suffixes, and letter combinations. Over time, you'll start recognizing these patterns without help.</li>
-      <li><strong class="text-foreground">Learn high-value plays:</strong> Our tool shows you exactly which words score the most with your current tiles and board position. This builds your intuition for board geometry and premium square strategy.</li>
-      <li><strong class="text-foreground">Prepare for tournaments:</strong> Competitive Scrabble players spend hours memorizing word lists. Our tool is a fast, convenient way to drill vocabulary between games.</li>
-    </ul>
-    <p>Think of our Scrabble cheat as a vocabulary tutor that works 24/7. The more you use it, the less you need it.</p>
-  </div>
-
-  <h2 class="page-h2">Top Scrabble Tips from Tournament Players</h2>
-  <div class="page-body">
-    <p><strong>1. Hunt for Bingos every game:</strong> Using all 7 tiles in one play scores a 50-point Bingo bonus. Words like <strong class="text-foreground">ARIETAS</strong>, <strong class="text-foreground">ATONIES</strong>, and <strong class="text-foreground">RATINES</strong> are hidden Bingos that beginners often miss.</p>
-    <p><strong>2. Hook words are power plays:</strong> A "hook" is a word that becomes a new word when you add a single letter to either end. For example, <strong class="text-foreground">SPA</strong> hooks to <strong class="text-foreground">SPAN</strong>, <strong class="text-foreground">ESPA</strong>, and <strong class="text-foreground">SPACE</strong>.</p>
-    <p><strong>3. Master the 2-letter words:</strong> Two-letter words like <strong class="text-foreground">QI</strong>, <strong class="text-foreground">XI</strong>, <strong class="text-foreground">ZA</strong>, <strong class="text-foreground">JO</strong>, and <strong class="text-foreground">XU</strong> let you place a single tile on a premium square while forming a valid word parallel to your main play.</p>
-    <p><strong>4. Play defensively when behind:</strong> Close down Triple Word squares with smaller words. Avoid opening up parallel rows near your opponent's high-value tiles.</p>
-    <p><strong>5. Save your blanks for Q and Z — not X:</strong> <strong class="text-foreground">XO</strong> is a valid 2-letter word, so you don't <em>need</em> a blank for X. Save your blank for when you truly need it — like playing <strong class="text-foreground">QUIZ</strong> without a U.</p>
-  </div>
-
-  <h2 class="page-h2">Scrabble Dictionaries: What's the Difference?</h2>
-  <div class="page-body">
-    <div class="grid gap-3">
-      {DICTIONARIES.map((dict) => (
-        <div class="p-4 rounded-xl border border-border bg-background">
-          <div class="flex items-start gap-3">
-            <div class="shrink-0 px-2 py-0.5 bg-primary/10 text-primary text-xs font-bold rounded">{dict.name}</div>
-            <div>
-              <p class="font-semibold text-foreground text-sm">{dict.full} — {dict.region}</p>
-              <p class="text-xs text-muted-foreground mt-1">{dict.description}</p>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-    <p class="mt-4">For casual home games, any standard English dictionary works fine. For tournament play, make sure you know which word list your tournament uses.</p>
-  </div>
-
-  <h2 class="page-h2">The Highest Scoring Scrabble Word Ever Played</h2>
-  <div class="page-body">
-    <p>The highest-scoring single word in official Scrabble history is <strong class="text-foreground">CAZIQUES</strong>, played by player Karl Hicks in a 1992 tournament. Using the letters C-A-Z-I-Q-U-E-S on a Triple Word score square, this single play scored an astonishing <strong class="text-foreground">1,549 points</strong>.</p>
-    <p>Other legendary high-scoring words include <strong class="text-foreground">OXYPHENBUTAZONE</strong> (1,418 pts), <strong class="text-foreground">PNEUMONOULTRAMICROSCOPICS</strong> (1,410 pts), and <strong class="text-foreground">QUIXOTRIES</strong> (1,198 pts). In casual games, a well-placed 200-300 point word is already exceptional.</p>
-    <p>Use our <a href="/word-unscrambler/" class="text-primary hover:underline">word unscrambler</a> to find your own high-scoring plays!</p>
-  </div>
-
-  <h2 class="page-h2">Related Word Game Tools</h2>
-  <div class="page-body">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {[
-        { name: 'Word Cookies', href: '/word-cookies/', icon: '🍪' },
-        { name: 'Words With Friends', href: '/words-with-friends/', icon: '📱' },
-        { name: 'Jumble Solver', href: '/jumble-solver/', icon: '📰' },
-        { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
-      ].map((tool) => (
-        <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
-          <span class="text-xl">{tool.icon}</span>
-          <span class="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{tool.name}</span>
-        </a>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Frequently Asked Questions</h2>
-  <div class="space-y-3">
-    {faqs.map((faq) => (
-      <details class="faq-details">
-        <summary class="faq-summary">
-          <span class="font-semibold text-foreground text-[15px]">{faq.question}</span>
-          <span class="faq-icon">+</span>
-        </summary>
-        <div class="faq-body">
-          <p>{faq.answer}</p>
-        </div>
-      </details>
-    ))}
-  </div>
-  <InternalLinks />
-</div>
-<SeoSchemaBlocks faqs={faqs} howToSteps={howToSteps} />
-</div>
-</div>
-</Layout>
+</RackGuide>

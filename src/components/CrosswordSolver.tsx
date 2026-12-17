@@ -1,246 +1,178 @@
-"use client";
+import { useRef, useState } from 'react';
+import { rankDictionary } from '@/lib/letter-puzzles';
 
-import { useState, useCallback } from "react";
-import { getScrabbleScore } from "@/lib/unscramble";
+const lengths = Array.from({ length: 14 }, (_, i) => i + 2);
+const perPage = 30;
 
-interface CrosswordResult {
-  word: string;
-  score: number;
-}
-
-function solveCrossword(
-  pattern: string,
-  includeLetters: string,
-  excludeLetters: string,
-  wordList: string[]
-): CrosswordResult[] {
-  const normalized = pattern.toLowerCase().replace(/[^a-z_]/g, "");
-  const included = includeLetters.toLowerCase().replace(/[^a-z]/g, "").split("").filter(Boolean);
-  const excluded = excludeLetters.toLowerCase().replace(/[^a-z]/g, "").split("").filter(Boolean);
-
-  const results: CrosswordResult[] = [];
-  for (const word of wordList) {
-    if (word.length !== normalized.length) continue;
-
-    let matches = true;
-    for (let i = 0; i < normalized.length; i++) {
-      if (normalized[i] !== "_" && normalized[i] !== word[i]) {
-        matches = false;
-        break;
-      }
-    }
-    if (!matches) continue;
-
-    for (const letter of excluded) {
-      if (word.includes(letter)) { matches = false; break; }
-    }
-    if (!matches) continue;
-
-    for (const letter of included) {
-      if (!word.includes(letter)) { matches = false; break; }
-    }
-    if (!matches) continue;
-
-    results.push({ word, score: getScrabbleScore(word) });
+function parseCrossings(pattern: string, length: number, include: string, exclude: string) {
+  const slots = pattern.replace(/\s/g, '').toLowerCase().replace(/[?.]/g, '_') || '_'.repeat(length);
+  if (!/^[a-z_]{2,15}$/.test(slots)) throw new Error('Enter 2–15 positions using A–Z and one _ or ? per unknown letter.');
+  const required = include.toLowerCase().replace(/[\s,]/g, '');
+  const omitted = exclude.toLowerCase().replace(/[\s,]/g, '');
+  if (/[^a-z]/.test(required + omitted)) throw new Error('Use A–Z in the letter filters.');
+  if (required.length > slots.length) throw new Error('There are more required letters than squares.');
+  if ([...omitted].some(c => slots.includes(c) || required.includes(c))) {
+    throw new Error('A required letter is also excluded. Check your crossing letters and filters.');
   }
-
-  results.sort((a, b) => b.score - a.score);
-  return results;
+  // Positive counts refer to the entire answer, including known positions.
+  const minimum = new Map<string, number>();
+  for (const c of required) minimum.set(c, (minimum.get(c) ?? 0) + 1);
+  const fixed = [...slots].map((c, i) => ({ c, i })).filter(({ c }) => c !== '_');
+  const forbidden = [...new Set(omitted)];
+  return {
+    length: slots.length,
+    matches(word: string) {
+      if (word.length !== slots.length || fixed.some(({ c, i }) => word[i] !== c)) return false;
+      if (forbidden.some(c => word.includes(c))) return false;
+      for (const [c, count] of minimum) {
+        if (word.split(c).length - 1 < count) return false;
+      }
+      return true;
+    },
+  };
 }
 
-function loadWordsByLength(len: number): Promise<string[]> {
-  return fetch(`/data/words_${len}.json`).then((r) => r.ok ? r.json() : []).catch(() => []);
+async function loadWords(size: number, signal: AbortSignal) {
+  async function get(prefix: string): Promise<string[]> {
+    const response = await fetch(`/data/words_${prefix}${size}.json`, { signal });
+    if (!response.ok) throw new Error('Word list unavailable');
+    const words = await response.json();
+    if (!Array.isArray(words)) throw new Error('Invalid word list');
+    return words;
+  }
+  const [common, all] = await Promise.all([get('common_'), get('')]);
+  return rankDictionary(common, all);
 }
 
 export default function CrosswordSolver() {
-  const [pattern, setPattern] = useState("");
-  const [includeLetters, setIncludeLetters] = useState("");
-  const [excludeLetters, setExcludeLetters] = useState("");
-  const [results, setResults] = useState<CrosswordResult[]>([]);
+  const [pattern, setPattern] = useState('');
+  const [length, setLength] = useState(5);
+  const [include, setInclude] = useState('');
+  const [exclude, setExclude] = useState('');
+  const [results, setResults] = useState<string[] | null>(null);
+  const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [searched, setSearched] = useState(false);
-  const [wordLength, setWordLength] = useState(5);
-  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState('');
+  const [copyStatus, setCopyStatus] = useState('');
+  const request = useRef<AbortController | null>(null);
+  const dictionary = useRef(new Map<number, string[]>());
+  const patternLength = pattern.replace(/\s/g, '').length;
+  const pages = Math.ceil((results?.length ?? 0) / perPage);
 
-  const lengthOptions = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  function clearResults() {
+    request.current?.abort();
+    setLoading(false);
+    setPage(0);
+    setResults(null);
+    setError('');
+    setCopyStatus('');
+  }
 
-  const handleSolve = useCallback(async () => {
-    const cleanPattern = pattern.toLowerCase().replace(/[^a-z_]/g, "");
-    const targetLen = cleanPattern.replace(/_/g, "").length > 0 ? cleanPattern.replace(/_/g, "").length : wordLength;
-
-    // If pattern has letters without underscores, use that length
-    const patternLetters = cleanPattern.replace(/_/g, "");
-    const effectiveLen = patternLetters.length > 0 ? cleanPattern.length : wordLength;
-
-    setLoading(true);
-    setSearched(true);
+  async function solve() {
+    clearResults();
+    let query: ReturnType<typeof parseCrossings>;
     try {
-      const words = await loadWordsByLength(effectiveLen);
-      const r = solveCrossword(pattern, includeLetters, excludeLetters, words);
-      setResults(r);
+      query = parseCrossings(pattern, length, include, exclude);
+    } catch (e) {
+      setError((e as Error).message);
+      return;
+    }
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
+    setLoading(true);
+    try {
+      const words = dictionary.current.get(query.length) ?? await loadWords(query.length, signal);
+      if (signal.aborted) return;
+      dictionary.current.set(query.length, words);
+      setResults(words.filter(query.matches));
+    } catch {
+      if (!signal.aborted) setError('Could not load the English word list. Please try again.');
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
-  }, [pattern, includeLetters, excludeLetters, wordLength]);
+  }
 
-  const handleReset = () => {
-    setPattern("");
-    setIncludeLetters("");
-    setExcludeLetters("");
-    setResults([]);
-    setSearched(false);
-  };
-
-  const handlePatternKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") handleSolve();
-  };
-
-  const copyResults = () => {
-    const text = results.map((r) => r.word).join("\n");
-    if (text) {
-      navigator.clipboard.writeText(text).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      });
+  async function copyResults() {
+    if (!results?.length) return;
+    const active = request.current;
+    try {
+      await navigator.clipboard.writeText(results.join('\n'));
+      if (active === request.current && !active?.signal.aborted) setCopyStatus('Copied');
+    } catch {
+      if (active === request.current && !active?.signal.aborted) setCopyStatus('Copy unavailable');
     }
-  };
+  }
 
   return (
     <div className="crossword-solver">
-      <div className="tool-form-card rounded-lg border border-border bg-card p-6 mb-6">
-        <div className="mb-6">
-          <label htmlFor="crossword-pattern" className="block text-sm font-semibold text-foreground mb-2">
-            Letter Pattern (use _ for unknown letters)
+      <form className="tool-form-row" autoComplete="off" onSubmit={e => { e.preventDefault(); void solve(); }}>
+        <div className="grid sm:grid-cols-3 gap-3">
+          <label className="sm:col-span-2 min-w-0 text-sm font-medium" htmlFor="crossword-pattern">
+            Letter pattern
+            <input id="crossword-pattern" className="input-lg block mt-1" type="text" value={pattern}
+              onChange={e => { setPattern(e.target.value); clearResults(); }} spellCheck={false}
+              placeholder="e.g. _A__E" autoCapitalize="characters" />
           </label>
-          <input
-            id="crossword-pattern"
-            type="text"
-            value={pattern}
-            onChange={(e) => setPattern(e.target.value.toLowerCase().replace(/[^a-z_]/g, ""))}
-            onKeyDown={handlePatternKeyDown}
-            className="input text-center text-2xl font-mono tracking-widest uppercase"
-            placeholder="e.g. _A_E or CROS_"
-            maxLength={15}
-            autoComplete="off"
-          />
-          <p className="tool-helper-text text-xs text-muted-foreground text-center mt-2">
-            Enter known letters. Use underscore (_) for each unknown letter.
-          </p>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-3 mb-6">
-          <div>
-            <label htmlFor="word-length" className="block text-sm font-semibold text-foreground mb-1">
-              Word Length
-            </label>
-            <select
-              id="word-length"
-              value={wordLength}
-              onChange={(e) => setWordLength(Number(e.target.value))}
-              className="input"
-            >
-              {lengthOptions.map((n) => (
-                <option key={n} value={n}>{n} letters</option>
-              ))}
+          <label className="min-w-0 text-sm font-medium" htmlFor="word-length">
+            Word length
+            <select id="word-length" value={patternLength || length} disabled={patternLength > 0}
+              className="input-lg block mt-1" onChange={e => { setLength(Number(e.target.value)); clearResults(); }}>
+              {patternLength > 0 && !lengths.includes(patternLength) && <option value={patternLength}>2–15 only</option>}
+              {lengths.map(n => <option key={n} value={n}>{n} letters</option>)}
             </select>
-          </div>
-          <div>
-            <label htmlFor="include-letters" className="block text-sm font-semibold text-foreground mb-1">
-              Include Letters
-            </label>
-            <input
-              id="include-letters"
-              type="text"
-              value={includeLetters}
-              onChange={(e) => setIncludeLetters(e.target.value.replace(/[^a-z]/gi, "").toLowerCase())}
-              className="input"
-              placeholder="e.g. aet"
-              maxLength={26}
-              autoComplete="off"
-            />
-          </div>
-          <div>
-            <label htmlFor="exclude-letters" className="block text-sm font-semibold text-foreground mb-1">
-              Exclude Letters
-            </label>
-            <input
-              id="exclude-letters"
-              type="text"
-              value={excludeLetters}
-              onChange={(e) => setExcludeLetters(e.target.value.replace(/[^a-z]/gi, "").toLowerCase())}
-              className="input"
-              placeholder="e.g. bcd"
-              maxLength={26}
-              autoComplete="off"
-            />
-          </div>
+          </label>
         </div>
-
-        <div className="flex gap-3">
-          <button type="button" className="btn btn-primary flex-1" onClick={handleSolve} disabled={loading}>
-            {loading ? <><span className="spinner mr-2" />Searching…</> : "Find Words"}
-          </button>
-          <button type="button" className="btn" onClick={handleReset}>Reset</button>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The pattern sets the length. Leave it empty to choose a length instead.
+        </p>
+        <div className="grid sm:grid-cols-2 gap-3 mt-4">
+          <label className="min-w-0 text-sm font-medium" htmlFor="include-letters">
+            Include letters
+            <input className="input-lg block mt-1" id="include-letters" type="text" value={include}
+              onChange={e => { setInclude(e.target.value); clearResults(); }} spellCheck={false} placeholder="PP for two Ps" />
+          </label>
+          <label className="min-w-0 text-sm font-medium" htmlFor="exclude-letters">
+            Exclude letters
+            <input className="input-lg block mt-1" id="exclude-letters" type="text" value={exclude}
+              onChange={e => { setExclude(e.target.value); clearResults(); }} spellCheck={false} placeholder="e.g. R S" />
+          </label>
         </div>
-      </div>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button className="btn btn-primary grow" type="submit" disabled={loading}>{loading ? 'Searching…' : 'Find Words'}</button>
+          <button className="btn" type="button" onClick={() => {
+            clearResults(); setPattern(''); setInclude(''); setExclude(''); setLength(5);
+          }}>Reset</button>
+        </div>
+        {error && <p className="mt-3 font-semibold text-sm" role="alert">{error}</p>}
+      </form>
 
-      {searched && (
-        <div className="mb-8">
-          <div className="tool-results-head flex items-center justify-between mb-4">
-            <h2 className="tool-results-title text-2xl font-bold">
-              {results.length} word{results.length !== 1 ? "s" : ""} found
+      {results && (
+        <section className="mt-5">
+          <div className="flex gap-3 flex-wrap items-center justify-between mb-3">
+            <h2 className="tool-results-title font-bold" role="status">
+              {results.length.toLocaleString('en-US')} {results.length === 1 ? 'word' : 'words'} found
             </h2>
-            {results.length > 0 && (
-              <button type="button" className="btn" onClick={copyResults}>
-                {copied ? "Copied!" : "Copy all"}
-              </button>
-            )}
+            {results.length > 0 && <button className="btn" type="button" onClick={copyResults}>{copyStatus || 'Copy all'}</button>}
           </div>
-
-          {results.length === 0 && !loading && (
-            <p className="tool-empty-state text-muted-foreground text-center py-8">
-              No words match your pattern. Try adjusting your letters or length.
-            </p>
-          )}
-
-          {results.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 fade-in">
-              {results.map((r) => (
-                <div
-                  key={r.word}
-                  className="result-card tool-result-card p-4 rounded-lg border border-border bg-card text-center cursor-pointer"
-                  title={`Score: ${r.score}`}
-                >
-                  <span className="font-bold uppercase text-lg tracking-wide text-foreground">{r.word}</span>
-                  <span className="block text-xs text-muted-foreground mt-1">{r.score} pts</span>
-                </div>
+          {results.length === 0 ? (
+            <p className="tool-empty-state">Try replacing an uncertain crossing with ? or removing a letter filter.</p>
+          ) : (
+            <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 list-none p-0">
+              {results.slice(page * perPage, (page + 1) * perPage).map(word => (
+                <li key={word} className="tool-result-card rounded-lg border border-border bg-muted text-center p-2 font-medium break-all">{word}</li>
               ))}
+            </ul>
+          )}
+          {pages > 1 && (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
+              <button type="button" className="btn" disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
+              <span role="status">Page {page + 1} of {pages}</span>
+              <button type="button" className="btn" disabled={page + 1 === pages} onClick={() => setPage(page + 1)}>Next</button>
             </div>
           )}
-        </div>
+        </section>
       )}
-
-      <div className="tool-info-card rounded-lg border border-border bg-card p-6">
-        <h2 className="tool-info-title text-xl font-bold mb-4 text-foreground">Pattern Examples</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-background">
-            <code className="text-lg font-mono font-bold text-foreground">_ A _ _ E</code>
-            <span className="text-sm text-muted-foreground">5-letter word with A and E</span>
-          </div>
-          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-background">
-            <code className="text-lg font-mono font-bold text-foreground">C R O S _</code>
-            <span className="text-sm text-muted-foreground">Starts with "CROS"</span>
-          </div>
-          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-background">
-            <code className="text-lg font-mono font-bold text-foreground">_ _ _ _ _</code>
-            <span className="text-sm text-muted-foreground">Any 5-letter word</span>
-          </div>
-          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-background">
-            <code className="text-lg font-mono font-bold text-foreground">S _ _ _ S</code>
-            <span className="text-sm text-muted-foreground">Starts and ends with S</span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

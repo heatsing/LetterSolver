@@ -1,123 +1,47 @@
 ---
-import Layout from '@/layouts/Layout.astro';
+import WordLookupPage from '@/components/WordLookupPage.astro';
 import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/word-solver',
-  'Word Solver - Find Any Word from Letters | Letter Solver',
-  'Free word solver: enter your letters to find every valid word, sorted by score. Works for Scrabble, Wordle, anagrams, and crossword solving.'
+  '/word-solver/',
+  'Word Solver for Missing Letters and Patterns',
+  'Enter known letters in their exact positions and mark each gap with ? or _. Match a word pattern alone or narrow it down with a set of available letters.'
 );
-
 ---
 
-<Layout meta={meta} fullBleed={true}>
-  <div class="tool-page-skin">
-    <section class="tool-hero">
-      <div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Word Solver</h1>
-        <p class="page-body">Type your letters and instantly find every valid word you can make. Supports up to 3 wildcards (? or space).</p>
+<WordLookupPage
+  meta={meta}
+  heading="Word Solver for Missing Letters"
+  intro="Type the letters you know in order. Use ? or _ for each empty space. You can search with just a pattern, even if you have no rack."
+>
+  <Fragment slot="tool">
+    <UnscrambleTool client:load mode="pattern" />
+  </Fragment>
 
-        <div class="page-tool-card">
-          <UnscrambleTool client:load />
-        </div>
-      </div>
-    </section>
-
-    <div class="tool-content">
-      <AdSense />
-
-      <article class="page-wrapper space-y-9">
-        <section class="page-body">
-          <h2 class="page-h2">Word Solver</h2>
-          <p>Looking for the best <strong>Word Solver</strong> to help you win at Scrabble, Words With Friends, Wordle, crosswords, and other word games? Our advanced word finder helps you quickly turn scrambled letters into valid words, making it easier to discover high-scoring combinations and solve difficult puzzles in seconds.</p>
-          <p>Simply enter your letters, choose optional filters like word length or starting patterns, and instantly generate matching word results. Whether you're searching for short everyday words or complex vocabulary, our Word Solver gives you smarter possibilities for every move.</p>
-        </section>
-
-        <section class="page-body">
-          <h2 class="page-h2">What Is a Word Solver?</h2>
-          <p>A <strong>Word Solver</strong> is an online tool designed to create words from mixed or scrambled letters. It helps players find valid word combinations for popular word games and vocabulary puzzles.</p>
-          <p>Instead of spending time manually rearranging letters, the solver automatically scans thousands of dictionary words to generate accurate results instantly. This makes it perfect for:</p>
-          <ul>
-            <li>Scrabble</li>
-            <li>Words With Friends</li>
-            <li>Wordle</li>
-            <li>Crossword puzzles</li>
-            <li>Anagram games</li>
-            <li>Word cookies and daily puzzles</li>
-          </ul>
-          <p>Whether you're a beginner learning new vocabulary or a competitive player chasing high scores, a word finder can dramatically improve your gameplay experience.</p>
-        </section>
-
-        <section class="page-body">
-          <h2 class="page-h2">Why Use a Word Solver?</h2>
-          <p>Word games often become challenging when you're stuck with difficult letter combinations or limited board options. Using a <strong>Word Solver</strong> helps you uncover hidden opportunities and improve your strategy.</p>
-          <h3 class="text-2xl font-bold text-foreground">Benefits of Using a Word Finder</h3>
-          <ul>
-            <li>Find words faster</li>
-            <li>Discover high-scoring plays</li>
-            <li>Improve your vocabulary naturally</li>
-            <li>Solve difficult anagrams instantly</li>
-            <li>Save time during competitive games</li>
-            <li>Learn new word combinations and patterns</li>
-          </ul>
-          <p>A single strong word can completely change the outcome of a game. Longer words, rare letter combinations, and strategic placements can help maximize your score and open up better moves on the board.</p>
-        </section>
-
-        <section class="page-body">
-          <h2 class="page-h2">How To Use the Word Solver</h2>
-          <p>Using our tool is quick and simple:</p>
-          <h3 class="text-2xl font-bold text-foreground">Step 1: Enter Your Letters</h3>
-          <p>Type the letters you currently have into the search box.</p>
-          <h3 class="text-2xl font-bold text-foreground">Step 2: Apply Filters</h3>
-          <p>You can narrow your search by:</p>
-          <ul>
-            <li>Word length</li>
-            <li>Starting letters</li>
-            <li>Ending letters</li>
-            <li>Included patterns</li>
-            <li>Wildcard letters</li>
-          </ul>
-          <h3 class="text-2xl font-bold text-foreground">Step 3: Generate Results</h3>
-          <p>Click the search button to instantly view matching words and possible combinations.</p>
-          <p>For example, entering the letters <strong>CIUTJSE</strong> may generate results such as:</p>
-          <ul>
-            <li>JUSTICE</li>
-            <li>JUICES</li>
-            <li>CUTIES</li>
-            <li>JESUIT</li>
-            <li>SUITE</li>
-            <li>JEST</li>
-          </ul>
-          <p>These suggestions help you find the strongest possible play for your current game situation.</p>
-        </section>
-
-        <section class="page-body">
-          <h2 class="page-h2">Word Solver for Scrabble and Words With Friends</h2>
-          <p>Our <strong>Scrabble Word Finder</strong> and <strong>Words With Friends Solver</strong> are optimized to help players discover valid dictionary words accepted in popular word games. From short tactical plays to advanced vocabulary, the tool helps maximize points while improving your understanding of word patterns.</p>
-          <p>Whether you're trying to use difficult letters like Q, X, Z, or J, or searching for long bonus words, our solver helps reveal combinations you may never notice on your own.</p>
-        </section>
-
-        <section class="page-body">
-          <h2 class="page-h2">Improve Your Vocabulary While Playing</h2>
-          <p>One of the best things about using a Word Solver is that it naturally helps expand your vocabulary. As you discover new words and combinations, you'll begin recognizing patterns, prefixes, suffixes, and uncommon letter arrangements more easily.</p>
-          <p>Over time, this can improve:</p>
-          <ul>
-            <li>Spelling skills</li>
-            <li>Word recognition</li>
-            <li>Puzzle-solving ability</li>
-            <li>Language confidence</li>
-            <li>Strategic thinking in word games</li>
-          </ul>
-        </section>
-
-        <section class="page-body">
-          <h2 class="page-h2">Find Better Words Faster</h2>
-          <p>From casual puzzle fans to competitive word game enthusiasts, our Word Solver is designed to help everyone play smarter. Whether you're solving a daily crossword, searching for anagrams, or finding the perfect Scrabble move, our tool gives you fast, accurate, and reliable results every time.</p>
-          <p>Stop guessing and start discovering better words instantly.</p>
-        </section>
-      </article>
-    </div>
-  </div>
-</Layout>
+  <h2>How to solve the pattern <code>?R?NE</code></h2>
+  <p>
+    The pattern <code>?R?NE</code> has five spaces. R belongs in the second position,
+    N in the fourth and E in the fifth. The first and third letters are unknown.
+    These examples show how each new clue changes the matches.
+  </p>
+  <table aria-label="Narrowing a pattern using crossing letters">
+    <thead><tr><th scope="col">Pattern</th><th scope="col">What you know</th><th scope="col">Possible matches</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>?R?NE</code></th><td>Three fixed letters</td><td>BRINE, CRANE, DRONE</td></tr>
+      <tr><th scope="row"><code>?RONE</code></th><td>The middle letter is O</td><td>DRONE, PRONE</td></tr>
+      <tr><th scope="row"><code>DRONE</code></th><td>D completes the word</td><td>DRONE</td></tr>
+    </tbody>
+  </table>
+  <h2>What if I know the clue too?</h2>
+  <p>
+    “A small unmanned aircraft” points to DRONE. The solver checks spelling and position.
+    Use the meaning of the clue to choose among the matches, or try the
+    <a href="/crossword-solver/">crossword solver</a>.
+  </p>
+  <p>
+    For letters that belong somewhere else, use the <a href="/wordle-solver/">Wordle solver</a>.
+    For guesses already ruled out, try the <a href="/hangman-solver/">Hangman solver</a>.
+    See <a href="/dictionary/">which spellings are included</a>.
+  </p>
+</WordLookupPage>

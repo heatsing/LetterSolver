@@ -1,169 +1,54 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import UnscrambleTool from '@/components/UnscrambleTool';
-import AdSense from '@/components/AdSense.astro';
-import InternalLinks from '@/components/InternalLinks.astro';
-import SeoSchemaBlocks from '@/components/SeoSchemaBlocks.astro';
+import RackGuide from '@/components/RackGuide.astro';
 import { getMeta } from '@/lib/meta';
 
 const meta = getMeta(
-  '/scrabble-go',
-  'Scrabble Go Cheat - Find Highest Scoring Words | Letter Solver',
-  'Free Scrabble Go cheat: enter your tiles and find every valid word sorted by score. Get the highest-scoring plays and dominate your opponents.'
+  '/scrabble-go/',
+  'Scrabble GO Word Finder for Racks & Blanks',
+  'Turn a Scrabble GO rack into word ideas for Classic mode. Add a board tile, test a blank and see how to spot an eight-letter bingo from seven tiles.'
 );
-
-const howToSteps = [
-  { name: 'Enter your tiles', text: 'Type all the letters from your Scrabble Go rack into the search box.' },
-  { name: 'Find all valid words', text: 'Results are sorted by Scrabble score automatically. The highest-scoring words appear at the top.' },
-  { name: 'Look for Bingos', text: 'Watch for 7-letter words — using all 7 tiles earns a 50-point Bingo bonus.' },
-  { name: 'Check premium squares', text: 'When placing words on the board, aim for Triple Word (TW) and Double Word (DW) squares to maximize your score.' },
-];
-
 const faqs = [
   {
-    question: 'What is Scrabble Go and how is it different from classic Scrabble?',
-    answer: 'Scrabble Go is the official mobile version of Scrabble, developed by Scopely and released in 2020. While the core gameplay (forming words on a 15×15 grid with tile values and premium squares) is the same as classic Scrabble, Scrabble Go adds social features, daily challenges, tournaments, and a league/ranking system.',
+    question: 'Can I import a screenshot from Scrabble GO?',
+    answer: 'Type the tiles from your phone into the finder. It works from the letters you supply and has no connection to your game account.',
   },
   {
-    question: 'How does the Scrabble Go cheat tool work?',
-    answer: 'Enter the letters from your Scrabble Go rack and our solver finds every valid English word you can make from those letters, sorted by point value. The highest-scoring words appear at the top.',
+    question: 'Why does the app show a different score?',
+    answer: 'The finder adds the face values of the letters and assigns zero to any blank you use. The app also knows your placement, the bonus squares, the other words formed and whether you used the full rack.',
   },
   {
-    question: 'Does the Scrabble Go cheat work for the daily challenges?',
-    answer: 'Yes. Scrabble Go\'s daily challenges often have specific rules or letter distributions. Our cheat works with any letter set, so you can use it for daily challenges, tournaments, or any game mode.',
+    question: 'Why did Scrabble GO reject a suggestion?',
+    answer: 'Check the words formed in both directions and the dictionary selected in your game. The English search here uses ENABLE1 with a few additional entries. The dictionary inside the app decides the play.',
   },
-  {
-    question: 'What are the best Scrabble Go opening words?',
-    answer: 'The best Scrabble Go opening words maximize vowel-consonant balance. Strong openers include <strong class="text-foreground">ADIEU</strong> (4 vowels, 5 letters), <strong class="text-foreground">AUDIO</strong>, <strong class="text-foreground">RAISE</strong>, <strong class="text-foreground">STARE</strong>, and <strong class="text-foreground">SOVRAN</strong>.',
-  },
-  {
-    question: 'How do I get the Bingo bonus in Scrabble Go?',
-    answer: 'Playing all 7 tiles in a single word earns a 50-point Bingo bonus — identical to classic Scrabble. To find Bingo candidates, run your full 7-tile rack through our solver and look for any 7-letter word.',
-  },
-  {
-    question: 'Is using a Scrabble Go cheat considered cheating?',
-    answer: 'Not at all. A word finder is a vocabulary tool — it shows you words that are already in the dictionary. Think of it like using a dictionary when you\'re unsure of a spelling. Our tool helps you learn new words (every unfamiliar word is a vocabulary lesson), find plays you\'d never have spotted otherwise, and improve your overall word skills.',
-  },
-];
-
-const TILE_VALUES = [
-  { letters: 'A, E, I, O, U, L, N, S, T, R', value: 1 },
-  { letters: 'D, G', value: 2 },
-  { letters: 'B, C, M, P', value: 3 },
-  { letters: 'F, H, V, W, Y', value: 4 },
-  { letters: 'K', value: 5 },
-  { letters: 'J, X', value: 8 },
-  { letters: 'Q, Z', value: 10 },
 ];
 ---
-
-<Layout meta={meta} fullBleed={true}>
-<div class="tool-page-skin">
-<section class="tool-hero">
-<div class="tool-hero-inner page-wrapper">
-<h1 class="page-h1">Scrabble Go Cheat</h1>
-  <p class="page-body">Enter your Scrabble Go tiles and find every valid word, sorted by score. Get the highest-scoring play every turn.</p>
-
-  <div class="page-tool-card">
-    <UnscrambleTool client:load />
-  </div>
-</div>
-</section>
-
-<div class="tool-content">
-<AdSense />
-
-<div class="page-wrapper">
-  <h2 class="page-h2">What is Scrabble Go?</h2>
+<RackGuide
+  meta={meta} heading="Scrabble GO Word Finder" mode="scrabble" faqs={faqs}
+  intro="Copy your tiles from a Classic match into the rack. Type ? for a blank and put any letter already on the board in the separate board field."
+>
+  <h2 class="page-h2">A seven-tile play through an existing E</h2>
   <div class="page-body">
-    <p><a href="https://scrabblego.hasbro.com/" target="_blank" rel="noopener" class="text-primary hover:underline font-medium">Scrabble Go</a> is the official mobile adaptation of the classic Scrabble board game, developed by Scopely in partnership with Hasbro. Launched in 2020, it quickly became one of the most popular mobile word games.</p>
-    <p>The core gameplay mirrors classic Scrabble: form words on a 15×15 grid, each letter has a point value, and premium squares (double/triple letter and word) multiply scores. Where Scrabble Go differs is in its social and competitive features — league rankings, tournaments, daily challenges, collectible trophies, and a progression system.</p>
-    <p>Our Scrabble Go cheat tool works with any letter set from the game, helping you find the highest-scoring plays.</p>
+    <p>Suppose you have <strong>MASTER?</strong> on your phone. There is an E on the board with one open square to its left and six to its right.</p>
+    <ol class="list-decimal space-y-2">
+      <li>Enter <strong>MASTER?</strong> as your rack and <strong>E</strong> as the board letter.</li>
+      <li>Set both length limits to <strong>8</strong> and enter <strong>TE</strong> under <strong>More filters → Starts with</strong>.</li>
+      <li>Try <strong>TEAMSTER</strong>. Its second letter is the E already on the board. Use the blank for one of the two Ts.</li>
+    </ol>
+    <p class="mt-4">
+      The letters contribute <strong>9 points</strong> with that blank. Since all seven rack tiles go down,
+      the <a href="https://scopely.helpshift.com/hc/en/28-scrabble-go/faq/3449-bingo-words/">Scrabble GO bingo bonus</a>
+      adds 50, bringing the example to <strong>59</strong> before premium squares and crossings.
+    </p>
   </div>
-
-  <h2 class="page-h2">Scrabble Go Tile Values</h2>
+  <h2 class="page-h2">Choose where the blank goes</h2>
   <div class="page-body">
-    <p>Scrabble Go uses the same tile values as classic Scrabble. Here's the reference:</p>
+    <p>
+      TEAMSTER has Ts in positions one and six. If one of those spots is a double-letter square,
+      put your printed T there and assign the blank to the other spot. The printed T earns the extra point.
+    </p>
+    <p>
+      For a rack with no board letters, browse <a href="/seven-letter-words/">seven-letter words</a>.
+      For a quick reference while scoring, use the <a href="/scrabble/">Scrabble tile chart</a>.
+    </p>
   </div>
-  <div class="page-tool-card">
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-border">
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Points</th>
-            <th class="text-left py-2 px-3 font-semibold text-foreground">Letters</th>
-          </tr>
-        </thead>
-        <tbody>
-          {TILE_VALUES.map((row, i) => (
-            <tr class={i % 2 === 0 ? 'bg-muted/30' : ''}>
-              <td class="py-2 px-3 font-bold text-foreground">{row.value}</td>
-              <td class="py-2 px-3 text-muted-foreground font-mono tracking-wider">{row.letters}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <h2 class="page-h2">How to Use the Scrabble Go Solver</h2>
-  <div class="page-tool-card">
-    <div class="space-y-5">
-      {howToSteps.map((step, i) => (
-        <div class="flex gap-4">
-          <div class="shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">{i + 1}</div>
-          <div>
-            <h3 class="font-semibold text-foreground mb-1">{step.name}</h3>
-            <p class="text-sm text-muted-foreground">{step.text}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Scrabble Go Strategy Tips</h2>
-  <div class="page-body">
-    <p><strong>1. Hunt for Bingos every turn:</strong> Using all 7 tiles in one play earns a 50-point Bingo bonus. Every time you get a full rack, run it through our solver and look for 7-letter words.</p>
-    <p><strong>2. Master high-value 2-letter words:</strong> Words like <strong class="text-foreground">QI</strong>, <strong class="text-foreground">XI</strong>, <strong class="text-foreground">ZA</strong>, <strong class="text-foreground">JO</strong>, <strong class="text-foreground">XU</strong>, and <strong class="text-foreground">ZO</strong> let you play a single tile on a premium square.</p>
-    <p><strong>3. Save high-value tiles for premium squares:</strong> Q (10 pts), Z (10 pts), X (8 pts), and J (8 pts) should almost never be played on neutral spaces.</p>
-    <p><strong>4. Use parallel plays to score twice:</strong> When you place a word perpendicular to an existing word, every intersecting tile creates a new word in the perpendicular direction.</p>
-    <p><strong>5. Watch your vowel-consonant balance:</strong> Aim for 3-4 vowels and 3-4 consonants in a 7-tile rack.</p>
-  </div>
-
-  <h2 class="page-h2">Related Word Game Tools</h2>
-  <div class="page-body">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {[
-        { name: 'Scrabble (Classic)', href: '/scrabble/', icon: '🎲' },
-        { name: 'Words With Friends', href: '/words-with-friends/', icon: '📱' },
-        { name: 'Wordfeud', href: '/wordfeud/', icon: '🎮' },
-        { name: 'Word Unscrambler', href: '/word-unscrambler/', icon: '🔤' },
-      ].map((tool) => (
-        <a href={tool.href} class="flex items-center gap-2 p-3 rounded-xl border border-border bg-background hover:border-primary/50 hover:shadow-sm transition-all group">
-          <span class="text-xl">{tool.icon}</span>
-          <span class="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{tool.name}</span>
-        </a>
-      ))}
-    </div>
-  </div>
-
-  <h2 class="page-h2">Frequently Asked Questions</h2>
-  <div class="space-y-3">
-    {faqs.map((faq) => (
-      <details class="faq-details">
-        <summary class="faq-summary">
-          <span class="font-semibold text-foreground text-[15px]" set:html={faq.question} />
-          <span class="faq-icon">+</span>
-        </summary>
-        <div class="faq-body">
-          <p set:html={faq.answer} />
-        </div>
-      </details>
-    ))}
-  </div>
-  <InternalLinks />
-</div>
-</div>
-</div>
-<SeoSchemaBlocks faqs={faqs} howToSteps={howToSteps} />
-</Layout>
+</RackGuide>
