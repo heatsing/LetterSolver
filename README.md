@@ -36,7 +36,7 @@ npm run build     # builds dict + Astro → dist/
 npm run preview   # serve dist/
 ```
 
-- **Dictionary**: Put `words.txt` (one word per line) in the project root, or leave it out to use the built-in sample. Run `npm run build:dict` to regenerate `public/data/words_*.json`. For a much larger 2–10 letter dictionary, run once (with network): `npx tsx scripts/download-words-alpha.ts` to fetch a public word list into `words_alpha.txt`; the build will merge it automatically. Use `SKIP_REMOTE_DICT=1` to skip network fetch and use only `words.txt` plus optional `words_alpha.txt` or the bundled subset.
+- **Dictionary**. The build verifies the checked-in 2–15 letter lists and generates game lists from `data/enable1.txt.gz`. See [word list credits](public/data/ATTRIBUTION.md) for sources.
 
 ## 📦 Deployment
 
@@ -52,7 +52,7 @@ Deploy the root Astro project to **Netlify**. The repository is connected to Net
 
 Use the repository root for both the base and package directory settings; the `astro/` folder is a historical subproject. This site uses static output and needs no Netlify adapter. `NPM_FLAGS=--include=dev` keeps the build tools available during dependency installation.
 
-Optional build environment variables are `PUBLIC_ADSENSE_CLIENT` and `PUBLIC_ADSENSE_SLOT`. Keep `SKIP_REMOTE_DICT` unset for normal production builds: setting it to `1` skips the remote dictionary and can reduce word coverage when no full local dictionary is available.
+Optional build variables include `PUBLIC_ADSENSE_CLIENT` and `PUBLIC_ADSENSE_SLOT`. Follow the [sitemap checks](docs/SITEMAP-GSC-FIX.md) to record reviewed content dates and compare a deployment with the local build.
 
 After a successful Netlify deployment, add `lettersolver.net` in domain management and update DNS using the records shown by Netlify. See [DEPLOYMENT-GUIDE.md](DEPLOYMENT-GUIDE.md) for migration steps and verification commands. Astro's [Netlify deployment guide](https://docs.astro.build/en/guides/deploy/netlify/) explains static hosting support.
 

@@ -40,7 +40,7 @@ npm run preview
 
 `PUBLIC_*` 变量会用于客户端输出，不应放置密钥。无需配置旧文档中的 `NEXT_PUBLIC_*` 或 `SENTRY_DSN`。
 
-正常生产构建保持 `SKIP_REMOTE_DICT` 未设置，以便脚本下载完整远程词表。`SKIP_REMOTE_DICT=1` 会跳过下载，使用本地 `words_alpha.txt` 或内置小词表，并合并 `words.txt`；缺少完整本地词表时会减少可查询单词。远程下载失败时也会回退，需在构建日志中确认词库来源。
+构建使用本地固定词库。请保留 public/data 中的 Extended、Common 和五字母词表，以及 data/enable1.txt.gz。构建会核验词库并生成 ENABLE1 各词长的 JSON 文件。
 
 ## 域名迁移
 
@@ -63,7 +63,7 @@ curl -I https://lettersolver.net/sitemap-index.xml
 curl -I https://lettersolver.net/sitemap-0.xml
 curl -I https://lettersolver.net/robots.txt
 curl -I https://lettersolver.net/5-letter-words
-npm run validate:sitemap -- https://lettersolver.net
+npm run validate:sitemap -- https://lettersolver.net --dist dist
 ```
 
 预期行为：
@@ -71,19 +71,19 @@ npm run validate:sitemap -- https://lettersolver.net
 - 首页和主要工具页面正常打开；不存在的页面返回 404。
 - `/sitemap.xml` 和 `/sitemap-index.xml` 返回 200 与 XML 类型；`/robots.txt` 返回文本并声明正式 sitemap 地址。
 - `/sitemap-0.xml` 返回 301，跳转至同站点的 `/sitemap.xml`。
-- `/2-letter-words` 至 `/10-letter-words` 返回 301，分别跳转至 `/two-letter-words` 至 `/ten-letter-words`。
+- 数字词长网址及旧版 /words/ 前缀变体从 2 到 15 均经一次 301 跳到带尾斜杠的英文词长页。
 
 重定向使用相对路径，便于在 Netlify 预览域名上测试。`force = true` 确保规则优先于同路径的静态文件。
 
-`validate:sitemap` 默认检查 `http://localhost:4321`，生产检查应明确传入上述正式 URL。脚本会跟随 sitemap index 中的绝对分片地址；当前这些地址指向正式域名，因此传入本地或 Netlify 预览地址不能证明所有分片都来自该预览部署。
+校验器从传入的主机获取两份 XML。加上 `--dist dist` 可以核对实际部署与本地构建的每个网址和更新日期。
 
-Google Search Console 可提交 `https://lettersolver.net/sitemap.xml`，也可提交保留的 `/sitemap-index.xml`。`sitemap.xml` 是首个分片的副本；若以后生成多个分片，应提交 index 以覆盖所有分片。详情见 [Sitemap 说明](docs/SITEMAP-GSC-FIX.md)。
+Google Search Console 使用 [完整站点地图](https://lettersolver.net/sitemap.xml)。保留的索引只引用这一份。详见 [站点地图与更新时间维护](docs/SITEMAP-GSC-FIX.md)。
 
 ## 常见问题
 
 - **构建了旧站或找不到配置**：检查 Base directory、Package directory 是否误设为 `astro`，主站应从仓库根目录构建。
 - **依赖安装失败**：检查日志是否使用 Node.js 24 和 npm，确认提交了 `package-lock.json`，并保留 `NPM_FLAGS=--include=dev`。
-- **词库明显变小**：检查远程下载日志和 `SKIP_REMOTE_DICT`，必要时准备完整本地 `words_alpha.txt`。
+- 词库明显变小可先核对构建日志中的各词库数量及版本库内的词表文件。
 - **sitemap 404**：确认构建命令包含 `node scripts/ensure-sitemap.mjs`，产物中存在 `dist/sitemap.xml`、`dist/sitemap-index.xml`，发布目录是 `dist`。
 - **正式域名仍显示旧站**：检查 Netlify 域名验证、DNS 记录和 HTTPS 状态，再确认实际访问的部署版本。
 

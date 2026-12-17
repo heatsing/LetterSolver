@@ -1,56 +1,38 @@
-# Sitemap 与 Google Search Console 检查
+# Letter Solver 站点地图与收录核验
 
-主站从仓库根目录构建并部署到 Netlify。当前 `robots.txt` 声明 `https://lettersolver.net/sitemap.xml`，该地址直接提供 XML；`sitemap-index.xml` 仍保留。
+## 构建与发布
 
-## 构建产物
+在仓库根目录使用 Node 24，依次执行 `npm ci`、`npm test` 和 `npm run build`。Netlify 发布 `dist`。
 
-在 Node.js 24 下执行 `npm run build`，依次生成词库、静态页面和站点地图，最后运行 `npm run check:seo`。
+- `/sitemap.xml` 是完整网址集，来源是本次实际生成、允许索引且声明自身规范网址的页面。它也是 robots.txt 中的地址。
+- `/sitemap-index.xml` 仅引用这份网址集。历史地址 `/sitemap-0.xml` 经一次 301 跳到 `/sitemap.xml`。
+- 构建会检查标题、描述、规范网址、收录许可、站内链接可达性及地图与页面的一致性。404 页面和带 noindex 的页面不进入地图。
 
-- `scripts/ensure-sitemap.mjs` 扫描渲染后的 HTML，排除标为 `noindex` 的空词表和组件演示页。它将规范网址写入 `dist/sitemap.xml`，并让 `dist/sitemap-index.xml` 直接指向该文件。
-- `scripts/check-seo.mjs` 核对页面的规范网址、索引指令、静态内链、页面体积及两份 XML 的一致性。站点地图超过 50,000 个网址时，需要先实现分片。
-- 首页和词长分类直接链接具体词表。单词按钮通过 `/unscramble/#letters=crane` 传递字母，旧的 `?q=crane` 仍可使用。
+## 记录有依据的内容更新时间
 
-## Netlify 路径与响应头
+`data/sitemap-history.json` 保存各路径的 UTC 发布日期和正文指纹。首批日期来自 2026-12-17 UTC 发布的词表、工具和目录改造（`8049e64` 至 `160550a`）。未核定更新日期的页面继续省略 lastmod。
 
-根目录 `netlify.toml` 定义：
+正文、正文链接、标题或描述变化时，构建会忽略与当前页面不匹配的旧日期并输出提示。导航图片、样式、脚本打包文件名、页脚年份以及日常重新部署均不刷新日期。指纹只辅助发现变化，仍需确认改动对读者有实际意义。
 
-| 路径 | 预期行为 |
-| --- | --- |
-| `/sitemap.xml` | 200，`application/xml; charset=utf-8` |
-| `/sitemap-index.xml` | 200，`application/xml; charset=utf-8` |
-| `/sitemap-0.xml` | 301 到同站点 `/sitemap.xml` |
-| `/sitemap-1.xml`、`/sitemap-2.xml` | 若构建生成这些文件，使用配置的 XML 响应头 |
-| `/robots.txt` | 200，`text/plain; charset=utf-8` |
-
-保留旧地址 `/sitemap-0.xml` 的 301 跳转。搜索爬虫和采集爬虫的规则见 `public/robots.txt` 及 `netlify/edge-functions/`。
-
-## 验证步骤
-
-在仓库根目录运行 `npm ci`、`npm run build`，确认 `dist` 内存在 sitemap 文件。运行 `npm run preview` 可查看本地静态产物，但 Netlify 的重定向和响应头需在部署后检查。
+发布实质更新时先构建并检查页面，将确认过的规范路径逐行写入临时文件，每条均以斜杠开头和结尾。使用实际发布日填写 YYYY-MM-DD。
 
 ```bash
-# 正式部署后检查；PowerShell 可将 curl 改为 curl.exe
-curl -I https://lettersolver.net/sitemap.xml
-curl -I https://lettersolver.net/sitemap-index.xml
-curl -I https://lettersolver.net/sitemap-0.xml
-curl -I https://lettersolver.net/robots.txt
-npm run validate:sitemap -- https://lettersolver.net
-
-# 本地预览地址以终端输出为准
-npm run validate:sitemap -- http://localhost:4321
+node scripts/ensure-sitemap.mjs dist --record YYYY-MM-DD paths.txt
+npm run check:seo
+git diff -- data/sitemap-history.json
 ```
 
-校验脚本默认地址是 `http://localhost:4321`，会请求该地址下的 `/sitemap-index.xml`，并跟随 index 中的分片 URL。它检查状态、index 的 XML Content-Type、XML 声明、URL 数量和 HTTPS URL 等基本条件。
+核对后将历史文件随代码提交。普通构建只读历史文件。外部数据或交互逻辑单独变化、页面正文未变化时，脚本保留原日期。不要用构建日期批量覆盖。
 
-注意：当前 index 中分片使用 `https://lettersolver.net/...` 绝对地址。因此对本地或 Netlify 预览地址运行脚本时，分片仍可能从正式域名读取；这不能作为预览部署全部 sitemap 产物都通过验证的证据。迁移时还应直接访问预览站点自己的 `/sitemap.xml` 并检查内容。
+## 验收与观察
 
-确认正式域名已经切换到 Netlify 后，在 [Google Search Console](https://search.google.com/search-console) 的「站点地图」中提交 `https://lettersolver.net/sitemap.xml` 或保留的 index，随后查看抓取状态。
+运行 `npm run preview` 后从另一个终端执行以下命令。正式站检查要使用和线上版本相同的本地构建。
 
-## 排查无法抓取
+```bash
+npm run validate:sitemap -- http://localhost:4321 --dist dist
+npm run validate:sitemap -- https://lettersolver.net --dist dist
+```
 
-- **404**：确认 Netlify 从仓库根目录构建、发布目录为 `dist`，且日志执行了 `ensure-sitemap.mjs`。
-- **返回 HTML**：检查该地址是否错误落到首页、404 页面或旧部署；sitemap 应返回 XML 内容。
-- **仍访问旧站**：确认域名绑定、DNS 与 HTTPS 状态，使用 Netlify 项目预览地址对照检查。
-- **提交后尚未更新**：先通过正式 URL 检查实际响应，再查看 GSC 的抓取时间与错误信息。
+校验器从指定域名分别读取索引与网址集，验证 HTTP 状态、XML 类型、规范地址、重复项和日期。传入 `--dist` 会逐条比对本地地址与日期，预览域名不会跳到正式站取数据。
 
-静态站由 `src/pages/404.astro` 生成 `404.html`；部署后同时确认未知路径返回 HTTP 404。canonical 继续使用正式域名 `https://lettersolver.net`。
+在 [Google Search Console](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Alettersolver.net) 关注上次读取日期、状态、已发现网页数。在网页索引报告中按站点地图筛选，将前后两次导出的精确 URL 配对，分别检查已收录、已抓取未收录、重定向及重复网址。对长期未更新的样本比较历史与实时检查中的规范网址。单次实时测试通过仅说明当次检测可访问，后续收录需要单独核对。

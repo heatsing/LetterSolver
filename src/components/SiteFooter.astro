@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import { siteLogo } from '../lib/site-logo';
+
 const year = new Date().getFullYear();
 
 const popularTools = [
@@ -61,16 +64,7 @@ const resources = [
     <!-- Brand column -->
     <div class="wt-footer-col">
       <div class="wt-footer-brand">
-        <img
-          src="/site-logo.png"
-          alt="Letter Solver"
-          class="wt-footer-logo"
-          width="801"
-          height="311"
-          loading="lazy"
-          fetchpriority="low"
-          decoding="async"
-        />
+        <Image {...siteLogo} class="wt-footer-logo" loading="lazy" fetchpriority="low" />
         <p class="wt-footer-tagline">
           Find better words faster. Free solvers, word lists, and puzzle helpers for everyday play.
         </p>

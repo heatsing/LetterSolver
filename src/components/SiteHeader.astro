@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import { siteLogo } from '../lib/site-logo';
 import {
   wordsByLength as wordsByLengthLinks,
   headerWordSolvers,
@@ -20,15 +22,7 @@ function isActive(href: string): boolean {
   <div class="wt-top-header-inner">
     <div class="wt-bar-left">
       <a href="/" class="wt-bar-logo" aria-label="Letter Solver Home">
-        <img
-          src="/site-logo.png"
-          alt="Letter Solver"
-          class="wt-bar-logo-img"
-          width="801"
-          height="311"
-          fetchpriority="high"
-          decoding="async"
-        />
+        <Image {...siteLogo} class="wt-bar-logo-img" loading="eager" />
       </a>
     </div>
 
@@ -141,16 +135,7 @@ function isActive(href: string): boolean {
 <!-- Mobile drawer -->
 <div class="wt-mobile-drawer" id="mobile-drawer" aria-hidden="true" role="dialog" aria-label="Navigation menu">
   <div class="wt-mobile-head">
-    <img
-      src="/site-logo.png"
-      alt="Letter Solver"
-      class="wt-mobile-brand"
-      width="801"
-      height="311"
-      loading="lazy"
-      fetchpriority="low"
-      decoding="async"
-    />
+    <Image {...siteLogo} class="wt-mobile-brand" loading="lazy" fetchpriority="low" />
     <button type="button" class="wt-bar-btn" id="mobile-close-btn" aria-label="Close menu">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
